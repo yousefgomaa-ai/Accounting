@@ -70,60 +70,60 @@ const dust = []; for (let i = 0; i < 160; i++) dust.push([rnd(i) * 140 - 30, 1 +
 const dustM = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0x9aa4c4, transparent: true, opacity: 0.5 }), dust.length); dustM.frustumCulled = false; scene.add(dustM);
 
 // ---------------------------------------------------------------- agents
-const N = 2000, LANES = 16, V = 3.0, BONES = 13, JN = 11;
+const N = 2000, LANES = 16, V = 1.95, BONES = 13, JN = 11;
 const cylG = new THREE.CylinderGeometry(1, 1, 1, 6), sphG = new THREE.SphereGeometry(1, 8, 6), headG = new THREE.SphereGeometry(1, 12, 9), bandG = new THREE.CylinderGeometry(1, 1, 1, 14);
 const bodyMat = toon(0xffffff);
 const [limbs] = inst(cylG, N * BONES, bodyMat), [joints] = inst(sphG, N * JN, bodyMat), [heads] = inst(headG, N, bodyMat);
 const bandMat = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: gradTex }); const [bands] = inst(bandG, N, bandMat), [tails] = inst(new THREE.BoxGeometry(1, 1, 1), N, bandMat);
 const AG = [];
 {
-  AG.push({ hero: true, x0: 52.5, v: V, z: 6.15, s: 1.28, seed: 0, ed: 0, tr: Infinity });
-  for (let i = 1; i < N; i++) { const k = i - 1, row = Math.floor(k / LANES), lane = k % LANES; if (row === 9 && lane === 15) { AG.push({ dead: true, hero: false, x0: -999, v: 0, z: 0, s: 1, seed: i, ed: 0, tr: Infinity, tf: Infinity }); continue; } AG.push({ hero: false, x0: EDGE - 0.4 - row * 0.8 + (rnd(i * 2.3) - 0.5) * 0.18, v: V, z: (lane - 7.5) * 0.82 + (rnd(i * 7.7) - 0.5) * 0.12, s: 0.98 + 0.07 * rnd(i * 3.3), seed: i, ed: rnd(i * 11) * 0.4, tr: Infinity }); }
-  for (const a of AG) { if (a.dead) continue; a.tf = a.hero ? Infinity : (EDGE + a.ed - a.x0) / a.v; a.g = 0.9 + 0.2 * rnd(a.seed * 13.7); a.fq = 1.85 + 0.3 * rnd(a.seed * 5.5); a.am = 0.4 + 0.25 * rnd(a.seed * 6.1); a.sl = (rnd(a.seed * 8.8) - 0.3) * 0.25; a.sg = rnd(a.seed * 4.4) < 0.5 ? 1 : -1; }
+  AG.push({ hero: true, x0: 54.8, v: V, z: 6.15, s: 1.28, seed: 0, ed: 0, tr: Infinity });
+  for (let i = 1; i < N; i++) { const k = i - 1, row = Math.floor(k / LANES), lane = k % LANES; if (row === 6 && lane === 15) { AG.push({ dead: true, hero: false, x0: -999, v: 0, z: 0, s: 1, seed: i, ed: 0, tr: Infinity, tf: Infinity }); continue; } AG.push({ hero: false, x0: EDGE - 0.4 - row * 0.8 + (rnd(i * 2.3) - 0.5) * 0.18, v: V, z: (lane - 7.5) * 0.82 + (rnd(i * 7.7) - 0.5) * 0.12, s: 0.98 + 0.07 * rnd(i * 3.3), seed: i, ed: rnd(i * 11) * 0.4, tr: Infinity }); }
+  for (const a of AG) { if (a.dead) continue; a.tf = a.hero ? Infinity : (EDGE + a.ed - a.x0) / a.v; a.g = 0.9 + 0.2 * rnd(a.seed * 13.7); a.fq = 1.0 + 0.08 * rnd(a.seed * 5.5); a.af = rnd(a.seed * 3.9) < 0.88; a.am = 0.4 + 0.25 * rnd(a.seed * 6.1); a.sl = (rnd(a.seed * 8.8) - 0.3) * 0.25; a.sg = rnd(a.seed * 4.4) < 0.5 ? 1 : -1; }
 }
 // hero timeline
-const GRAB = [4.4, 5.7, 6.8], GSIDE = [-0.85, -0.85, -0.85], HZ = 6.15;
-const HX = []; { let x = 52.5; for (let i = 0; i <= 600; i++) { const t = i / 60; let dx; if (t < 2.0) dx = V; else if (t < 2.4) dx = 1.5; else if (t < 3.0) dx = 0.2 * Math.cos((t - 2.4) * 9); else if (t < 3.6) dx = -1.2; else if (t < 4.0) dx = 0; else { dx = -2.2; for (const g of GRAB) if (t > g - 0.3 && t < g + 1.0) dx = -0.25; } HX.push(x); x += dx / 60; } }
+const GRAB = [4.7, 6.0, 7.1], GSIDE = [-0.85, -0.85, -0.85], HZ = 6.15;
+const HX = []; { let x = 54.8; for (let i = 0; i <= 600; i++) { const t = i / 60; let dx; if (t < 2.0) dx = V; else if (t < 2.5) dx = 0.5; else if (t < 3.1) dx = 0; else if (t < 3.7) dx = -0.9; else if (t < 4.0) dx = 0; else { dx = -V; for (const g of GRAB) if (t > g - 0.3 && t < g + 1.0) dx = -0.25; } HX.push(x); x += dx / 60; } }
 const heroX = t => { const f = clamp(t, 0, 10) * 60, i = Math.min(599, Math.floor(f)); return lerp(HX[i], HX[i + 1], f - i); };
-const heroYaw = t => Math.PI * sstep((t - 3.55) / 0.5);
+const heroYaw = t => Math.PI * sstep((t - 3.6) / 0.5);
 const RT = GRAB.map(() => null);
 GRAB.forEach((tk, k) => { const hx = heroX(tk) - 0.9; let best = null, bs = 1e9; for (const a of AG) { if (a.dead || a.hero || a.rec != null) continue; const xk = a.x0 + a.v * tk; if (a.tf < tk + 0.8) continue; const sc = Math.abs(xk - hx) + 2 * Math.abs(a.z - (HZ + GSIDE[k])); if (sc < bs) { bs = sc; best = a; } } best.rec = k; best.tr = tk + 0.5; best.xr = best.x0 + best.v * tk; best.zr = best.z; best.tk = tk; RT[k] = best; });
 function baseState(a, t) {
-  if (a.hero) return { x: heroX(t), z: HZ, y: 0, yaw: heroYaw(t), th: 0, mode: t < 2.0 ? 'walk' : t < 2.4 ? 'step' : t < 3.0 ? 'sense' : t < 3.6 ? 'back' : t < 4.0 ? 'turn' : 'walkb' };
-  if (t >= a.tf && a.rec == null) { const d = t - a.tf; return { x: EDGE + a.ed + 1.3 * d + 0.4 * a.sg * d, z: a.z + a.sg * 0.8 * d, y: -7.5 * d * d, yaw: 0, th: a.sg * (3.0 * d + 0.6 * d * d), mode: 'fall' }; }
-  if (a.rec != null && t >= a.tk) { const d = t - a.tk; if (d < 0.9) return { x: a.xr, z: a.zr, y: 0, yaw: 0, th: 0, mode: d < 0.5 ? 'held' : 'wake', d }; if (d < 1.4) return { x: a.xr, z: a.zr, y: 0, yaw: Math.PI * sstep((d - 0.9) / 0.5), th: 0, mode: 'wake', d }; return { x: a.xr - 2.2 * (d - 1.4), z: a.zr, y: 0, yaw: Math.PI, th: 0, mode: 'walkb' }; }
+  if (a.hero) return { x: heroX(t), z: HZ, y: 0, yaw: heroYaw(t), th: 0, mode: t < 2.0 ? 'walk' : t < 2.5 ? 'stumble' : t < 3.1 ? 'unmask' : t < 3.7 ? 'look' : t < 4.0 ? 'turn' : 'walkb' };
+  if (t >= a.tf && a.rec == null) { const d = t - a.tf; return { x: EDGE + a.ed + 1.3 * d + 0.4 * a.sg * d, z: a.z + a.sg * 0.8 * d, y: -7.5 * Math.max(0, d - 0.18) ** 2, yaw: 0, th: a.sg * (3.0 * Math.max(0, d - 0.18) + 0.6 * Math.max(0, d - 0.18) ** 2), mode: 'fall' }; }
+  if (a.rec != null && t >= a.tk) { const d = t - a.tk; if (d < 0.9) return { x: a.xr, z: a.zr, y: 0, yaw: 0, th: 0, mode: d < 0.5 ? 'held' : 'wake', d }; if (d < 1.4) return { x: a.xr, z: a.zr, y: 0, yaw: Math.PI * sstep((d - 0.9) / 0.5), th: 0, mode: 'wake', d }; return { x: a.xr - V * (d - 1.4), z: a.zr, y: 0, yaw: Math.PI, th: 0, mode: 'walkb' }; }
   return { x: a.x0 + a.v * t, z: a.z, y: 0, yaw: 0, th: 0, mode: 'walk' };
 }
-function runP(ph, o = {}) { const A = o.amp ?? 0.5, lean = o.lean ?? 0.06, arm = o.arm ?? 0.45, e = o.e ?? 0.3; const leg = i => { const p = ph + i * Math.PI; return [A * Math.sin(p), -(0.1 + (o.knee ?? 0.9) * Math.max(0, Math.cos(p)))]; }; const am = i => { const p = ph + i * Math.PI; return [-arm * Math.sin(p) + 0.1, e + 0.1 * Math.sin(p)]; }; return { tor: lean, tilt: -lean * 0.6, L: [leg(0), leg(1)], A: [am(0), am(1)] }; }
+function gait(ph, A = 0.55) { const leg = i => { const p = ph + i * Math.PI; return [A * Math.sin(p), -(0.06 + 0.8 * Math.max(0, Math.cos(p)))]; }; return [leg(0), leg(1)]; }
 function poseOf(a, st, t) {
-  const ph = t * 2 * Math.PI * a.fq + a.seed * 1.7;
+  const ph = t * 2 * Math.PI * a.fq + a.seed * 1.7, L = gait(ph);
   switch (st.mode) {
-    case 'walk': { const p = runP(ph, { amp: 0.48, arm: a.am, e: 0.3, lean: a.sl + 0.04 }); if (!a.hero && a.rec == null) { p.A = [[1.1 + 0.2 * Math.sin(ph), 0.1], [1.0 + 0.2 * Math.sin(ph + 2), 0.1]]; if (a.seed % 5 == 0) p.A = [[a.am * Math.sin(ph) + 0.1, 0.3], [-a.am * Math.sin(ph) + 0.1, 0.3]]; } return p; }
-    case 'walkb': return runP(ph, { amp: 0.5, arm: 0.5, e: 0.25, lean: 0.05 });
-    case 'fall': { return { tor: 0.2, tilt: -0.3, L: [[1.0 + 0.8 * Math.sin(14 * t + a.seed), -0.8], [-0.5 + 0.8 * Math.sin(14 * t + 2), -0.9]], A: [[2.6 + 0.6 * Math.sin(16 * t), 0.3], [2.4 + 0.6 * Math.sin(16 * t + 1), 0.3]] }; }
-    case 'step': return runP(t * 2 * Math.PI * 1.1, { amp: 0.35, arm: 0.5 });
-    case 'sense': { const u = t - 2.4, w = u * 11, rip = sstep(rm(0.35, 0.6, u)); return { tor: 0.38 * Math.sin(u * 6), tilt: -0.2, L: [[0.35, -0.35], [-0.45, -0.15]], A: [[lerp(w, 2.1, rip), lerp(0.1, 2.35, rip)], [rip > 0.5 ? 0.5 : w + Math.PI, 0.2]] }; }
-    case 'back': { const w = rm(3.0, 3.6, t); const q = runP(-t * 2 * Math.PI * 1.1, { amp: 0.4, arm: 0.2 }); q.tilt = 0.6 * Math.sin(Math.PI * w) + 0.25; q.A = [[2.3, 0.5], [2.1, 0.5]]; return q; }
-    case 'turn': return { tor: 0.1, tilt: -0.3, L: [[0.2, -0.1], [-0.2, -0.1]], A: [[0.4, 0.5], [0.3, 0.5]] };
-    case 'held': return { tor: -0.08, tilt: 0.25, L: [[0.05, -0.05], [-0.05, -0.05]], A: [[0.15, 0.3], [0.1, 0.3]] };
-    case 'wake': { const w = Math.sin(Math.PI * clamp(st.d / 1.4)); return { tor: 0.05, tilt: -0.25 * w, L: [[0.05, -0.05], [-0.05, -0.05]], A: [[2.2 * w + 0.1, 1.2 * w], [0.3, 0.3]] }; }
+    case 'walk': { const f = a.hero || a.af; const b = (f ? 1.5 : 1.25) + 0.05 * Math.sin(ph * 2); return { tor: 0.08, tilt: -0.1, L, A: [[b, 0.08], [b - 0.04, 0.1]] }; }
+    case 'walkb': return { tor: 0.05, tilt: -0.05, L, A: [[0.45 * Math.sin(ph) + 0.1, 0.25], [-0.45 * Math.sin(ph) + 0.1, 0.25]] };
+    case 'fall': return { tor: 0.25, tilt: -0.3, L: [[1.0 + 0.8 * Math.sin(14 * t + a.seed), -0.8], [-0.5 + 0.8 * Math.sin(14 * t + 2), -0.9]], A: [[2.6 + 0.6 * Math.sin(16 * t), 0.3], [2.4 + 0.6 * Math.sin(16 * t + 1), 0.3]] };
+    case 'stumble': { const u = (t - 2.0) / 0.5; const w = Math.sin(Math.PI * clamp(u)); return { tor: 0.1 + 0.5 * w, tilt: -0.1, L: [[0.5 + 0.5 * w, -0.1 - 0.9 * w], [-0.3 - 0.2 * w, -0.2 - 0.7 * w]], A: [[1.5 - 0.5 * w, 0.1], [1.45 - 0.55 * w, 0.1]] }; }
+    case 'unmask': { const u = (t - 2.5) / 0.6, up = sstep(rm(0, 0.35, u)), pull = sstep(rm(0.45, 0.8, u)); return { tor: 0.05, tilt: -0.05, L: [[0.08, -0.05], [-0.08, -0.05]], A: [[lerp(1.5, 2.15 + 0.5 * pull, up), lerp(0.1, 2.3 - 1.0 * pull, up)], [lerp(1.45, 1.95 + 0.6 * pull, up), lerp(0.1, 2.2 - 1.0 * pull, up)]] }; }
+    case 'look': { const u = rm(3.1, 3.7, t); const q = gait(-t * 2 * Math.PI * 1.0, 0.35); return { tor: 0.1 * Math.sin(Math.PI * u), tilt: 0.55 * Math.sin(Math.PI * u) + 0.1, L: q, A: [[0.9, 0.6], [0.7, 0.6]] }; }
+    case 'turn': return { tor: 0.05, tilt: -0.1, L: [[0.2, -0.1], [-0.2, -0.1]], A: [[0.4, 0.4], [0.3, 0.4]] };
+    case 'held': return { tor: -0.04, tilt: 0.3, L: [[0.04, -0.04], [-0.04, -0.04]], A: [[0.1, 0.2], [0.05, 0.2]] };
+    case 'wake': { const w = Math.sin(Math.PI * clamp(st.d / 1.4)); return { tor: 0.03, tilt: -0.15 * w, L: [[0.04, -0.04], [-0.04, -0.04]], A: [[2.0 * w + 0.1, 1.1 * w], [0.2, 0.2]] }; }
   }
 }
 // grabbing overlay for hero
 function heroPose(t, st) {
   let p = poseOf(AG[0], st, t);
-  for (let k = 0; k < 3; k++) { const tk = GRAB[k], u = t - (tk - 0.3); if (u > 0 && u < 1.3) { const w = sstep(u / 0.3) * (1 - sstep((u - 1.0) / 0.3)); const head = sstep(rm(tk + 0.1, tk + 0.35, t)); const g = { tor: 0.12, tilt: -0.15, L: p.L, A: [[lerp(1.55, 2.0, head), lerp(0.1, 1.9, head)], [lerp(1.5, 1.9, head), lerp(0.15, 1.6, head)]] }; p = { tor: lerp(p.tor, g.tor, w), tilt: lerp(p.tilt, g.tilt, w), L: p.L, A: p.A.map((q, i) => [lerp(q[0], g.A[i][0], w), lerp(q[1], g.A[i][1], w)]) }; } }
+  for (let k = 0; k < 3; k++) { const tk = GRAB[k], u = t - (tk - 0.3); if (u > 0 && u < 1.3) { const w = sstep(u / 0.3) * (1 - sstep((u - 1.0) / 0.3)); const head = sstep(rm(tk + 0.1, tk + 0.35, t)); const g = { tor: 0.12, tilt: -0.15, L: p.L, A: [[lerp(1.45, 2.0, head), lerp(0.1, 1.9, head)], [lerp(1.4, 1.9, head), lerp(0.12, 1.6, head)]] }; p = { tor: lerp(p.tor, g.tor, w), tilt: lerp(p.tilt, g.tilt, w), L: p.L, A: p.A.map((q, i) => [lerp(q[0], g.A[i][0], w), lerp(q[1], g.A[i][1], w)]) }; } }
   return p;
 }
 const _J = new Float32Array(15 * 3), TMPQ = new THREE.Quaternion(), TMPM = new THREE.Matrix4(), TMPS = V3(), TMPP = V3(), TMPD = V3(), UP = V3(0, 1, 0), COL = new THREE.Color(), YQ = new THREE.Quaternion(), HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
 function solveJ(p, s, hy) {
   const J = _J, set = (i, x, y, z) => { J[i * 3] = x; J[i * 3 + 1] = y; J[i * 3 + 2] = z; };
-  const sn = Math.sin(p.tor), cs = Math.cos(p.tor), cx = sn * 0.5 * s, cy = hy + cs * 0.5 * s;
-  set(0, 0, hy, 0); set(1, cx, cy, 0); const ha = p.tor + p.tilt; set(2, cx + Math.sin(ha) * 0.2 * s, cy + Math.cos(ha) * 0.2 * s, 0);
+  const sn = Math.sin(p.tor), cs = Math.cos(p.tor), cx = sn * 0.55 * s, cy = hy + cs * 0.55 * s;
+  set(0, 0, hy, 0); set(1, cx, cy, 0); const ha = p.tor + p.tilt; set(2, cx + Math.sin(ha) * 0.24 * s, cy + Math.cos(ha) * 0.24 * s, 0);
   for (let i = 0; i < 2; i++) {
     const z = i ? -1 : 1, [a, k] = p.L[i], [b, e] = p.A[i];
-    set(3 + i, 0, hy, z * 0.06 * s); const kx = 0.4 * s * Math.sin(a), ky = hy - 0.4 * s * Math.cos(a); set(5 + i, kx, ky, z * 0.06 * s); set(7 + i, kx + 0.4 * s * Math.sin(a + k), ky - 0.4 * s * Math.cos(a + k), z * 0.06 * s);
-    const sx = cx - sn * 0.04 * s, sy = cy - cs * 0.04 * s; set(9 + i, sx, sy, z * 0.12 * s); const ex = sx + 0.3 * s * Math.sin(b), ey = sy - 0.3 * s * Math.cos(b); set(11 + i, ex, ey, z * 0.13 * s); set(13 + i, ex + 0.28 * s * Math.sin(b + e), ey - 0.28 * s * Math.cos(b + e), z * 0.13 * s);
+    set(3 + i, 0, hy, z * 0.06 * s); const kx = 0.5 * s * Math.sin(a), ky = hy - 0.5 * s * Math.cos(a); set(5 + i, kx, ky, z * 0.06 * s); set(7 + i, kx + 0.5 * s * Math.sin(a + k), ky - 0.5 * s * Math.cos(a + k), z * 0.06 * s);
+    const sx = cx - sn * 0.04 * s, sy = cy - cs * 0.04 * s; set(9 + i, sx, sy, z * 0.12 * s); const ex = sx + 0.36 * s * Math.sin(b), ey = sy - 0.36 * s * Math.cos(b); set(11 + i, ex, ey, z * 0.13 * s); set(13 + i, ex + 0.34 * s * Math.sin(b + e), ey - 0.34 * s * Math.cos(b + e), z * 0.13 * s);
   }
 }
 function W3(x, y, z, st, pz, s) {
@@ -152,15 +152,15 @@ function updateAgents(t) {
     let whiten = a.hero ? 1 : a.rec != null && t >= a.tr ? sstep((t - a.tr) / 0.6) : 0;
     const g = a.g; const br = lerp(BODY_BLIND[0] * g, 1.35, whiten), bg = lerp(BODY_BLIND[1] * g, 1.35, whiten), bb = lerp(BODY_BLIND[2] * g, 1.45, whiten); COL.setRGB(br, bg, bb);
     const H0 = w(0), C = w(1), HD = w(2), hl = [w(3), w(4)], kn = [w(5), w(6)], ft = [w(7), w(8)], sh = [w(9), w(10)], el = [w(11), w(12)], hn = [w(13), w(14)];
-    const r = 0.052 * s, i0 = i * BONES; let b = 0; const o = (arr) => arr;
-    setM(limbs, i0 + b++, ...H0, ...C, 0.062 * s, COL);
+    const r = 0.04 * s, i0 = i * BONES; let b = 0; const o = (arr) => arr;
+    setM(limbs, i0 + b++, ...H0, ...C, 0.05 * s, COL);
     for (let k = 0; k < 2; k++) { setM(limbs, i0 + b++, ...C, ...sh[k], r, COL); setM(limbs, i0 + b++, ...sh[k], ...el[k], r, COL); setM(limbs, i0 + b++, ...el[k], ...hn[k], r * 0.92, COL); setM(limbs, i0 + b++, ...H0, ...hl[k], r * 1.05, COL); setM(limbs, i0 + b++, ...hl[k], ...kn[k], r * 1.1, COL); }
     setM(limbs, i0 + b++, ...kn[0], ...ft[0], r, COL); setM(limbs, i0 + b++, ...kn[1], ...ft[1], r, COL);
     let j = i * JN; const jr = r * 1.3;
     for (let k = 0; k < 2; k++) { setS(joints, j++, sh[k], jr, COL); setS(joints, j++, el[k], jr * 0.95, COL); setS(joints, j++, hn[k], jr * 1.15, COL); setS(joints, j++, kn[k], jr, COL); setS(joints, j++, ft[k], jr * 1.2, COL, 0.8); }
     setS(joints, j++, H0, jr * 1.2, COL);
     // head
-    const hr = 0.17 * s; if (whiten > 0.01 || a.hero) COL.setRGB(lerp(0.14, 1.4, whiten), lerp(0.14, 1.4, whiten), lerp(0.18, 1.5, whiten)); else COL.setRGB(0.15 * g, 0.15 * g, 0.2 * g); setS(heads, i, HD, hr, COL);
+    const hr = 0.15 * s; if (whiten > 0.01 || a.hero) COL.setRGB(lerp(0.14, 1.4, whiten), lerp(0.14, 1.4, whiten), lerp(0.18, 1.5, whiten)); else COL.setRGB(0.15 * g, 0.15 * g, 0.2 * g); setS(heads, i, HD, hr, COL);
     const bandOn = a.hero ? t < 3.0 : (a.rec != null ? t < a.tr : true);
     if (bandOn) {
       YQ.setFromAxisAngle(UP, st.yaw); TMPS.set(hr * 1.04, hr * 0.5, hr * 1.04); TMPM.compose(TMPP.set(HD[0], HD[1] + 0.01, HD[2]), YQ, TMPS); bands.setMatrixAt(i, TMPM); COL.setRGB(1.4, 0.02, 0.04); bands.setColorAt(i, COL);
@@ -179,7 +179,7 @@ function updateParticles(t) {
   pm.count = idx; pm.instanceMatrix.needsUpdate = true; pm.instanceColor.needsUpdate = true;
   const dm = new THREE.Matrix4(), ds = V3(), dp = V3(); dust.forEach((d, i) => { dp.set(d[0] + t * 0.6, d[1] + Math.sin(t + d[3] * 6) * 0.3, d[2]); ds.setScalar(0.03 + 0.03 * d[3]); dm.compose(dp, q, ds); dustM.setMatrixAt(i, dm); }); dustM.instanceMatrix.needsUpdate = true;
 }
-evp({ t: 3.0, pos: [heroX(3.0), 1.9, HZ], n: 30, sp: 3.5, up: 1, col: [3, 0.2, 0.2], sz: 0.05, life: 0.9, g: 3 });
+evp({ t: 3.0, pos: [heroX(3.0) + 0.3, 1.9, HZ], n: 30, sp: 3.5, up: 1, col: [3, 0.2, 0.2], sz: 0.05, life: 0.9, g: 3 });
 for (const r of RT) evp({ t: r.tr, pos: [r.xr, 1.8, r.zr], n: 26, sp: 3, up: 1, col: [3.2, 3.2, 3.6], sz: 0.045, life: 0.8, g: 3 }), evp({ t: r.tr, pos: [r.xr, 1.8, r.zr], n: 16, sp: 2.5, up: 1, col: [3, 0.2, 0.2], sz: 0.05, life: 0.8, g: 3 });
 for (const a of AG) if (!a.dead && !a.hero && a.rec == null && a.tf < 9.5 && a.seed % 3 == 0) evp({ t: a.tf, pos: [EDGE + a.ed, 0.15, a.z], n: 5, sp: 1.8, up: 0.9, col: [0.5, 0.52, 0.6], sz: 0.1, life: 0.9, g: -0.4 });
 
