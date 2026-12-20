@@ -77,8 +77,8 @@ const [limbs] = inst(cylG, N * BONES, bodyMat), [joints] = inst(sphG, N * JN, bo
 const bandMat = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: gradTex }); const [bands] = inst(bandG, N, bandMat), [tails] = inst(new THREE.BoxGeometry(1, 1, 1), N, bandMat);
 const AG = [];
 {
-  AG.push({ hero: true, x0: 54.8, v: V, z: 6.15, s: 1.28, seed: 0, ed: 0, tr: Infinity });
-  for (let i = 1; i < N; i++) { const k = i - 1, row = Math.floor(k / LANES), lane = k % LANES; if (row === 6 && lane === 15) { AG.push({ dead: true, hero: false, x0: -999, v: 0, z: 0, s: 1, seed: i, ed: 0, tr: Infinity, tf: Infinity }); continue; } AG.push({ hero: false, x0: EDGE - 0.4 - row * 0.8 + (rnd(i * 2.3) - 0.5) * 0.18, v: V, z: (lane - 7.5) * 0.82 + (rnd(i * 7.7) - 0.5) * 0.12, s: 0.98 + 0.07 * rnd(i * 3.3), seed: i, ed: rnd(i * 11) * 0.4, tr: Infinity }); }
+  AG.push({ hero: true, x0: 54.8, v: V, z: 6.15, s: 1.0, seed: 0, ed: 0, tr: Infinity });
+  for (let i = 1; i < N; i++) { const k = i - 1, row = Math.floor(k / LANES), lane = k % LANES; if (row === 6 && lane === 15) { AG.push({ dead: true, hero: false, x0: -999, v: 0, z: 0, s: 1, seed: i, ed: 0, tr: Infinity, tf: Infinity }); continue; } AG.push({ hero: false, x0: EDGE - 0.4 - row * 0.8 + (rnd(i * 2.3) - 0.5) * 0.18, v: V, z: (lane - 7.5) * 0.82 + (rnd(i * 7.7) - 0.5) * 0.12, s: 1.0, seed: i, ed: rnd(i * 11) * 0.4, tr: Infinity }); }
   for (const a of AG) { if (a.dead) continue; a.tf = a.hero ? Infinity : (EDGE + a.ed - a.x0) / a.v; a.g = 0.9 + 0.2 * rnd(a.seed * 13.7); a.fq = 1.0 + 0.08 * rnd(a.seed * 5.5); a.af = rnd(a.seed * 3.9) < 0.88; a.am = 0.4 + 0.25 * rnd(a.seed * 6.1); a.sl = (rnd(a.seed * 8.8) - 0.3) * 0.25; a.sg = rnd(a.seed * 4.4) < 0.5 ? 1 : -1; }
 }
 // hero timeline
@@ -118,12 +118,12 @@ function heroPose(t, st) {
 const _J = new Float32Array(15 * 3), TMPQ = new THREE.Quaternion(), TMPM = new THREE.Matrix4(), TMPS = V3(), TMPP = V3(), TMPD = V3(), UP = V3(0, 1, 0), COL = new THREE.Color(), YQ = new THREE.Quaternion(), HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
 function solveJ(p, s, hy) {
   const J = _J, set = (i, x, y, z) => { J[i * 3] = x; J[i * 3 + 1] = y; J[i * 3 + 2] = z; };
-  const sn = Math.sin(p.tor), cs = Math.cos(p.tor), cx = sn * 0.55 * s, cy = hy + cs * 0.55 * s;
-  set(0, 0, hy, 0); set(1, cx, cy, 0); const ha = p.tor + p.tilt; set(2, cx + Math.sin(ha) * 0.24 * s, cy + Math.cos(ha) * 0.24 * s, 0);
+  const sn = Math.sin(p.tor), cs = Math.cos(p.tor), cx = sn * 0.5 * s, cy = hy + cs * 0.5 * s;
+  set(0, 0, hy, 0); set(1, cx, cy, 0); const ha = p.tor + p.tilt; set(2, cx + Math.sin(ha) * 0.25 * s, cy + Math.cos(ha) * 0.25 * s, 0);
   for (let i = 0; i < 2; i++) {
     const z = i ? -1 : 1, [a, k] = p.L[i], [b, e] = p.A[i];
-    set(3 + i, 0, hy, z * 0.06 * s); const kx = 0.5 * s * Math.sin(a), ky = hy - 0.5 * s * Math.cos(a); set(5 + i, kx, ky, z * 0.06 * s); set(7 + i, kx + 0.5 * s * Math.sin(a + k), ky - 0.5 * s * Math.cos(a + k), z * 0.06 * s);
-    const sx = cx - sn * 0.04 * s, sy = cy - cs * 0.04 * s; set(9 + i, sx, sy, z * 0.12 * s); const ex = sx + 0.36 * s * Math.sin(b), ey = sy - 0.36 * s * Math.cos(b); set(11 + i, ex, ey, z * 0.13 * s); set(13 + i, ex + 0.34 * s * Math.sin(b + e), ey - 0.34 * s * Math.cos(b + e), z * 0.13 * s);
+    set(3 + i, 0, hy, z * 0.06 * s); const kx = 0.44 * s * Math.sin(a), ky = hy - 0.44 * s * Math.cos(a); set(5 + i, kx, ky, z * 0.06 * s); set(7 + i, kx + 0.44 * s * Math.sin(a + k), ky - 0.44 * s * Math.cos(a + k), z * 0.06 * s);
+    const sx = cx - sn * 0.04 * s, sy = cy - cs * 0.04 * s; set(9 + i, sx, sy, z * 0.12 * s); const ex = sx + 0.33 * s * Math.sin(b), ey = sy - 0.33 * s * Math.cos(b); set(11 + i, ex, ey, z * 0.13 * s); set(13 + i, ex + 0.31 * s * Math.sin(b + e), ey - 0.31 * s * Math.cos(b + e), z * 0.13 * s);
   }
 }
 function W3(x, y, z, st, pz, s) {
@@ -152,15 +152,15 @@ function updateAgents(t) {
     let whiten = a.hero ? 1 : a.rec != null && t >= a.tr ? sstep((t - a.tr) / 0.6) : 0;
     const g = a.g; const br = lerp(BODY_BLIND[0] * g, 1.35, whiten), bg = lerp(BODY_BLIND[1] * g, 1.35, whiten), bb = lerp(BODY_BLIND[2] * g, 1.45, whiten); COL.setRGB(br, bg, bb);
     const H0 = w(0), C = w(1), HD = w(2), hl = [w(3), w(4)], kn = [w(5), w(6)], ft = [w(7), w(8)], sh = [w(9), w(10)], el = [w(11), w(12)], hn = [w(13), w(14)];
-    const r = 0.04 * s, i0 = i * BONES; let b = 0; const o = (arr) => arr;
-    setM(limbs, i0 + b++, ...H0, ...C, 0.05 * s, COL);
+    const r = 0.058 * s, i0 = i * BONES; let b = 0; const o = (arr) => arr;
+    setM(limbs, i0 + b++, ...H0, ...C, 0.085 * s, COL);
     for (let k = 0; k < 2; k++) { setM(limbs, i0 + b++, ...C, ...sh[k], r, COL); setM(limbs, i0 + b++, ...sh[k], ...el[k], r, COL); setM(limbs, i0 + b++, ...el[k], ...hn[k], r * 0.92, COL); setM(limbs, i0 + b++, ...H0, ...hl[k], r * 1.05, COL); setM(limbs, i0 + b++, ...hl[k], ...kn[k], r * 1.1, COL); }
     setM(limbs, i0 + b++, ...kn[0], ...ft[0], r, COL); setM(limbs, i0 + b++, ...kn[1], ...ft[1], r, COL);
     let j = i * JN; const jr = r * 1.3;
     for (let k = 0; k < 2; k++) { setS(joints, j++, sh[k], jr, COL); setS(joints, j++, el[k], jr * 0.95, COL); setS(joints, j++, hn[k], jr * 1.15, COL); setS(joints, j++, kn[k], jr, COL); setS(joints, j++, ft[k], jr * 1.2, COL, 0.8); }
     setS(joints, j++, H0, jr * 1.2, COL);
     // head
-    const hr = 0.15 * s; if (whiten > 0.01 || a.hero) COL.setRGB(lerp(0.14, 1.4, whiten), lerp(0.14, 1.4, whiten), lerp(0.18, 1.5, whiten)); else COL.setRGB(0.15 * g, 0.15 * g, 0.2 * g); setS(heads, i, HD, hr, COL);
+    const hr = 0.17 * s; if (whiten > 0.01 || a.hero) COL.setRGB(lerp(0.14, 1.4, whiten), lerp(0.14, 1.4, whiten), lerp(0.18, 1.5, whiten)); else COL.setRGB(0.15 * g, 0.15 * g, 0.2 * g); setS(heads, i, HD, hr, COL);
     const bandOn = a.hero ? t < 3.0 : (a.rec != null ? t < a.tr : true);
     if (bandOn) {
       YQ.setFromAxisAngle(UP, st.yaw); TMPS.set(hr * 1.04, hr * 0.5, hr * 1.04); TMPM.compose(TMPP.set(HD[0], HD[1] + 0.01, HD[2]), YQ, TMPS); bands.setMatrixAt(i, TMPM); COL.setRGB(1.4, 0.02, 0.04); bands.setColorAt(i, COL);
