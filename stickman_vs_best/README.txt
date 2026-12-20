@@ -39,3 +39,8 @@ BEAT-DROP / MUSIC SYNC POINTS (suggested, add your own licensed music)
 
 STORY / DATA MODEL
   Skill scores: Talent 40 -> 54 (stops day 60) | Hard Work 8 -> 80 (burns out day 150) | Consistency 9 -> 98 (passes everyone day 200)
+
+V2 UPGRADE (render_v2.py)
+  Bebas Neue font (assets/fonts, install with: cp assets/fonts/*.ttf ~/.fonts && fc-cache -f), 3-sample motion blur,
+  floor shadow + reflection, shorts / sneakers / deltoid detail. Render: python3 src/render_v2.py video out/who_becomes_the_best_v2_60fps.mp4
+  Watermark: @Two_PathsStories
