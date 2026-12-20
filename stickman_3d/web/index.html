@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url(/assets/Anton-Regular.ttf)}
+@font-face{font-family:'Barlow Condensed';font-weight:700;src:url(/assets/BarlowCondensed-Bold.ttf)}
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Barlow Condensed',sans-serif;font-weight:700;color:#fff}
+canvas{position:absolute;left:0;top:0}
+.abs{position:absolute;white-space:nowrap}
+#title{left:0;width:1080px;top:0;text-align:center}
+#title .s{position:absolute;width:1080px;top:150px;font-size:34px;letter-spacing:12px;color:#40d9ff;text-shadow:0 2px 10px #000}
+#title .a{position:absolute;width:1080px;top:196px;font-family:Anton;font-size:128px;letter-spacing:5px;text-shadow:0 6px 22px rgba(0,0,0,.7)}
+#title .b{position:absolute;width:1080px;top:326px;font-family:Anton;font-size:178px;letter-spacing:4px;transform:skewX(-8deg);
+  background:linear-gradient(#ffeb8c,#fa9e1f);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 18px rgba(255,150,20,.5))}
+#day{left:330px;top:70px;width:420px;height:118px;border-radius:38px;border:3px solid #40d9ff;background:rgba(14,12,38,.62);box-shadow:0 0 30px rgba(64,217,255,.35)}
+#day .l{position:absolute;left:62px;top:34px;font-size:40px;letter-spacing:8px;color:#40d9ff}
+#day .n{position:absolute;right:62px;top:2px;font-family:Anton;font-size:96px;line-height:114px}
+#dbar{left:360px;top:204px;width:360px;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}
+#dbar i{display:block;height:8px;border-radius:4px;background:#40d9ff}
+#chip{left:60px;top:1560px;height:64px;line-height:66px;padding:0 30px 0 22px;border-radius:32px;background:rgba(10,8,28,.72);border:2px solid #f5bd45;font-size:40px;letter-spacing:7px}
+#chip b{color:#f5bd45;margin-right:16px;font-family:Anton;font-weight:400}
+#end .c{left:0;width:1080px;text-align:center;top:560px;font-family:Anton;font-size:230px;transform:skewX(-8deg);
+  background:linear-gradient(#ff8a8a,#e0162f);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 8px 20px rgba(255,30,60,.6))}
+#end .d{left:0;width:1080px;text-align:center;top:810px;font-size:46px;letter-spacing:6px;text-shadow:0 3px 14px #000}
+#end .e{left:0;width:1080px;text-align:center;top:1630px;font-size:44px;letter-spacing:8px;color:#f5bd45;text-shadow:0 3px 12px #000}
+#end .btn{left:310px;top:1696px;width:460px;height:70px;border-radius:35px;background:#40d9ff;color:#0b0618;font-family:Anton;font-size:46px;text-align:center;line-height:74px;letter-spacing:3px}
+#wm{left:0;width:1080px;text-align:center;top:1850px}
+#wm span{display:inline-block;height:42px;line-height:42px;padding:0 24px;border-radius:21px;background:rgba(14,12,36,.7);border:1.5px solid rgba(64,217,255,.5);font-size:30px;letter-spacing:4px}
+#fl{left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0}
+#vig{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+</style></head><body>
+<div id="stage"><canvas id="gl" width="1080" height="1920"></canvas>
+<div id="vig" class="abs"></div><div id="fl" class="abs"></div>
+<div id="title" class="abs"><div class="s">365 DAYS &nbsp;/&nbsp; ZERO EXCUSES</div><div class="a">ONE MAN.</div><div class="b">NO LIMITS.</div></div>
+<div id="day" class="abs"><div class="l">DAY</div><div class="n" id="dn">1</div></div>
+<div id="dbar" class="abs"><i id="dfill"></i></div>
+<div id="chip" class="abs"><b id="cn">01</b><span id="ct">SEA</span></div>
+<div id="end"><div class="c abs">NEVER STOP.</div><div class="d abs">SEA. ROCK. PITCH. ROAD. PEAK. MUD.</div><div class="e abs">SHOW UP EVERY DAY.</div><div class="btn abs">FOLLOW FOR MORE</div></div>
+<div id="wm" class="abs"><span>@Two_PathsStories</span></div>
+</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="/web/scene.js"></script>
+</body></html>
