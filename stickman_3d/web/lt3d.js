@@ -61,6 +61,7 @@ class Fig {
     if (A.cap) { this.A.cap = mk(sphG, cm(A.cap)); this.A.brim = mk(cylG, cm(A.cap)); }
     if (A.hair) { this.A.hair = mk(sphG, cm(A.hair)); }
     if (A.scarf) { this.A.scarf = mk(cylG, cm(A.scarf)); this.A.tail = mk(cylG, cm(A.scarf)); }
+    if (A.crown) { const gm = cm(A.crown); this.A.cb = mk(cylG, gm); this.A.cs = []; for (let i = 0; i < 5; i++) this.A.cs.push(mk(new THREE.ConeGeometry(1, 1, 4), gm)); this.crownOn = true; }
     if (A.bow) { this.A.b1 = mk(sphG, cm(A.bow)); this.A.b2 = mk(sphG, cm(A.bow)); this.A.b3 = mk(sphG, cm(A.bow)); }
     if (A.grad) { this.A.gc = mk(new THREE.BoxGeometry(1, 1, 1), cm(A.grad)); this.A.gb = mk(cylG, cm(A.grad)); this.A.gt = mk(cylG, cm([1.3, 1.0, 0.3])); }
     if (A.gown) { this.A.gown = mk(new THREE.CylinderGeometry(0.17, 0.3, 1, 20, 1, true), std(new THREE.Color(...A.gown), 0.8, 0, { side: THREE.DoubleSide })); }
@@ -82,16 +83,18 @@ class Fig {
     if (A.hair) { A.hair.position.copy(hd).add(V3(0, 0.085 * k, -0.02 * k)); A.hair.scale.set(0.156 * k, 0.11 * k, 0.15 * k); }
     if (A.scarf) { A.scarf.position.copy(nk).add(V3(0, -0.02 * k, 0)); A.scarf.scale.set(0.085 * k, 0.04 * k, 0.085 * k); A.tail.position.copy(nk).add(V3(0.04 * k, -0.18 * k, 0.1 * k)); seg(A.tail, nk.clone().add(V3(0.04 * k, -0.03 * k, 0.09 * k)), nk.clone().add(V3(0.05 * k, -0.33 * k, 0.1 * k)), 0.032 * k); }
     if (A.b1) { const c = ch.clone().add(V3(0, 0.02 * k, 0.12 * k)); A.b1.position.copy(c).add(V3(-0.06 * k, 0, 0)); A.b1.scale.set(0.06 * k, 0.04 * k, 0.03 * k); A.b2.position.copy(c).add(V3(0.06 * k, 0, 0)); A.b2.scale.set(0.06 * k, 0.04 * k, 0.03 * k); A.b3.position.copy(c); A.b3.scale.setScalar(0.02 * k); }
+    if (A.cb) { const on = this.crownOn !== false; A.cb.position.copy(hd).add(V3(0, 0.15 * k, 0)); A.cb.scale.set(0.135 * k, 0.04 * k, 0.135 * k); A.cs.forEach((c, i) => { const a = (i / 5) * Math.PI * 2; c.position.copy(hd).add(V3(Math.sin(a) * 0.125 * k, 0.215 * k, Math.cos(a) * 0.125 * k)); c.scale.set(0.035 * k, 0.07 * k, 0.035 * k); }); }
     if (A.gc) { A.gc.position.copy(hd).add(V3(0, 0.17 * k, 0)); A.gc.scale.set(0.38 * k, 0.03 * k, 0.38 * k); A.gb.position.copy(hd).add(V3(0, 0.12 * k, 0)); A.gb.scale.set(0.14 * k, 0.07 * k, 0.14 * k); seg(A.gt, hd.clone().add(V3(0.13 * k, 0.15 * k, 0.1 * k)), hd.clone().add(V3(0.17 * k, 0.0, 0.1 * k)), 0.01 * k); }
     if (A.gown) { A.gown.position.copy(hip).add(V3(0, 0.0 * k, 0)); A.gown.scale.set(k, 0.95 * k, k); }
     if (A.coat) { A.coat.position.copy(hip).add(V3(0, 0.05 * k, 0)); A.coat.scale.set(k, 0.8 * k, k); }
   }
+  setCrown(v) { this.crownOn = v; const l = [this.A.cb, ...(this.A.cs || [])]; for (const [m, o] of this.pairs) if (l.includes(m)) { m.visible = v; o.visible = v; } }
   sync() { for (const [m, o] of this.pairs) { o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.copy(m.scale); o.rotation.order = m.rotation.order; } }
   place(x, y, z, yaw) { this.sync(); this.root.position.set(x, y, z); this.root.rotation.y = yaw; this.root.visible = true; }
 }
 const idle = (k = 1, t = 0, o = {}) => ({ hip: [0, 0.83 * k + 0.004 * Math.sin(t * 2), 0], lean: 0.02, tilt: 0, yaw: 0, feet: [[-0.1, 0, 0.03], [0.1, 0, -0.03]], hands: o.hands || [[-0.2, 0.55 * k, 0.04], [0.2, 0.55 * k, 0.04]] });
 const DAD = new Fig({ k: 1, shirt: [0.72, 0.5, 0.12], pants: [0.14, 0.15, 0.2], sleeve: true, acc: { cap: [0.85, 0.5, 0.1] } });
-const SON = new Fig({ k: 0.72, shirt: [0.32, 0.25, 0.62], pants: [0.07, 0.07, 0.12], sleeve: true, acc: { bow: [1.1, 0.7, 0.15], hair: [0.1, 0.07, 0.06] } });
+const SON = new Fig({ k: 0.72, shirt: [0.32, 0.25, 0.62], pants: [0.07, 0.07, 0.12], sleeve: true, acc: { crown: [1.3, 1.0, 0.25], hair: [0.1, 0.07, 0.06] } });
 const GRAD = new Fig({ k: 1.05, shirt: [0.06, 0.1, 0.3], pants: [0.06, 0.07, 0.16], sleeve: true, acc: { grad: [0.04, 0.06, 0.16], gown: [0.07, 0.12, 0.38] } });
 
 // ---------------------------------------------------------------- scenes
@@ -178,7 +181,7 @@ function violin(p) { const g = new THREE.Group(), m = std([0.55, 0.22, 0.08], 0.
   spot(g, V3(0, 2.5, -0.4), V3(0, 0, -0.2), [1.6, 1.15, 0.65], 9, 0.95, true, 0.03);
   const pl = new THREE.PointLight(0xff9a50, 4, 8); pl.position.set(-3, 1.4, -1); g.add(pl);
   addBox(g, 0.6, 0.06, 0.4, std([0.3, 0.2, 0.1]), 3.6, 0.9, -2.5); // side table
-  const bt = new THREE.Group(); [-1, 1].forEach(s => { const m = new THREE.Mesh(sphG, std([1.1, 0.7, 0.15], 0.6)); m.scale.set(0.05, 0.035, 0.03); m.position.x = s * 0.05; bt.add(m); }); g.add(bt); g.userData.bt = bt; bt.position.set(0.6, 0.05, 0.6);
+  const bt = (() => { const c = new THREE.Group(), gm = std([1.3, 1.0, 0.25]); const b = new THREE.Mesh(cylG, gm); b.scale.set(0.12, 0.035, 0.12); c.add(b); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, sp = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), gm); sp.scale.set(0.035, 0.07, 0.035); sp.position.set(Math.sin(a) * 0.11, 0.05, Math.cos(a) * 0.11); c.add(sp); } return c; })(); g.add(bt); g.userData.bt = bt; bt.position.set(0.6, 0.05, 0.6);
   S.home.upd = (u, t) => {
     const Pd = idle(1, t), Ps = idle(0.72, t), sw = Math.sin(t * 6) * 0.06;
     Pd.hands = [[-0.28, 1.15 + sw, 0.35], [0.28, 0.95 - sw, 0.3]]; Pd.lean = 0.07; Pd.tilt = 0.08; Pd.yaw = 0; Pd.feet = [[-0.12, 0, 0.12], [0.12, 0, -0.14]];
@@ -244,9 +247,9 @@ function lamp(g, x, z, h = 3.2, I = 60) { addBox(g, 0.08, h, 0.08, std([0.06, 0.
   const clk = new THREE.Group(); clk.position.set(2.8, 2.6, -1.68); g.add(clk); const cf = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 28), std([1, 0.97, 0.9])); cf.rotation.x = Math.PI / 2; clk.add(cf); const ch1 = new THREE.Mesh(sphG, std([0.05, 0.05, 0.05])); ch1.scale.set(0.02, 0.28, 0.02); const ch2 = ch1.clone(); ch2.scale.set(0.025, 0.2, 0.02); const mh = new THREE.Group(), hh = new THREE.Group(); ch1.position.y = 0.14; ch2.position.y = 0.1; mh.add(ch1); hh.add(ch2); mh.position.z = hh.position.z = 0.05; clk.add(mh, hh);
   // lamp + tie + magnifier
   const lampG = new THREE.Group(); g.add(lampG); const lm = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.28, 18, 1, true), std([1.5, 1.1, 0.6], 0.5, 0, { side: THREE.DoubleSide, emissive: new THREE.Color(1.2, 0.8, 0.4) })); lm.position.set(0.5, 1.75, 1.0); lm.rotation.x = Math.PI; g.add(lm); addBox(g, 0.03, 0.8, 0.03, std([0.1, 0.1, 0.12]), 0.5, 1.35, 1.0, false);
-  spot(g, V3(0.5, 1.7, 1.0), V3(0.9, 0.9, 1.0), [1.5, 1.1, 0.6], 6, 0.7, true, 0.05);  sprite(g, 0.5, 1.7, 1.0, 1.4, [1.2, 0.85, 0.45], 0.25); g.add(new THREE.HemisphereLight(0x5060a0, 0x201010, 0.3));
-  const tie = new THREE.Group(); [-1, 1].forEach(sg => { const m = new THREE.Mesh(sphG, std([1.1, 0.7, 0.15])); m.scale.set(0.07, 0.05, 0.04); m.position.x = sg * 0.07; tie.add(m); }); tie.position.set(1.35, 0.97, 1.2); g.add(tie);
-  const mag = new THREE.Group(); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 10, 28), std([0.55, 0.4, 0.2])); const lens = new THREE.Mesh(new THREE.CircleGeometry(0.19, 24), new THREE.MeshBasicMaterial({ color: 0xaad4ff, transparent: true, opacity: 0.25 })); mag.add(ring, lens); g.add(mag);
+  spot(g, V3(0.5, 1.7, 1.0), V3(0.9, 0.9, 1.0), [1.5, 1.1, 0.6], 6, 0.7, true, 0.05);  sprite(g, 0.5, 1.7, 1.0, 1.4, [1.2, 0.85, 0.45], 0.06); g.add(new THREE.HemisphereLight(0x5060a0, 0x201010, 0.3));
+  const tie = (() => { const c = new THREE.Group(), gm = std([1.3, 1.0, 0.25]); const b = new THREE.Mesh(cylG, gm); b.scale.set(0.12, 0.035, 0.12); c.add(b); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, sp = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), gm); sp.scale.set(0.035, 0.07, 0.035); sp.position.set(Math.sin(a) * 0.11, 0.05, Math.cos(a) * 0.11); c.add(sp); } return c; })(); tie.position.set(1.35, 0.97, 1.2); g.add(tie);
+  const mag = new THREE.Group(); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 10, 28), std([0.3, 0.2, 0.1])); const lens = new THREE.Mesh(new THREE.CircleGeometry(0.19, 24), new THREE.MeshBasicMaterial({ color: 0xaad4ff, transparent: true, opacity: 0.08 })); mag.add(ring, lens); g.add(mag);
   const needle = new THREE.Mesh(cylG, glow(2, 2, 2.3)); g.add(needle);
   S.sew.upd = (u, t) => {
     const P = sitP(1, t); const sw = Math.sin(t * 9); P.hip = [0, 0.52, 0]; P.lean = 0.5; P.tilt = -0.55; P.hands = [[-0.12, 0.98 + 0.02 * sw, 0.7], [0.12, 0.96 - 0.02 * sw, 0.72]]; P.feet = [[-0.1, 0, 0.45], [0.1, 0, 0.5]];
@@ -256,7 +259,7 @@ function lamp(g, x, z, h = 3.2, I = 60) { addBox(g, 0.08, h, 0.08, std([0.06, 0.
     mag.position.set(0.84, 1.17, 0.95); mag.rotation.set(0, 0, 0); seg(needle, V3(0.78, 0.99, 1.0), V3(0.98 + 0.03 * sw, 1.0, 1.06), 0.006);
     mh.rotation.z = -u * 3; hh.rotation.z = -u * 0.25;
   };
-  S.sew.cam = (u) => { if (u < 1.35) { const a = u / 1.35; return [V3(0.9, 1.3, 3.0 - 0.3 * a), V3(0.9, 1.15, 0.7), lerp(24, 20, a)]; } const b = eIO(rm(1.35, 3.0, u)); return [V3(lerp(1.3, 1.1, b), lerp(1.6, 1.5, b), lerp(3.6, 4.4, b)), V3(0.9, 1.1, 0.6), 40]; };
+  S.sew.cam = (u) => { if (u < 1.35) { const a = u / 1.35; return [V3(0.9, 1.3, 3.0 - 0.3 * a), V3(0.9, 1.15, 0.7), lerp(30, 26, a)]; } const b = eIO(rm(1.35, 3.0, u)); return [V3(lerp(1.3, 1.1, b), lerp(1.6, 1.5, b), lerp(3.6, 4.4, b)), V3(0.9, 1.1, 0.6), 40]; };
 }
 // ================= BAKERY =================
 {
@@ -267,7 +270,7 @@ function lamp(g, x, z, h = 3.2, I = 60) { addBox(g, 0.08, h, 0.08, std([0.06, 0.
   addBox(g, 2.0, 2.3, 1.0, std([0.16, 0.16, 0.2]), 3.2, 1.15, -2.4); addBox(g, 1.3, 0.8, 0.05, glow(2.6, 1.1, 0.3), 3.2, 1.2, -1.88, false); sprite(g, 3.2, 1.2, -1.7, 3.5, [1.2, 0.5, 0.15], 0.5); const ov = new THREE.PointLight(0xff8a30, 3, 9); ov.position.set(3.0, 1.2, -1.2); g.add(ov);
   addBox(g, 2.4, 0.1, 0.9, std([0.55, 0.55, 0.6]), -0.8, 0.95, -1.4); [-1.1, 1.1].forEach(x => addBox(g, 0.08, 0.95, 0.8, std([0.4, 0.4, 0.45]), -0.8 + x, 0.47, -1.4));
   const ck = new THREE.Group(); ck.position.set(-2.2, 3.1, -2.98); g.add(ck); const cf = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 28), std([1, 0.97, 0.9])); cf.rotation.x = Math.PI / 2; ck.add(cf); const m1 = new THREE.Mesh(sphG, std([0.05, 0.05, 0.05])); m1.scale.set(0.025, 0.36, 0.02); m1.position.y = 0.18; const m2 = m1.clone(); m2.scale.set(0.03, 0.24, 0.02); m2.position.y = 0.12; const bmH = new THREE.Group(), bhH = new THREE.Group(); bmH.add(m1); bhH.add(m2); bmH.position.z = bhH.position.z = 0.07; ck.add(bmH, bhH);
-  addBox(g, 1.1, 0.9, 0.06, std([0.55, 0.38, 0.2]), -0.4, 2.2, -2.98); const fly = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.65), std([1, 1, 1], 0.8, 0, { map: tex(128, 160, (c) => { c.fillStyle = '#f6f2e8'; c.fillRect(0, 0, 128, 160); c.fillStyle = '#6a2f2f'; c.font = '700 22px "Barlow Condensed"'; c.textAlign = 'center'; c.fillText('VIOLIN', 64, 34); c.fillText('RECITAL', 64, 60); c.fillStyle = '#c0392b'; c.font = '700 50px "Barlow Condensed"'; c.fillText('7 PM', 64, 118); }), side: THREE.DoubleSide })); fly.position.set(-0.4, 2.2, -2.93); g.add(fly);
+  addBox(g, 1.1, 0.9, 0.06, std([0.55, 0.38, 0.2]), -0.4, 2.2, -2.98); const fly = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.65), std([1, 1, 1], 0.8, 0, { map: tex(128, 160, (c) => { c.fillStyle = '#f6f2e8'; c.fillRect(0, 0, 128, 160); c.fillStyle = '#6a2f2f'; c.font = '700 22px "Barlow Condensed"'; c.textAlign = 'center'; c.fillText('SCHOOL', 64, 34); c.fillText('PLAY', 64, 60); c.fillStyle = '#c0392b'; c.font = '700 50px "Barlow Condensed"'; c.fillText('7 PM', 64, 118); }), side: THREE.DoubleSide })); fly.position.set(-0.4, 2.2, -2.93); g.add(fly);
   addBox(g, 0.9, 2.2, 0.1, std([0.03, 0.03, 0.05]), -4.4, 1.1, 0.0); addBox(g, 0.7, 0.18, 0.04, glow(0.2, 1.4, 0.5), -4.3, 2.4, 0.0);
   g.add(new THREE.HemisphereLight(0xffe0b0, 0x2a1810, 0.45)); spot(g, V3(0, 3.5, 1), V3(-0.5, 0, -0.5), [1.5, 1.3, 1.0], 22, 0.9, true, 0.0);
   const tray = new THREE.Group(); addBox(tray, 0.7, 0.04, 0.45, std([0.6, 0.6, 0.65]), 0, 0, 0); for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(sphG, std([0.9, 0.58, 0.25])); l.scale.set(0.12, 0.08, 0.09); l.position.set(-0.24 + i * 0.16, 0.08, 0); tray.add(l); } g.add(tray);
@@ -303,7 +306,7 @@ function lamp(g, x, z, h = 3.2, I = 60) { addBox(g, 0.08, h, 0.08, std([0.06, 0.
     if (u < arrive) { P = walkP((x + 3), 1, true); }
     else { const w = rm(arrive, arrive + 0.4, u); P = idle(1, t); P.lean = 0.2; P.hands = [[-0.2, lerp(0.7, 1.45, w), 0.4], [0.2, lerp(0.7, 1.4, w), 0.4]]; if (u > arrive + 0.8) { const pump = Math.sin((u - arrive) * 11); P.hands = [[-0.2, 1.5 + 0.2 * pump, 0.3], [0.2, 1.5 - 0.2 * pump, 0.3]]; P.hip[1] += 0.05 * Math.abs(pump); } yaw = Math.PI / 2 + (Math.PI / 2 * 0.6 + 0.5) * eIO(w) * 1.0; yaw = lerp(Math.PI / 2, Math.PI, eIO(w)); }
     DAD.pose(P); DAD.place(x, 0, -2.4 + 0.0, yaw);
-    const Ps = idle(0.72, t), pm = Math.sin(t * 8); Ps.hands = [[-0.22, 1.0 + 0.2 * pm, 0.25], [0.22, 1.0 - 0.2 * pm, 0.25]]; SON.pose(Ps); SON.place(6.2, 0.55, -3.9, 0);
+    const Ps = idle(0.72, t), pm = Math.sin(t * 8); Ps.hands = [[-0.22, 1.0 + 0.2 * pm, 0.25], [0.22, 1.0 - 0.2 * pm, 0.25]]; SON.setCrown(true); SON.pose(Ps); SON.place(6.2, 0.55, -3.9, 0);
   };
   S.run.cam = (u) => { const a = eIO(rm(2.0, 2.9, u)); const fx = u < 2.1 ? lerp(-3, 5.4, u / 2.1) : 5.4; return [V3(lerp(fx - 2.2, 5.0, a), lerp(1.5, 1.6, a), lerp(3.4, 0.4, a)), V3(lerp(fx + 0.8, 5.8, a), lerp(1.0, 1.7, a), -2.6), lerp(44, 38, a)]; };
 }
@@ -329,7 +332,7 @@ function lamp(g, x, z, h = 3.2, I = 60) { addBox(g, 0.08, h, 0.08, std([0.06, 0.
     const sg = u < 1.15 ? 0 : u < 2.3 ? 1 : 2; A.visible = sg === 0; B.visible = sg === 1; C.visible = sg === 2; gift.visible = false;
     if (sg === 0) { const w = rm(0.5, 0.95, u); ball.position.set(lerp(-1.5, 2.9, w), 0.3 + 1.1 * Math.sin(Math.PI * w), -8); kids.forEach((f, i) => { const x = -3 + i * 1.5 + 0.6 * Math.sin(t * 2 + i), z = -7 - (i % 2) * 1.5; f.position.set(x, 0.45, z); f.userData.h.position.set(x, 0.95, z); });
       const P = idle(1, t), cheer = rm(0.65, 0.95, u); P.lean = 0.06; P.hands = [[-0.28, lerp(1.3, 2.0 + 0.1 * Math.sin(t * 12), cheer), 0.3], [0.28, lerp(1.25, 2.0 - 0.1 * Math.sin(t * 12), cheer), 0.3]]; P.hip[1] += 0.06 * Math.abs(Math.sin(t * 8)) * cheer; DAD.pose(P); DAD.place(0.3, 0, 0.0, Math.PI); }
-    else if (sg === 1) { const P = idle(1, t); P.hands = [[-0.2, 0.75, 0.4], [0.2, 0.72, 0.4]]; DAD.pose(P); DAD.place(1.6, 0, 0.6, Math.PI * 0.85); gift.visible = true; gift.position.set(1.45, 0.78, 0.95); gift.rotation.y = 0.4; const Ps = idle(0.72, t); Ps.hands = [[-0.22, 0.85 + 0.2 * Math.abs(Math.sin(t * 6)), 0.2], [0.22, 0.85, 0.2]]; SON.pose(Ps); SON.place(-0.6, 0.55, -1.7, 0); fl.visible = (u - 1.15) < 1.2; }
+    else if (sg === 1) { const P = idle(1, t); P.hands = [[-0.2, 0.75, 0.4], [0.2, 0.72, 0.4]]; DAD.pose(P); DAD.place(1.6, 0, 0.6, Math.PI * 0.85); gift.visible = true; gift.position.set(1.45, 0.78, 0.95); gift.rotation.y = 0.4; const Ps = idle(0.72, t); Ps.hands = [[-0.22, 0.85 + 0.2 * Math.abs(Math.sin(t * 6)), 0.2], [0.22, 0.85, 0.2]]; SON.setCrown(true); SON.pose(Ps); SON.place(-0.6, 0.55, -1.7, 0); fl.visible = (u - 1.15) < 1.2; }
     else { const P = sitP(1, t); const uc = u - 2.3; P.hip = [0, 0.5, 0]; P.lean = 0.35; P.tilt = lerp(-0.4, 0.1, bump(0.5, 1.1, uc)); P.hands = [[-0.18, 0.62, 0.45], [0.18, 0.6, 0.48]]; P.feet = [[-0.1, 0, 0.45], [0.1, 0, 0.5]]; DAD.pose(P); DAD.place(0.3, 0, 0.35 + 0.0, Math.PI); DAD.root.position.y = 0.0; gift.visible = true; gift.position.set(0.3 + 0.0, 0.7, 0.9); gift.position.set(0.28, 0.78, 0.68 + 0.0); gift.position.z = 0.35 - 0.62; }
   };
 
@@ -381,7 +384,7 @@ function gradHall(g, p) {
 {
   const g = S.photo.g; gradHall(g); const cap = addBox(g, 0.34, 0.04, 0.34, std([0.04, 0.06, 0.16]), -0.4, 0.03, 0.7, false); const fl2 = addBox(g, 0.28, 0.01, 0.2, std([1, 1, 1], 0.7, 0, { map: txtTex('7 PM', '#c0392b', '#f6f2e8', 128, 96, 44) }), -0.2, 0.02, 0.55, false); fl2.rotation.y = 0.4; cap.visible = false;
   const art = tex(1024, 800, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a1830'); gr.addColorStop(1, '#6b3d3a'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#4a0f1a'; c.fillRect(0, 0, 170, h); c.fillRect(w - 170, 0, 170, h); for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(255,240,200,.18)'; c.beginPath(); c.moveTo(260 + i * 160, 0); c.lineTo(200 + i * 160 + 60, h * 0.8); c.lineTo(340 + i * 160 + 60, h * 0.8); c.closePath(); c.fill(); } c.fillStyle = '#6b4a2e'; c.fillRect(0, h * 0.78, w, h * 0.22); c.fillStyle = '#5a3c88'; c.fillRect(430, h * 0.5, 28, h * 0.28); c.beginPath(); c.arc(444, h * 0.44, 28, 0, 7); c.fill(); c.fillStyle = '#d9a63c'; c.fillRect(436, h * 0.56, 18, 10); for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(10,10,20,.9)'; c.beginPath(); c.arc(rnd(i) * w, h * 0.64 + rnd(i + 5) * h * 0.12, 22, 0, 7); c.fill(); } c.fillStyle = '#10141f'; c.fillRect(w - 330, 80, 150, 190); c.fillStyle = '#ffd98a'; c.fillRect(w - 320, 90, 130, 170); c.fillStyle = '#e8c9a8'; c.beginPath(); c.arc(w - 255, 150, 17, 0, 7); c.fill(); c.fillStyle = '#c9892b'; c.fillRect(w - 272, 133, 34, 10); c.fillStyle = '#c9892b'; c.fillRect(w - 268, 170, 26, 64); c.strokeStyle = '#2f7bff'; c.lineWidth = 12; c.beginPath(); c.arc(w - 255, 165, 105, 0, 7); c.stroke(); c.fillStyle = '#2f7bff'; c.font = '700 80px "Barlow Condensed"'; c.textAlign = 'center'; c.fillText('DAD!', w - 255, 40); });
-  const polar = new THREE.Group(); addBox(polar, 1.5, 1.75, 0.03, std([1.0, 0.98, 0.94], 0.8), 0, 0, 0, false); const ph = new THREE.Mesh(new THREE.PlaneGeometry(1.34, 1.05), new THREE.MeshBasicMaterial({ map: art })); ph.position.set(0, 0.2, 0.02); polar.add(ph); const cap2 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.2), new THREE.MeshBasicMaterial({ map: txtTex('violin recital \u2665 7 PM', '#4a5a7a', '#f1ede4', 512, 90, 40) })); cap2.position.set(0, -0.62, 0.02); polar.add(cap2); polar.position.set(0.4, 1.2, 4.2); g.add(polar); polar.visible = false;
+  const polar = new THREE.Group(); addBox(polar, 1.5, 1.75, 0.03, std([1.0, 0.98, 0.94], 0.8), 0, 0, 0, false); const ph = new THREE.Mesh(new THREE.PlaneGeometry(1.34, 1.05), new THREE.MeshBasicMaterial({ map: art })); ph.position.set(0, 0.2, 0.02); polar.add(ph); const cap2 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.2), new THREE.MeshBasicMaterial({ map: txtTex('school play \u2665 7 PM', '#4a5a7a', '#f1ede4', 512, 90, 40) })); cap2.position.set(0, -0.62, 0.02); polar.add(cap2); polar.position.set(0.4, 1.2, 4.2); g.add(polar); polar.visible = false;
   S.photo.upd = (u, t) => {
     polar.visible = u >= 1.5 && u < 4.3; cap.visible = u < 4.3 || true; fl2.visible = true;
     const Pd = idle(1, t), Pg = idle(1.05, t);
@@ -397,13 +400,12 @@ function gradHall(g, p) {
   const g = S.hall.g, sign = g.userData.sign, sx = g.userData.dadX, sz = g.userData.dadZ, HZ = -4.8;
   S.hall.upd = (u, t) => {
     const k = 0.72, P = idle(k, t), bow = Math.sin(t * 6.5) * 0.5 + 0.5, sad = eIO(rm(2.3, 3.2, u));
-    P.lean = 0.02; P.tilt = lerp(0.25, -0.2, sad); P.hands = [[-0.28, lerp(1.28, 0.55, sad) * k / k, lerp(0.28, 0.1, sad)], [0.32 + 0.14 * (bow - 0.5) * (1 - sad), lerp(1.0, 0.55, sad), lerp(0.3, 0.1, sad)]];
-    SON.pose(P); SON.place(0, 0, HZ, 0);
-    const vi = g.userData.violin, bm = g.userData.bow || (g.userData.bow = new THREE.Mesh(cylG, std([0.9, 0.8, 0.55]))), pl = 1 - sad; if (!bm.parent) g.add(bm); vi.visible = bm.visible = pl > 0.05;
-    vi.scale.setScalar(0.85); vi.position.set(-0.12, 1.2 * k, HZ + 0.2); vi.rotation.set(0, 0, 1.35); seg(bm, V3(-0.17, 1.18 * k, HZ + 0.2), V3(0.55 + 0.14 * (bow - 0.5), 1.0 * k, HZ + 0.3), 0.006);
+    P.lean = 0.02; P.tilt = lerp(0.1, -0.2, sad); P.hands = [[-0.25, lerp(1.0, 0.55, sad), 0.12], [0.3 + 0.03 * Math.sin(t * 5) * (1 - sad), lerp(1.5, 0.55, sad), lerp(0.1, 0.08, sad)]];
+    SON.setCrown(true); SON.pose(P); SON.place(0, 0, HZ, 0);
+    const vi = g.userData.violin; vi.visible = false; 
     const f = rm(3.5, 4.4, u); sign.position.set(sx - 0.4 * eIO(f), lerp(0.95, 0.04, eIn(f)), sz + 0.02 + 0.3 * f); sign.rotation.set(-1.4 * f * 0.6, 0, -0.14 - f * 1.3 + 0.1 * Math.sin(f * 8));
   };
-  S.hall.cam = (u) => { if (u < 3.2) { const a = eIO(rm(1.0, 3.1, u)); return [V3(lerp(-1.2, 0.5, a), lerp(2.6, 1.7, a), lerp(0.6, -1.4, a)), V3(lerp(0, 0.1, a), lerp(1.1, 1.0, a), -4.8), lerp(40, 30, a)]; } const b = eIO(rm(3.1, 3.7, u)); return [V3(lerp(0.5, sx - 0.5, b), lerp(1.7, 3.4, b), lerp(-1.4, -0.3, b)), V3(lerp(0.1, sx, b), lerp(1.0, 0.45, b), lerp(-4.8, sz, b)), lerp(30, 34, b)]; };
+  S.hall.cam = (u) => { if (u < 3.2) { const a = eIO(rm(1.0, 3.1, u)); return [V3(lerp(-1.2, 0.5, a), lerp(2.6, 1.7, a), lerp(0.6, -1.4, a)), V3(lerp(0, 0.1, a), lerp(1.1, 1.0, a), -4.8), lerp(40, 30, a)]; } const b = eIO(rm(3.1, 4.2, u)); return [V3(lerp(0.5, sx - 0.5, b), lerp(1.7, 3.4, b), lerp(-1.4, -0.3, b)), V3(lerp(0.1, sx, b), lerp(1.0, 0.45, b), lerp(-4.8, sz, b)), lerp(30, 34, b)]; };
 }
 {
   const g = S.home.g, bt = g.userData.bt;
@@ -418,7 +420,7 @@ function gradHall(g, p) {
     const run = rm(3.0, 3.8, u); let Ps; const sxp = lerp(1.0, 2.5, eIO(run)), szp = lerp(-0.2, -2.6, eIO(run));
     if (u < 3.0) { Ps = idle(0.72, t); const arg = u > 1.1 ? 1 : 0, sw = Math.sin(t * 9) * 0.1; Ps.hands = [[-0.25, 0.9 + 0.1 * Math.sin(t * 8) * arg, 0.3], [0.25 + sw, 0.82, 0.28]]; Ps.lean = 0.1; Ps.tilt = 0.05; }
     else { Ps = walkP(run * 3.3, 0.72, true); }
-    SON.pose(Ps); SON.place(sxp, 0, szp, u < 3.0 ? -Math.PI / 2 : yawTo(2.5 - 1.0, -2.6 + 0.2));
+    SON.setCrown(u < 2.4); SON.pose(Ps); SON.place(sxp, 0, szp, u < 3.0 ? -Math.PI / 2 : yawTo(2.5 - 1.0, -2.6 + 0.2));
     SON.root.visible = u < 3.9;
     // bow tie
     bt.visible = u > 2.0; if (u > 2.0 && u < 3.0) { const w = eOut(rm(2.4, 3.0, u)); bt.position.set(lerp(0.7, -0.3, w), lerp(0.9, 0.04, eIn(w)) + 0.15 * Math.sin(Math.PI * w), 0.1); bt.rotation.z = w * 7; } else if (u >= 3.0 && u < 4.3) bt.position.set(-0.3, 0.04, 0.1); else if (u >= 4.3) { const q = eIO(rm(4.3, 4.6, u)); bt.position.set(lerp(-0.3, dx + 0.3, q), lerp(0.04, 0.8, q), 0.3); }
