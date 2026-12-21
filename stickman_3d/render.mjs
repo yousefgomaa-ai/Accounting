@@ -13,7 +13,8 @@ async function open() {
   await p.evaluate(() => document.fonts.ready); return [b, p];
 }
 const mode = process.argv[2];
-if (mode === 'test') {
+if (mode === 'json') { const [b, p] = await open(); console.log(JSON.stringify(await p.evaluate(() => window.EVENTS))); await b.close(); }
+else if (mode === 'test') {
   const [b, p] = await open(); fs.mkdirSync(process.argv[3], { recursive: true });
   for (const ts of process.argv.slice(4)) {
     const n = Math.round(parseFloat(ts)*60); const t0 = Date.now();
