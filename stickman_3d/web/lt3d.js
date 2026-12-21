@@ -19,7 +19,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x03040a);
 const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 80);
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
-composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.22, 0.5, 1.0)); composer.addPass(new OutputPass());
+composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.15, 0.4, 1.6)); composer.addPass(new OutputPass());
 await document.fonts.load('700 40px "Barlow Condensed"'); await document.fonts.load('40px Anton');
 
 // ---------------------------------------------------------------- helpers
@@ -46,12 +46,12 @@ function spot(p, pos, tgt, col, inten, ang, shadow = true, cone = 0.1) {
 }
 
 // ---------------------------------------------------------------- 3D stick-people (faces +z in local space)
-const SKIN = [1.0, 0.93, 0.86];
+const SKIN = [0.86, 0.76, 0.68];
 class Fig {
   constructor(o) {
     this.k = o.k || 1; this.root = new THREE.Group(); this.o = o; const g = this.root;
     this.pairs = []; const mat = c => std(new THREE.Color(...c), 0.65), mk = (geo, m) => { const x = new THREE.Mesh(geo, m); x.castShadow = true; g.add(x); if (m.type !== 'MeshBasicMaterial') { const o = new THREE.Mesh(geo, outMat); g.add(o); this.pairs.push([x, o]); } return x; };
-    const sh = mat(o.shirt), pa = mat(o.pants), sk = std(new THREE.Color(...SKIN), 0.55, 0, { emissive: new THREE.Color(0.1, 0.095, 0.09) }), shoe = std(new THREE.Color(...(o.shoe || [0.06, 0.05, 0.05])), 0.5);
+    const sh = mat(o.shirt), pa = mat(o.pants), sk = std(new THREE.Color(...SKIN), 0.55), shoe = std(new THREE.Color(...(o.shoe || [0.06, 0.05, 0.05])), 0.5);
     this.torso = mk(cylG, sh); this.pelvis = mk(sphG, pa); this.chest = mk(sphG, sh); this.neck = mk(cylG, sk); this.head = mk(sphG, sk);
     this.arm = [0, 1].map(() => [mk(cylG, sh), mk(cylG, o.sleeve ? sh : sk), mk(sphG, sh), mk(sphG, sk)]);
     this.leg = [0, 1].map(() => [mk(cylG, pa), mk(cylG, pa), mk(sphG, pa), mk(sphG, shoe)]);
@@ -76,7 +76,7 @@ class Fig {
     const shW = 0.2 * k, sL = ch.clone().add(V3(-shW, -0.03 * k, 0)), sR = ch.clone().add(V3(shW, -0.03 * k, 0)), hW = 0.1 * k;
     [sL, sR].forEach((s, i) => { const r = ik(s, T(P.hands[i]), 0.31 * k, 0.29 * k, V3(i ? 0.5 : -0.5, -0.3, -0.7)), a = this.arm[i]; seg(a[0], s, r.mid, R * 0.95); seg(a[1], r.mid, r.end, R * 0.85); a[2].position.copy(s); a[2].scale.setScalar(R * 1.15); a[3].position.copy(r.end); a[3].scale.setScalar(R * 1.4); });
     [V3(-0.09 * k, 0, 0), V3(0.09 * k, 0, 0)].forEach((o, i) => { const hp = hip.clone().add(o), r = ik(hp, T(P.feet[i]), 0.43 * k, 0.42 * k, V3(0, 0.2, 1)), l = this.leg[i]; seg(l[0], hp, r.mid, R * 1.2); seg(l[1], r.mid, r.end, R); l[2].position.copy(r.mid); l[2].scale.setScalar(R * 1.15); l[3].position.copy(r.end).add(V3(0, -0.02 * k, 0.07 * k)); l[3].scale.set(R * 1.5, R * 1.2, R * 2.8); });
-    const A = this.A, a = P.lean || 0; this._post = true;
+    const A = this.A, a = P.lean || 0;
     if (A.cap && this.o.acc.beanie) { A.cap.position.copy(hd).add(V3(0, 0.05 * k, -0.01 * k)); A.cap.scale.set(0.16 * k, 0.12 * k, 0.17 * k); A.pom.position.copy(hd).add(V3(0, 0.2 * k, -0.01 * k)); A.pom.scale.setScalar(0.035 * k); }
     if (A.cap && this.o.acc.cap) { A.cap.position.copy(hd).add(V3(0, 0.07 * k, -0.01 * k)); A.cap.scale.set(0.158 * k, 0.12 * k, 0.165 * k); A.brim.position.copy(hd).add(V3(0, 0.05 * k, 0.15 * k)); A.brim.scale.set(0.13 * k, 0.014 * k, 0.09 * k); A.brim.rotation.x = 0; }
     if (A.hair) { A.hair.position.copy(hd).add(V3(0, 0.06 * k, -0.03 * k)); A.hair.scale.set(0.155 * k, 0.12 * k, 0.15 * k); }
@@ -138,7 +138,7 @@ function violin(p) { const g = new THREE.Group(), m = std([0.55, 0.22, 0.08], 0.
   g.userData.dadX = dadX; g.userData.dadZ = dadZ;
   // lights
   g.add(new THREE.HemisphereLight(0x3a4a8a, 0x080810, 0.12));
-  spot(g, V3(-1.3, 9, -3.8), V3(0, 0, HZ), [1.3, 1.2, 1.0], 170, 0.30, true, 0);
+  spot(g, V3(-1.3, 9, -3.8), V3(0, 0, HZ), [1.3, 1.2, 1.0], 110, 0.30, true, 0);
   spot(g, V3(2.5, 8.5, -2), V3(1.5, 0, HZ), [0.7, 0.8, 1.2], 90, 0.28, false, 0.02);
   spot(g, V3(dadX + 0.6, 8, dadZ + 0.5), V3(dadX, 0.4, dadZ), [1.0, 0.95, 0.85], 120, 0.12, false, 0.03);
   [[-4.5, 8, -2], [4.5, 8, -2]].forEach(a => { addBox(g, 0.35, 0.35, 0.35, glow(2, 1.9, 1.6), a[0], a[1], a[2], false); });
@@ -175,7 +175,7 @@ function violin(p) { const g = new THREE.Group(), m = std([0.55, 0.22, 0.08], 0.
   // pendant lamp
   const lampM = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.35, 0.32, 20, 1, true), std([1.6, 1.2, 0.7], 0.6, 0, { side: THREE.DoubleSide, emissive: new THREE.Color(1.2, 0.8, 0.4), emissiveIntensity: 1.2 })); lampM.position.set(0, 2.55, -0.4); g.add(lampM); addBox(g, 0.02, 0.6, 0.02, std([0.1, 0.1, 0.1]), 0, 2.95, -0.4, false);
   sprite(g, 0, 2.5, -0.4, 1.2, [1.0, 0.7, 0.35], 0.3); g.add(new THREE.HemisphereLight(0xffe6c0, 0x2a1810, 0.2));
-  spot(g, V3(0, 2.5, -0.4), V3(0, 0, -0.2), [1.6, 1.15, 0.65], 14, 0.95, true, 0.03);
+  spot(g, V3(0, 2.5, -0.4), V3(0, 0, -0.2), [1.6, 1.15, 0.65], 9, 0.95, true, 0.03);
   const pl = new THREE.PointLight(0xff9a50, 4, 8); pl.position.set(-3, 1.4, -1); g.add(pl);
   addBox(g, 0.6, 0.06, 0.4, std([0.3, 0.2, 0.1]), 3.6, 0.9, -2.5); // side table
   const bt = new THREE.Group(); [-1, 1].forEach(s => { const m = new THREE.Mesh(sphG, std([1.1, 0.7, 0.15], 0.6)); m.scale.set(0.05, 0.035, 0.03); m.position.x = s * 0.05; bt.add(m); }); g.add(bt); g.userData.bt = bt; bt.position.set(0.6, 0.05, 0.6);
@@ -201,7 +201,7 @@ function violin(p) { const g = new THREE.Group(), m = std([0.55, 0.22, 0.08], 0.
   g.userData.sign = addBox(g, 0.5, 0.32, 0.03, std([1, 1, 1], 0.5, 0, { map: txtTex('DAD', '#1d4fd8', '#f5f6fa', 256, 160, 90, '#1d4fd8') }), dadX, 0.95, dadZ + 0.02);
   const dc = new THREE.Group(); addBox(dc, 0.48, 0.06, 0.46, std([0.2, 0.22, 0.34], 0.5), dadX, 0.45, dadZ); addBox(dc, 0.48, 0.55, 0.05, std([0.2, 0.22, 0.34], 0.5), dadX, 0.75, dadZ - 0.22); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => addBox(dc, 0.04, 0.42, 0.04, std([0.1, 0.1, 0.12], 0.4, 0.5), dadX + a * 0.2, 0.21, dadZ + b * 0.19)); g.add(dc);
   g.add(new THREE.HemisphereLight(0x3a4a7a, 0x05060c, 0.18));
-  spot(g, V3(dadX - 0.3, 11, dadZ - 2), V3(dadX, 0, dadZ + 0.3), [1.4, 1.35, 1.2], 170, 0.24, true, 0.025);
+  spot(g, V3(dadX - 0.3, 11, dadZ - 2), V3(dadX, 0, dadZ + 0.3), [1.4, 1.35, 1.2], 110, 0.24, true, 0.025);
   spot(g, V3(-5, 6, 4), V3(-1, 1, -4), [0.5, 0.6, 1.0], 40, 0.5, false, 0.0);
   const P1 = new THREE.PointLight(0x8aa0ff, 8, 14); P1.position.set(0.4, 2, 4); g.add(P1);
   S.grad.upd = (u, t) => {
