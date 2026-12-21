@@ -83,9 +83,10 @@ const AG = [];
 }
 // hero timeline
 const GRAB = [4.7, 6.0, 7.1], GSIDE = [-0.85, -0.85, -0.85], HZ = 6.15;
-const HX = []; { let x = 54.8; for (let i = 0; i <= 600; i++) { const t = i / 60; let dx; if (t < 2.0) dx = V; else if (t < 2.5) dx = 0.5; else if (t < 3.1) dx = 0; else if (t < 3.7) dx = -0.9; else if (t < 4.0) dx = 0; else { dx = -V; for (const g of GRAB) if (t > g - 0.3 && t < g + 1.0) dx = -0.25; } HX.push(x); x += dx / 60; } }
+const HX = []; { let x = 54.8, vc = V; for (let i = 0; i <= 600; i++) { const t = i / 60; let dx; if (t < 2.0) dx = V; else if (t < 2.5) dx = 0.5; else if (t < 3.1) dx = 0; else if (t < 3.7) dx = -0.9; else if (t < 4.0) dx = 0; else { dx = -V; for (const g of GRAB) if (t > g - 0.3 && t < g + 1.0) dx = -0.25; } vc += (dx - vc) * (1 - Math.exp(-1 / 60 / 0.14)); HX.push(x); x += vc / 60; } }
 const heroX = t => { const f = clamp(t, 0, 10) * 60, i = Math.min(599, Math.floor(f)); return lerp(HX[i], HX[i + 1], f - i); };
-const heroYaw = t => Math.PI * sstep((t - 3.6) / 0.5);
+const eIO = t => { t = clamp(t); return -(Math.cos(Math.PI * t) - 1) / 2; };
+const heroYaw = t => Math.PI * eIO(rm(3.6, 4.1, t)) - 0.2 * Math.sin(Math.PI * rm(3.4, 3.7, t)) + 0.1 * Math.sin(Math.PI * rm(4.05, 4.4, t));
 const RT = GRAB.map(() => null);
 GRAB.forEach((tk, k) => { const hx = heroX(tk) - 0.9; let best = null, bs = 1e9; for (const a of AG) { if (a.dead || a.hero || a.rec != null) continue; const xk = a.x0 + a.v * tk; if (a.tf < tk + 0.8) continue; const sc = Math.abs(xk - hx) + 2 * Math.abs(a.z - (HZ + GSIDE[k])); if (sc < bs) { bs = sc; best = a; } } best.rec = k; best.tr = tk + 0.5; best.xr = best.x0 + best.v * tk; best.zr = best.z; best.tk = tk; RT[k] = best; });
 function baseState(a, t) {
@@ -94,9 +95,17 @@ function baseState(a, t) {
   if (a.rec != null && t >= a.tk) { const d = t - a.tk; if (d < 0.9) return { x: a.xr, z: a.zr, y: 0, yaw: 0, th: 0, mode: d < 0.5 ? 'held' : 'wake', d }; if (d < 1.4) return { x: a.xr, z: a.zr, y: 0, yaw: Math.PI * sstep((d - 0.9) / 0.5), th: 0, mode: 'wake', d }; return { x: a.xr - V * (d - 1.4), z: a.zr, y: 0, yaw: Math.PI, th: 0, mode: 'walkb' }; }
   return { x: a.x0 + a.v * t, z: a.z, y: 0, yaw: 0, th: 0, mode: 'walk' };
 }
+// ---- 2-bone IK legs: planted stance (linear ground speed), eased swing arc
+const LL = 0.44;
+function ikLeg(fx, fy, hipH) { const dx = fx, dy = fy - hipH, d = Math.min(Math.hypot(dx, dy), 2 * LL - 1e-3), phi = Math.atan2(dx, -dy), be = Math.acos(d / (2 * LL)); return [phi + be, -2 * be]; }
+function gaitIK(ph, sp, fq) {
+  const S = Math.min(sp * 0.55 / fq / 2, 0.45), hipH = 0.74 + 0.022 * Math.cos(2 * ph), r = [];
+  for (let i = 0; i < 2; i++) { let u = ph / (2 * Math.PI) + i * 0.5; u -= Math.floor(u); let fx, fy = 0; if (u < 0.55) fx = S - 2 * S * (u / 0.55); else { const w = (u - 0.55) / 0.45; fx = -S + 2 * S * eIO(w); fy = 0.17 * Math.sin(Math.PI * w); } r.push(ikLeg(fx, fy, hipH)); }
+  return r;
+}
 function gait(ph, A = 0.55) { const leg = i => { const p = ph + i * Math.PI; return [A * Math.sin(p), -(0.06 + 0.8 * Math.max(0, Math.cos(p)))]; }; return [leg(0), leg(1)]; }
 function poseOf(a, st, t) {
-  const ph = t * 2 * Math.PI * a.fq + a.seed * 1.7, L = gait(ph);
+  const ph = t * 2 * Math.PI * a.fq * 1.2 + a.seed * 1.7, sp = a.hero ? Math.abs(heroX(t + 0.02) - heroX(t - 0.02)) / 0.04 : V, L = gaitIK(ph, sp, a.fq * 1.2);
   switch (st.mode) {
     case 'walk': { const f = a.hero || a.af; const b = (f ? 1.5 : 1.25) + 0.05 * Math.sin(ph * 2); return { tor: 0.08, tilt: -0.1, L, A: [[b, 0.08], [b - 0.04, 0.1]] }; }
     case 'walkb': return { tor: 0.05, tilt: -0.05, L, A: [[0.45 * Math.sin(ph) + 0.1, 0.25], [-0.45 * Math.sin(ph) + 0.1, 0.25]] };
@@ -109,9 +118,19 @@ function poseOf(a, st, t) {
     case 'wake': { const w = Math.sin(Math.PI * clamp(st.d / 1.4)); return { tor: 0.03, tilt: -0.15 * w, L: [[0.04, -0.04], [-0.04, -0.04]], A: [[2.0 * w + 0.1, 1.1 * w], [0.2, 0.2]] }; }
   }
 }
+const lerpPose = (p, q, w) => ({ tor: lerp(p.tor, q.tor, w), tilt: lerp(p.tilt, q.tilt, w), L: p.L.map((l, i) => [lerp(l[0], q.L[i][0], w), lerp(l[1], q.L[i][1], w)]), A: p.A.map((l, i) => [lerp(l[0], q.A[i][0], w), lerp(l[1], q.A[i][1], w)]) });
+function switchTimes(a) { return a.hero ? [2.0, 2.5, 3.1, 3.7, 4.0] : a.rec != null ? [a.tk, a.tk + 1.4] : [a.tf]; }
+function poseOfB(a, st, t) {
+  let p = poseOf(a, st, t);
+  for (const ts of switchTimes(a)) if (t >= ts && t < ts + 0.22) { const sp = baseState(a, ts - 1 / 60); if (sp.mode !== st.mode) p = lerpPose(poseOf(a, sp, t), p, eIO((t - ts) / 0.22)); }
+  const ph = t * 2 * Math.PI * a.fq * 1.2 + a.seed * 1.7, walking = st.mode === 'walk' || st.mode === 'walkb';
+  p.tor += 0.014 * Math.sin(2 * Math.PI * 0.33 * t + a.seed);            // breathing
+  if (walking) { p.tilt += 0.06 * Math.sin(ph - 0.9); p.A = p.A.map((q, i) => [q[0] + 0.07 * Math.sin(ph + i * Math.PI - 0.7), q[1]]); } // head lag + arm overlap
+  return p;
+}
 // grabbing overlay for hero
 function heroPose(t, st) {
-  let p = poseOf(AG[0], st, t);
+  let p = poseOfB(AG[0], st, t);
   for (let k = 0; k < 3; k++) { const tk = GRAB[k], u = t - (tk - 0.3); if (u > 0 && u < 1.3) { const w = sstep(u / 0.3) * (1 - sstep((u - 1.0) / 0.3)); const head = sstep(rm(tk + 0.1, tk + 0.35, t)); const g = { tor: 0.12, tilt: -0.15, L: p.L, A: [[lerp(1.45, 2.0, head), lerp(0.1, 1.9, head)], [lerp(1.4, 1.9, head), lerp(0.12, 1.6, head)]] }; p = { tor: lerp(p.tor, g.tor, w), tilt: lerp(p.tilt, g.tilt, w), L: p.L, A: p.A.map((q, i) => [lerp(q[0], g.A[i][0], w), lerp(q[1], g.A[i][1], w)]) }; } }
   return p;
 }
@@ -146,7 +165,7 @@ function updateAgents(t) {
     if (!hide && (st.y < -95 || Math.abs(st.x - cx) > 110)) hide = true;
     if (hide) { for (let b = 0; b < BONES; b++) limbs.setMatrixAt(i * BONES + b, HIDE); for (let b = 0; b < JN; b++) joints.setMatrixAt(i * JN + b, HIDE); heads.setMatrixAt(i, HIDE); bands.setMatrixAt(i, HIDE); tails.setMatrixAt(i, HIDE); continue; }
     if (!a.hero && a.rec == null && st.mode === 'walk') for (const o of obs) { const dx = st.x - o[0]; if (Math.abs(dx) < 1.5) { const dz = st.z - o[1]; if (Math.abs(dz) < 0.78) { const push = (0.78 - Math.abs(dz)) * (1 - Math.abs(dx) / 1.5); st.z += (dz >= 0 ? 1 : -1) * push * 1.1; } } }
-    const s = a.s, p = a.hero ? heroPose(t, st) : poseOf(a, st, t);
+    const s = a.s, p = a.hero ? heroPose(t, st) : poseOfB(a, st, t);
     solveJ(p, s, 0); const fy = Math.min(_J[7 * 3 + 1], _J[8 * 3 + 1]), hy = 0.05 - fy; solveJ(p, s, hy);
     const J = _J, w = k => W3(J[k * 3], J[k * 3 + 1], J[k * 3 + 2], st, st.z, s);
     let whiten = a.hero ? 1 : a.rec != null && t >= a.tr ? sstep((t - a.tr) / 0.6) : 0;
@@ -196,9 +215,13 @@ function camera_(t) {
 const els = { fl: document.getElementById('fl') };
 window.NFRAMES = FPS * DUR;
 window.setFrame = function (n) {
+  const K = 3, acc = document.getElementById('acc'), g2 = acc.getContext('2d'), gl = document.getElementById('gl');
+  for (let k = 0; k < K; k++) {
+    const ts = Math.max(0, (n + (k - 1) * 0.25) / FPS);
+    camera_(ts); updateAgents(ts); updateParticles(ts); sky.position.copy(camera.position); composer.render();
+    g2.globalAlpha = 1 / (k + 1); g2.drawImage(gl, 0, 0);
+  }
   const t = n / FPS;
-  camera_(t); updateAgents(t); updateParticles(t); sky.position.copy(camera.position);
   let f = 0; for (const c of CUTS) if (t >= c) f = Math.max(f, 0.35 * Math.exp(-(t - c) * 14)); if (t >= 3.0) f = Math.max(f, 0.2 * Math.exp(-(t - 3.0) * 18)); els.fl.style.opacity = clamp(f);
-  composer.render();
 };
 document.fonts.ready.then(() => { window.setFrame(0); window.READY = true; });
