@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url(/assets/Anton-Regular.ttf)}
+@font-face{font-family:'Barlow Condensed';font-weight:700;src:url(/assets/BarlowCondensed-Bold.ttf)}
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Barlow Condensed',sans-serif;font-weight:700;color:#fff;background:#050508}
+canvas{position:absolute;left:0;top:0}
+.abs{position:absolute;white-space:nowrap}
+#vig{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 54%,rgba(0,0,0,.66) 100%)}
+#fl{left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0}
+#blk{left:0;top:0;width:1080px;height:1920px;background:#000;opacity:0}
+#wm{left:0;width:1080px;text-align:center;top:22px}
+#wm span{display:inline-block;height:42px;line-height:42px;padding:0 24px;border-radius:21px;background:rgba(14,12,36,.7);border:1.5px solid rgba(255,200,110,.5);font-size:30px;letter-spacing:4px}
+#lab{left:0;width:1080px;text-align:center;top:300px;opacity:0}
+#lab span{font-family:Anton;font-size:92px;letter-spacing:10px;color:#F5F6FA;text-shadow:0 4px 0 #000,0 0 22px rgba(0,0,0,.9);-webkit-text-stroke:2px #000;paint-order:stroke fill}
+</style></head><body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas>
+<div id="vig" class="abs"></div><div id="lab" class="abs"><span id="labt"></span></div><div id="fl" class="abs"></div><div id="blk" class="abs"></div>
+<div id="wm" class="abs"><span>@Two_PathsStories</span></div>
+</div>
+<script type="module" src="/web/nrnf2d.js"></script>
+</body></html>
