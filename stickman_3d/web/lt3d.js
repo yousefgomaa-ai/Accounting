@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 // "ALWAYS LATE" — true 3D perspective version (36 s). New design: violin recital, bow tie, night bakery, snow, last train, open-air graduation.
 const W = 1080, H = 1920, FPS = 60, DUR = 36;
@@ -19,7 +20,8 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x03040a);
 const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 80);
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
-composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.15, 0.4, 1.6)); composer.addPass(new OutputPass());
+composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.15, 0.4, 1.6)); composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.299,0.587,0.114)); float mx = max(c.r, max(c.g, c.b)); float k = 0.12 + 0.88*smoothstep(0.75, 1.25, mx); vec3 g = mix(vec3(l), c.rgb, k); g *= vec3(1.0, 0.98, 1.04); vec2 q = vUv-0.5; g *= 1.0 - 0.55*dot(q,q)*1.6; gl_FragColor = vec4(g*0.82, c.a); }' }));
+composer.addPass(new OutputPass());
 await document.fonts.load('700 40px "Barlow Condensed"'); await document.fonts.load('40px Anton');
 
 // ---------------------------------------------------------------- helpers
@@ -46,7 +48,7 @@ function spot(p, pos, tgt, col, inten, ang, shadow = true, cone = 0.1) {
 }
 
 // ---------------------------------------------------------------- 3D stick-people (faces +z in local space)
-const SKIN = [0.86, 0.76, 0.68];
+const SKIN = [0.96, 0.965, 0.98];
 class Fig {
   constructor(o) {
     this.k = o.k || 1; this.root = new THREE.Group(); this.o = o; const g = this.root;
@@ -55,7 +57,7 @@ class Fig {
     this.torso = mk(cylG, sh); this.pelvis = mk(sphG, pa); this.chest = mk(sphG, sh); this.neck = mk(cylG, sk); this.head = mk(sphG, sk);
     this.arm = [0, 1].map(() => [mk(cylG, sh), mk(cylG, o.sleeve ? sh : sk), mk(sphG, sh), mk(sphG, sk)]);
     this.leg = [0, 1].map(() => [mk(cylG, pa), mk(cylG, pa), mk(sphG, pa), mk(sphG, shoe)]);
-    const eyeM = glow(0.02, 0.02, 0.03); this.eyes = [-1, 1].map(() => mk(sphG, eyeM));
+    const eyeM = glow(0.02, 0.02, 0.03); this.eyes = [-1, 1].map(() => { const e = mk(sphG, eyeM); e.visible = false; return e; });
     this.A = {}; const A = o.acc || {}, cm = c => std(new THREE.Color(...c), 0.7);
     if (A.beanie) { this.A.cap = mk(sphG, cm(A.beanie)); this.A.pom = mk(sphG, cm(A.pom || A.beanie)); }
     if (A.cap) { this.A.cap = mk(sphG, cm(A.cap)); this.A.brim = mk(cylG, cm(A.cap)); }
@@ -93,9 +95,9 @@ class Fig {
   place(x, y, z, yaw) { this.sync(); this.root.position.set(x, y, z); this.root.rotation.y = yaw; this.root.visible = true; }
 }
 const idle = (k = 1, t = 0, o = {}) => ({ hip: [0, 0.83 * k + 0.004 * Math.sin(t * 2), 0], lean: 0.02, tilt: 0, yaw: 0, feet: [[-0.1, 0, 0.03], [0.1, 0, -0.03]], hands: o.hands || [[-0.2, 0.55 * k, 0.04], [0.2, 0.55 * k, 0.04]] });
-const DAD = new Fig({ k: 1, shirt: [0.72, 0.5, 0.12], pants: [0.14, 0.15, 0.2], sleeve: true, acc: { cap: [0.85, 0.5, 0.1] } });
-const SON = new Fig({ k: 0.72, shirt: [0.32, 0.25, 0.62], pants: [0.07, 0.07, 0.12], sleeve: true, acc: { crown: [1.3, 1.0, 0.25], hair: [0.1, 0.07, 0.06] } });
-const GRAD = new Fig({ k: 1.05, shirt: [0.06, 0.1, 0.3], pants: [0.06, 0.07, 0.16], sleeve: true, acc: { grad: [0.04, 0.06, 0.16], gown: [0.07, 0.12, 0.38] } });
+const DAD = new Fig({ k: 1, shirt: [0.96, 0.965, 0.98], pants: [0.9, 0.91, 0.94], sleeve: true, acc: { cap: [0.95, 0.12, 0.2], scarf: [1.35, 1.0, 0.25] } });
+const SON = new Fig({ k: 0.72, shirt: [0.96, 0.965, 0.98], pants: [0.9, 0.91, 0.94], sleeve: true, acc: { crown: [1.3, 1.0, 0.25] } });
+const GRAD = new Fig({ k: 1.05, shirt: [0.96, 0.965, 0.98], pants: [0.9, 0.91, 0.94], sleeve: true, acc: { grad: [0.08, 0.08, 0.1], gown: [0.16, 0.17, 0.22] } });
 
 // ---------------------------------------------------------------- scenes
 const SCENES = []; const mkScene = (id, t0, t1) => { const g = new THREE.Group(); g.visible = false; scene.add(g); const s = { id, t0, t1, g }; SCENES.push(s); return s; };
@@ -216,7 +218,7 @@ function violin(p) { const g = new THREE.Group(), m = std([0.55, 0.22, 0.08], 0.
 }
 
 // ================= motion helpers =================
-const BOSS = new Fig({ k: 1.05, shirt: [0.82, 0.82, 0.86], pants: [0.22, 0.22, 0.28], sleeve: true, acc: { cap: [0.95, 0.95, 0.95] } });
+const BOSS = new Fig({ k: 1.05, shirt: [0.7, 0.7, 0.74], pants: [0.6, 0.6, 0.64], sleeve: true, acc: { cap: [0.7, 0.7, 0.74] } });
 const ALLF = [DAD, SON, GRAD, BOSS];
 const bump = (a, b, x) => Math.sin(Math.PI * rm(a, b, x));
 const eOut = t => { t = clamp(t); return 1 - Math.pow(1 - t, 3); }, eIn = t => { t = clamp(t); return t * t; };
@@ -299,7 +301,7 @@ function lamp(g, x, z, h = 3.2, I = 60) { addBox(g, 0.08, h, 0.08, std([0.06, 0.
   addBox(g, 0.62, 0.8, 0.03, std([1, 1, 1], 0.7, 0, { map: tex(128, 160, (c) => { c.fillStyle = '#f2f2ec'; c.fillRect(0, 0, 128, 160); c.fillStyle = '#c52b2b'; c.font = '700 34px "Barlow Condensed"'; c.textAlign = 'center'; c.fillText('DOORS', 64, 36); c.fillText('CLOSED', 64, 72); c.strokeStyle = '#c52b2b'; c.lineWidth = 8; c.beginPath(); c.arc(64, 120, 28, 0, 7); c.moveTo(44, 140); c.lineTo(84, 100); c.stroke(); }) }), 4.3, 1.5, -3.1);
   [-1, 6, 12].forEach(x => lamp(g, x, -2.0)); [1, 8, 14].forEach(x => lamp(g, x, -2.0, 3.2, 50));
   g.add(new THREE.HemisphereLight(0x405080, 0x101018, 0.5)); const mn = new THREE.DirectionalLight(0x6a7ab0, 0.8); mn.position.set(-5, 8, 6); g.add(mn);
-  S.run.snow = true;
+  S.run.snow = true; { const f = new THREE.PointLight(0xfff0d0, 6, 9); f.position.set(5.6, 1.6, 0.8); g.add(f); }
   S.run.upd = (u, t) => {
     const arrive = 2.1, x = u < arrive ? lerp(-3, 5.4, eOut(u / arrive) * 0.0 + u / arrive) : 5.4;
     let P, yaw = Math.PI / 2;
@@ -323,7 +325,7 @@ function lamp(g, x, z, h = 3.2, I = 60) { addBox(g, 0.08, h, 0.08, std([0.06, 0.
   // B: lit window with cake
   addBox(B, 9, 5, 0.3, std([0.3, 0.14, 0.12]), 0, 2.5, -2.4); addBox(B, 2.8, 2.0, 0.14, std([0.2, 0.12, 0.08]), -0.2, 1.8, -2.2); addBox(B, 2.5, 1.7, 0.06, glow(1.2, 0.9, 0.55), -0.2, 1.8, -2.13, false); addBox(B, 0.06, 1.8, 0.1, std([0.2, 0.12, 0.08]), -0.2, 1.8, -2.05); addBox(B, 2.6, 0.06, 0.1, std([0.2, 0.12, 0.08]), -0.2, 1.8, -2.05);
   addBox(B, 1.2, 0.5, 0.5, std([0.45, 0.3, 0.2]), -0.2, 1.05, -2.5); const cake = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.2, 20), std([1.1, 0.5, 0.6])); cake.position.set(-0.2, 1.4, -2.5); B.add(cake); const fl = new THREE.Mesh(sphG, glow(4, 2.5, 0.6)); fl.scale.set(0.03, 0.06, 0.03); fl.position.set(-0.2, 1.58, -2.5); B.add(fl); sprite(B, -0.2, 1.6, -2.4, 1.3, [1.2, 0.8, 0.3], 0.5);
-  addPlane(B, 14, 8, std([0.12, 0.13, 0.2]), 0, -0.02, 0, -Math.PI / 2); B.add(new THREE.HemisphereLight(0x8090c0, 0x201820, 0.9)); spot(B, V3(0, 3, 3.5), V3(1.6, 0, 0.6), [0.9, 0.9, 1.0], 40, 0.7, true, 0); sprite(B, -0.2, 1.8, -2.0, 6, [1.0, 0.75, 0.4], 0.35);
+  { const f = new THREE.PointLight(0xfff0d0, 5, 8); f.position.set(-0.2, 1.8, -0.8); B.add(f); } addPlane(B, 14, 8, std([0.12, 0.13, 0.2]), 0, -0.02, 0, -Math.PI / 2); B.add(new THREE.HemisphereLight(0x8090c0, 0x201820, 0.9)); spot(B, V3(0, 3, 3.5), V3(1.6, 0, 0.6), [0.9, 0.9, 1.0], 40, 0.7, true, 0); sprite(B, -0.2, 1.8, -2.0, 6, [1.0, 0.75, 0.4], 0.35);
   // C: bench under lamp
   addPlane(C, 20, 14, std([0.1, 0.12, 0.2]), 0, -0.02, 0, -Math.PI / 2); buildings(C, -6, 8, -10, 4, 31); lamp(C, -2.2, -0.6, 3.6, 120); spot(C, V3(0.6, 4, 3), V3(0.3, 0.5, 0.3), [1.0, 1.0, 1.3], 60, 0.5, false, 0); addBox(C, 2.0, 0.08, 0.5, std([0.4, 0.26, 0.14]), 0.2, 0.5, 0); addBox(C, 2.0, 0.5, 0.06, std([0.4, 0.26, 0.14]), 0.2, 0.85, -0.22); [-0.8, 0.8].forEach(x => addBox(C, 0.07, 0.5, 0.4, std([0.15, 0.15, 0.18]), 0.2 + x, 0.25, 0)); C.add(new THREE.HemisphereLight(0x8090c0, 0x201820, 0.9));
   const gift = new THREE.Group(); addBox(gift, 0.3, 0.26, 0.26, std([1.1, 0.2, 0.2]), 0, 0, 0); addBox(gift, 0.04, 0.28, 0.28, std([1.3, 1.0, 0.3]), 0, 0, 0); g.add(gift);
@@ -392,7 +394,7 @@ function gradHall(g, p) {
     else if (u < 4.3) { Pd.hip[1] = 0.6; Pd.lean = 0.35; DAD.pose(Pd); DAD.place(-0.35, 0, 0.3, Math.PI / 2); Pg.hands = [[-0.2, 0.62, 0.3], [0.2, 0.9, 0.35]]; GRAD.pose(Pg); GRAD.place(1.55, 0, 0.3, -Math.PI / 2); polar.position.set(lerp(1.0, 0.4, eIO(rm(1.5, 2.2, u))), 1.2, 4.2); }
     else { const h = eIO(rm(4.3, 5.1, u)); const dx = -0.35 + 0.55 * h, gx = 1.55 - 0.65 * h; Pd.hip[1] = lerp(0.6, 0.82, h); Pd.lean = 0.08 * h; Pd.hands = [[-0.3, lerp(0.6, 1.05, h), lerp(0.25, 0.35, h)], [0.3, lerp(0.6, 1.0, h), lerp(0.25, 0.35, h)]]; Pg.lean = 0.08 * h; Pg.hands = [[-0.3, lerp(0.9, 1.1, h), 0.35], [0.3, lerp(0.9, 1.05, h), 0.35]]; DAD.pose(Pd); DAD.place(dx, 0, 0.3, Math.PI / 2); GRAD.pose(Pg); GRAD.place(gx, 0, 0.3, -Math.PI / 2); }
   };
-  S.photo.cam = (u) => { if (u < 1.5) return [V3(0.6, 1.2, 5.0), V3(0.7, 1.0, 0), 42]; if (u < 3.0) { const a = eIO(rm(1.5, 2.6, u)); return [V3(0.4, 1.2, 6.2), V3(0.4, 1.2, 4.2), lerp(30, 22, a)]; } if (u < 4.3) { const a = eIO(rm(3.0, 3.9, u)); return [V3(lerp(0.4, 0.735, a), lerp(1.2, 1.71, a), 5.0), V3(lerp(0.4, 0.735, a), lerp(1.2, 1.71, a), 4.2), lerp(22, 9, a)]; } const a = eIO(rm(4.3, 6, u)); return [V3(0.2, 1.2, lerp(5.8, 4.2, a)), V3(0.3, 1.0, 0.3), lerp(42, 34, a)]; };
+  S.photo.cam = (u) => { if (u < 1.5) return [V3(0.6, 1.2, 5.0), V3(0.7, 1.0, 0), 42]; if (u < 3.0) { const a = eIO(rm(1.5, 2.6, u)); return [V3(0.4, 1.15, 6.0), V3(0.4, 1.15, 4.2), lerp(50, 44, a)]; } if (u < 4.3) { const a = eIO(rm(3.0, 3.9, u)); return [V3(lerp(0.4, 0.735, a), lerp(1.2, 1.71, a), 5.0), V3(lerp(0.4, 0.735, a), lerp(1.2, 1.71, a), 4.2), lerp(44, 30, a)]; } const a = eIO(rm(4.3, 6, u)); return [V3(0.2, 1.2, lerp(5.8, 4.2, a)), V3(0.3, 1.0, 0.3), lerp(42, 34, a)]; };
 }
 
 // ================= hall + home: full animation =================
