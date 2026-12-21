@@ -296,21 +296,24 @@ function lamp(g, x, z, h = 3.2, I = 60) { addBox(g, 0.08, h, 0.08, std([0.06, 0.
   addPlane(g, 60, 14, std([0.1, 0.12, 0.2], 0.3), 4, -0.01, -1, -Math.PI / 2); addPlane(g, 60, 3, std([0.16, 0.18, 0.28]), 4, 0.0, -2.2, -Math.PI / 2); addPlane(g, 60, 12, std([0.24, 0.28, 0.4]), 4, -0.02, 6, -Math.PI / 2);
   buildings(g, -8, 14, -12, 3.5, 3); buildings(g, -6.2, 14, -11, 3.6, 11, [0.07, 0.08, 0.16]);
   // school facade
-  addBox(g, 7, 4.2, 0.3, std([0.3, 0.15, 0.13]), 6.2, 2.1, -3.4); addBox(g, 2.4, 2.0, 0.12, std([0.2, 0.12, 0.08]), 6.0, 2.0, -3.22); addPlane(g, 2.1, 1.7, new THREE.MeshBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.12, depthWrite: false }), 6.0, 2.0, -3.17); addBox(g, 4.0, 2.6, 0.1, glow(1.5, 1.05, 0.55), 6.0, 2.0, -5.0, false); addBox(g, 3.2, 0.5, 1.4, std([0.25, 0.17, 0.12]), 6.0, 0.55, -4.2); addBox(g, 0.06, 1.8, 0.1, std([0.2, 0.12, 0.08]), 6.0, 2.0, -3.1); addBox(g, 2.2, 0.06, 0.1, std([0.2, 0.12, 0.08]), 6.0, 2.0, -3.1);
+  { const bm = std([0.3, 0.15, 0.13]); addBox(g, 2.25, 4.2, 0.3, bm, 3.825, 2.1, -3.4); addBox(g, 2.65, 4.2, 0.3, bm, 8.375, 2.1, -3.4); addBox(g, 2.1, 1.15, 0.3, bm, 6.0, 0.575, -3.4); addBox(g, 2.1, 1.35, 0.3, bm, 6.0, 3.525, -3.4); } addPlane(g, 2.1, 1.7, new THREE.MeshBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.12, depthWrite: false }), 6.0, 2.0, -3.17); addBox(g, 14, 8, 0.1, std([0.03, 0.03, 0.05]), 6.0, 3.0, -6.6, false); addBox(g, 0.1, 8, 3.4, std([0.03, 0.03, 0.05]), 3.6, 3.0, -4.9, false); addBox(g, 0.1, 8, 3.4, std([0.03, 0.03, 0.05]), 8.4, 3.0, -4.9, false); addBox(g, 3.8, 0.45, 3.6, std([0.42, 0.3, 0.2], 0.5, 0, { map: woodTex('rgb(150,105,70)', [2, 1]) }), 6.0, 0.28, -4.8);
+  const cur = tex(256, 256, (c, w, h) => { c.fillStyle = '#6a1020'; c.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { const gr = c.createLinearGradient(i * 16, 0, i * 16 + 16, 0); gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(0.5, 'rgba(255,120,130,.16)'); gr.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = gr; c.fillRect(i * 16, 0, 16, h); } }, [2, 1]);
+  addBox(g, 1.5, 2.7, 0.15, std([1, 1, 1], 0.9, 0, { map: cur }), 4.6, 1.6, -5.9, false); addBox(g, 1.5, 2.7, 0.15, std([1, 1, 1], 0.9, 0, { map: cur }), 7.4, 1.6, -5.9, false); addBox(g, 4.6, 0.5, 0.15, std([0.6, 0.08, 0.14]), 6.0, 3.3, -5.9, false);
+  spot(g, V3(6.0, 3.4, -3.4), V3(6.1, 0.5, -4.5), [1.6, 1.4, 1.1], 38, 0.45, false, 0.06); spot(g, V3(6.0, 3.4, -3.4), V3(6.1, 0.5, -4.5), [1.6, 1.4, 1.1], 14, 0.45, false, 0); sprite(g, 6.1, 1.0, -4.2, 3.0, [1.3, 1.1, 0.8], 0.2); addBox(g, 0.06, 1.8, 0.1, std([0.2, 0.12, 0.08]), 6.0, 2.0, -3.1); addBox(g, 2.2, 0.06, 0.1, std([0.2, 0.12, 0.08]), 6.0, 2.0, -3.1);
   addBox(g, 2.3, 0.1, 0.4, std([0.6, 0.6, 0.65]), 6.0, 1.1, -3.1); sprite(g, 6.0, 1.6, -2.6, 4.0, [1.0, 0.75, 0.4], 0.15);
   addBox(g, 0.62, 0.8, 0.03, std([1, 1, 1], 0.7, 0, { map: tex(128, 160, (c) => { c.fillStyle = '#f2f2ec'; c.fillRect(0, 0, 128, 160); c.fillStyle = '#c52b2b'; c.font = '700 34px "Barlow Condensed"'; c.textAlign = 'center'; c.fillText('DOORS', 64, 36); c.fillText('CLOSED', 64, 72); c.strokeStyle = '#c52b2b'; c.lineWidth = 8; c.beginPath(); c.arc(64, 120, 28, 0, 7); c.moveTo(44, 140); c.lineTo(84, 100); c.stroke(); }) }), 4.3, 1.5, -3.1);
-  [-1, 6, 12].forEach(x => lamp(g, x, -2.0)); [1, 8, 14].forEach(x => lamp(g, x, -2.0, 3.2, 50));
+  [-1, 2.2, 10].forEach(x => lamp(g, x, -2.0)); [-3, 12].forEach(x => lamp(g, x, -2.0, 3.2, 50));
   g.add(new THREE.HemisphereLight(0x405080, 0x101018, 0.5)); const mn = new THREE.DirectionalLight(0x6a7ab0, 0.8); mn.position.set(-5, 8, 6); g.add(mn);
   S.run.snow = true; { const f = new THREE.PointLight(0xfff0d0, 6, 9); f.position.set(5.6, 1.6, 0.8); g.add(f); }
   S.run.upd = (u, t) => {
-    const arrive = 2.1, x = u < arrive ? lerp(-3, 5.4, eOut(u / arrive) * 0.0 + u / arrive) : 5.4;
+    const arrive = 2.1, x = u < arrive ? lerp(-3, 4.5, u / arrive) : 4.5;
     let P, yaw = Math.PI / 2;
     if (u < arrive) { P = walkP((x + 3), 1, true); }
     else { const w = rm(arrive, arrive + 0.4, u); P = idle(1, t); P.lean = 0.2; P.hands = [[-0.2, lerp(0.7, 1.45, w), 0.4], [0.2, lerp(0.7, 1.4, w), 0.4]]; if (u > arrive + 0.8) { const pump = Math.sin((u - arrive) * 11); P.hands = [[-0.2, 1.5 + 0.2 * pump, 0.3], [0.2, 1.5 - 0.2 * pump, 0.3]]; P.hip[1] += 0.05 * Math.abs(pump); } yaw = Math.PI / 2 + (Math.PI / 2 * 0.6 + 0.5) * eIO(w) * 1.0; yaw = lerp(Math.PI / 2, Math.PI, eIO(w)); }
     DAD.pose(P); DAD.place(x, 0, -2.4 + 0.0, yaw);
-    const Ps = idle(0.72, t), pm = Math.sin(t * 8); Ps.hands = [[-0.22, 1.0 + 0.2 * pm, 0.25], [0.22, 1.0 - 0.2 * pm, 0.25]]; SON.setCrown(true); SON.pose(Ps); SON.place(6.2, 0.55, -3.9, 0);
+    const Ps = idle(0.72, t), pm = Math.sin(t * 8); Ps.hands = [[-0.22, 1.0 + 0.2 * pm, 0.25], [0.22, 1.0 - 0.2 * pm, 0.25]]; SON.setCrown(true); SON.pose(Ps); SON.place(6.1, 0.5, -4.3, 0);
   };
-  S.run.cam = (u) => { const a = eIO(rm(2.0, 2.9, u)); const fx = u < 2.1 ? lerp(-3, 5.4, u / 2.1) : 5.4; return [V3(lerp(fx - 2.2, 5.0, a), lerp(1.5, 1.6, a), lerp(3.4, 0.4, a)), V3(lerp(fx + 0.8, 5.8, a), lerp(1.0, 1.7, a), -2.6), lerp(44, 38, a)]; };
+  S.run.cam = (u) => { const a = eIO(rm(2.0, 2.9, u)); const fx = u < 2.1 ? lerp(-3, 4.5, u / 2.1) : 4.5; return [V3(lerp(fx - 2.2, 6.6, a), lerp(1.5, 1.6, a), lerp(3.4, 1.9, a)), V3(lerp(fx + 0.8, 5.9, a), lerp(1.0, 1.5, a), -3.2), lerp(44, 40, a)]; };
 }
 // ================= MONTAGE =================
 {
@@ -454,3 +457,5 @@ window.setFrame = function (n) {
   overlay(n / FPS);
 };
 window.setFrame(0); window.READY = true;
+
+
