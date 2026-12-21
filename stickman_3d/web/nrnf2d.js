@@ -33,31 +33,40 @@ function txt(str, x, y, size, col, gl) { g.save(); g.translate(x, y); g.scale(si
 const GOLD = [255, 190, 70], RED = [255, 40, 50], BG = [5, 5, 8];
 
 // ------------------------------------------------------------------ 2D stick figure (profile, faces +x, local metres, origin at feet)
+// CHARACTER LOCK (matches the reference video): big glossy sphere head, thick tubular limbs with a glossy gradient and bold black outline,
+// capsule torso, pill-shaped white shoes, no V-torso, no hands. Workers = dark navy, hero = glossy white, management = black suits with tan heads.
+const PAL = {
+  white: { base: [150, 156, 176], mid: [226, 229, 238], hi: [255, 255, 255], head: [[255, 255, 255], [143, 149, 168]], o: '#04040a' },
+  work: { base: [14, 17, 32], mid: [44, 52, 82], hi: [96, 106, 142], head: [[78, 88, 126], [10, 12, 24]], o: '#020207' },
+  suit: { base: [10, 11, 16], mid: [30, 33, 48], hi: [74, 80, 104], head: [[238, 216, 178], [128, 108, 80]], o: '#020207' },
+};
+const STY = { white: 'white', work: 'work', suit: 'suit' };
+const LV = [-0.5, 0.85]; // light direction (up-left)
 function ik2(rx, ry, tx, ty, l1, l2, bend) { const dx = tx - rx, dy = ty - ry, dd = Math.hypot(dx, dy) || 1e-6, ux = dx / dd, uy = dy / dd, dc = clamp(dd, Math.abs(l1 - l2) + 1e-3, l1 + l2 - 1e-3), a = (l1 * l1 - l2 * l2 + dc * dc) / (2 * dc), h = Math.sqrt(Math.max(l1 * l1 - a * a, 0)); return { mid: [rx + ux * a - uy * h * bend, ry + uy * a + ux * h * bend], end: [rx + ux * dc, ry + uy * dc] }; }
-const STY = { white: { f: '#F5F6FA', far: '#B9BECE', o: '#05050a' }, work: { f: '#3f455c', far: '#2e3347', o: '#06060b' }, suit: { f: '#20212b', far: '#15161e', o: '#05050a' }, dark: { f: '#0c0d13', far: '#0c0d13', o: '#0c0d13' } };
+function tube(a, b, w, pal, ex, dm) {
+  const c = v => rgb(v.map(q => q * dm)), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-6, ux = dx / L, uy = dy / L; let px = -uy, py = ux; if (px * LV[0] + py * LV[1] < 0) { px = -px; py = -py; }
+  lin(a[0], a[1], b[0], b[1], w + ex, pal.o); lin(a[0], a[1], b[0], b[1], w, c(pal.base));
+  const o1 = w * 0.18, s1 = w * 0.1; lin(a[0] + px * o1 * 0.8, a[1] + py * o1 * 0.8, b[0] + px * o1 * 0.8, b[1] + py * o1 * 0.8, w * 0.62, c(pal.mid));
+  const sh = Math.min(0.18 * L, 0.04), a2 = [a[0] + ux * sh, a[1] + uy * sh], b2 = [b[0] - ux * sh, b[1] - uy * sh]; lin(a2[0] + px * w * 0.27, a2[1] + py * w * 0.27, b2[0] + px * w * 0.27, b2[1] + py * w * 0.27, w * 0.2, c(pal.hi));
+}
+function ball(x, y, r, pal, ex, dm) { circ(x, y, r + ex / 2, pal.o); const gr = g.createRadialGradient(x - r * 0.35, y + r * 0.38, r * 0.05, x, y, r); gr.addColorStop(0, rgb(pal.head[0].map(q => q * Math.min(1, dm + 0.15)))); gr.addColorStop(1, rgb(pal.head[1].map(q => q * dm))); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 function drawFig(P, o) {
-  const k = o.k || 1, fc = o.face || 1, X = lx => o.x + fc * lx * k, Y = ly => o.y + ly * k, sty = o.sty || STY.white;
+  const k = o.k || 1, fc = o.face || 1, X = lx => o.x + fc * lx * k, Y = ly => o.y + ly * k, pal = PAL[o.sty || 'white'] || PAL.white, th = o.thin || 1, ex = 0.05 * k, fg = o.fog || 1;
   const hip = [X(P.hip[0]), Y(P.hip[1])], a = P.lean || 0, sd = [Math.sin(a) * fc, Math.cos(a)], b = a + (P.tilt || 0), hd = [Math.sin(b) * fc, Math.cos(b)];
-  const chest = [hip[0] + sd[0] * 0.46 * k, hip[1] + sd[1] * 0.46 * k], neck = [chest[0] + hd[0] * 0.09 * k, chest[1] + hd[1] * 0.09 * k], head = [neck[0] + hd[0] * 0.15 * k, neck[1] + hd[1] * 0.15 * k], sh = [chest[0] - sd[0] * 0.04 * k, chest[1] - sd[1] * 0.04 * k];
-  const arms = P.hands.map(h => ik2(sh[0], sh[1], X(h[0]), Y(h[1]), 0.30 * k, 0.29 * k, -fc)), legs = P.feet.map((f, i) => ik2(hip[0] + fc * (i ? 0.02 : -0.02) * k, hip[1], X(f[0]), Y(f[1]), 0.43 * k, 0.43 * k, fc));
-  const pe = [-sd[1] * fc, sd[0] * fc]; // perpendicular-ish (thickness direction)
-  const tor = (w1, w2) => { g.beginPath(); const px = Math.cos(a) * fc, py = -Math.sin(a); // front/back offsets (horizontal-ish)
-    const A = [chest[0] + px * w1, chest[1] + py * w1], B = [chest[0] - px * w1, chest[1] - py * w1], C = [hip[0] - px * w2, hip[1] - py * w2], D = [hip[0] + px * w2, hip[1] + py * w2]; g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.lineTo(D[0], D[1]); g.closePath(); };
-  const limb = (r, e, w1, w2, col, extra) => { lin(r[0], r[1], e.mid[0], e.mid[1], w1 * k + extra, col); lin(e.mid[0], e.mid[1], e.end[0], e.end[1], w2 * k + extra, col); circ(e.mid[0], e.mid[1], (w1 * 0.55 * k) + extra / 2, col); circ(e.end[0], e.end[1], w2 * 0.62 * k + extra / 2, col); };
-  const foot = (e, col, extra) => { lin(e.end[0], e.end[1] - 0.0 * k, e.end[0] + fc * 0.15 * k, e.end[1] - 0.025 * k, 0.065 * k + extra, col); };
-  for (let pass = 0; pass < 2; pass++) {
-    const ex = pass === 0 ? 0.04 * k : 0, cf = pass === 0 ? sty.o : sty.f, cfar = pass === 0 ? sty.o : sty.far;
-    limb([hip[0], hip[1]], legs[1], 0.105, 0.085, cfar, ex); foot(legs[1], cfar, ex);
-    limb(sh, arms[1], 0.08, 0.066, cfar, ex);
-    lin(chest[0], chest[1], neck[0], neck[1], 0.062 * k + ex, cf);
-    tor(0.095 * k, 0.07 * k); g.fillStyle = cf; g.fill(); g.lineJoin = 'round'; g.strokeStyle = cf; g.lineWidth = 0.05 * k + ex; g.stroke();
-    circ(chest[0], chest[1] - 0.01 * k, 0.07 * k + ex / 2, cf); circ(head[0], head[1], 0.125 * k + ex / 2, cf);
-    limb([hip[0], hip[1]], legs[0], 0.105, 0.085, cf, ex); foot(legs[0], cf, ex);
-    limb(sh, arms[0], 0.08, 0.066, cf, ex);
-  }
-  if (o.tie) { g.fillStyle = rgb(o.tie); g.beginPath(); g.moveTo(chest[0] + fc * 0.07 * k, chest[1] - 0.02 * k); g.lineTo(chest[0] + fc * 0.11 * k, chest[1] - 0.2 * k); g.lineTo(chest[0] + fc * 0.05 * k, chest[1] - 0.2 * k); g.closePath(); g.fill(); }
-  if (o.shirt) { g.fillStyle = '#e9ebf2'; g.beginPath(); g.moveTo(chest[0] + fc * 0.03 * k, chest[1] + 0.04 * k); g.lineTo(chest[0] + fc * 0.11 * k, chest[1] - 0.02 * k); g.lineTo(chest[0] + fc * 0.07 * k, chest[1] - 0.26 * k); g.closePath(); g.fill(); }
-  if (o.cap) { g.fillStyle = rgb(o.cap); g.beginPath(); g.arc(head[0], head[1] + 0.02 * k, 0.13 * k, Math.PI * (fc > 0 ? 0.95 : 0.05) * 0 + Math.PI, 0, false); g.fill(); }
+  const chest = [hip[0] + sd[0] * 0.47 * k, hip[1] + sd[1] * 0.47 * k], neck = [chest[0] + hd[0] * 0.06 * k, chest[1] + hd[1] * 0.06 * k], head = [neck[0] + hd[0] * 0.17 * k, neck[1] + hd[1] * 0.17 * k], sh = [chest[0] - sd[0] * 0.04 * k, chest[1] - sd[1] * 0.05 * k];
+  const arms = P.hands.map(h => ik2(sh[0], sh[1], X(h[0]), Y(h[1]), 0.32 * k, 0.31 * k, -fc)), legs = P.feet.map((f, i) => ik2(hip[0] + fc * (i ? 0.02 : -0.02) * k, hip[1], X(f[0]), Y(f[1]), 0.43 * k, 0.43 * k, fc));
+  const foot = (e, dm) => { const ax = e.end[0] - fc * 0.02 * k, ay = e.end[1] + 0.005 * k; tube([ax, ay], [ax + fc * 0.17 * k, ay - 0.012 * k], 0.085 * k * Math.max(th, 0.8), { ...pal, base: PAL.white.base.map(q => q * (pal === PAL.white ? 1 : 0.9)), mid: pal === PAL.white ? PAL.white.mid : pal.mid, hi: pal.hi }, ex, dm); };
+  // far leg + far arm
+  tube(hip, legs[1].mid, 0.115 * k * th, pal, ex, 0.78 * fg); tube(legs[1].mid, legs[1].end, 0.1 * k * th, pal, ex, 0.78 * fg); foot(legs[1], 0.78 * fg);
+  tube(sh, arms[1].mid, 0.095 * k * th, pal, ex, 0.78 * fg); tube(arms[1].mid, arms[1].end, 0.085 * k * th, pal, ex, 0.78 * fg);
+  // torso (capsule), neck
+  tube(hip, chest, 0.155 * k * Math.max(th, 0.78), pal, ex, fg); tube(chest, neck, 0.07 * k * th, pal, ex, fg);
+  if (o.shirt) { g.fillStyle = '#e9ebf2'; g.beginPath(); g.moveTo(chest[0] + fc * 0.02 * k, chest[1] + 0.03 * k); g.lineTo(chest[0] + fc * 0.075 * k, chest[1] - 0.0 * k); g.lineTo(chest[0] + fc * 0.05 * k, chest[1] - 0.24 * k); g.closePath(); g.fill(); }
+  if (o.tie) { g.fillStyle = rgb(o.tie); g.beginPath(); g.moveTo(chest[0] + fc * 0.05 * k, chest[1] - 0.02 * k); g.lineTo(chest[0] + fc * 0.085 * k, chest[1] - 0.2 * k); g.lineTo(chest[0] + fc * 0.035 * k, chest[1] - 0.2 * k); g.closePath(); g.fill(); }
+  // near leg, near arm
+  tube(hip, legs[0].mid, 0.115 * k * th, pal, ex, fg); tube(legs[0].mid, legs[0].end, 0.1 * k * th, pal, ex, fg); foot(legs[0], fg);
+  tube(sh, arms[0].mid, 0.095 * k * th, pal, ex, fg); tube(arms[0].mid, arms[0].end, 0.085 * k * th, pal, ex, fg);
+  ball(head[0], head[1], 0.155 * k, pal, ex, fg);
   return { head, chest, hip, sh, arms, legs };
 }
 const idleP = (t = 0) => ({ hip: [0, 0.86 + 0.004 * Math.sin(t * 2.2)], lean: 0.02, tilt: 0, feet: [[-0.1, 0], [0.12, 0]], hands: [[0.02, 0.72], [0.07, 0.74]] });
@@ -95,7 +104,7 @@ function hall(t, f, k, hero) {
   for (let i = i0; i <= i1; i++) { const x = i * PX, isHero = hero && i === 0 && k === 0, th = isHero ? thetaAt(t) : (t * 3.0 * (0.8 + 0.4 * rnd(i * 7 + k)) + rnd(i + k * 13) * 6), pf = isHero ? flowT(t) : t;
     pipe(x + 0.97, 1.65, 6.8, pf, rnd(i * 3 + k) * 5, f);
     machine(x, th, f, isHero);
-    if (!isHero) drawFig(crankP(th, 0.004 * Math.sin(th * 2)), { x: x, y: 0, k: 1, sty: f > 0.8 ? STY.work : { f: rgb(dim([63, 69, 92], 0.5 + 0.5 * f)), far: rgb(dim([46, 51, 71], 0.5 + 0.5 * f)), o: '#06060b' } }); }
+    if (!isHero) drawFig(crankP(th, 0.004 * Math.sin(th * 2)), { x: x, y: 0, k: 1, sty: 'work', fog: 0.45 + 0.55 * f }); }
 }
 function heroTower(t) {
   const th = thetaAt(t); let P, x = 0, face = 1;
@@ -114,7 +123,7 @@ function mgmt(t, f, k) {
   const i0 = Math.floor(x0 / 3.2) - 1, i1 = Math.ceil(x1 / 3.2);
   for (let i = i0; i <= i1; i++) { const x = i * 3.2;
     rrect(x - 0.62, B + 0.46, 0.14, 0.8, 0.05, rgb(dim([40, 42, 58], shade)));
-    drawFig(blendP(SIT, { ...SIT, hands: [[0.34 + 0.08 * Math.sin(t * 3 + i), 0.8], [0.46, 0.8 + 0.04 * Math.sin(t * 4 + i)]] }, 0.6), { x, y: B + 0.02, k: 1, sty: f > 0.8 ? STY.suit : { f: rgb(dim([32, 33, 43], 0.6 + 0.4 * f)), far: '#101117', o: '#05050a' }, shirt: f > 0.6, tie: [230, 60, 70] });
+    drawFig(blendP(SIT, { ...SIT, hands: [[0.34 + 0.08 * Math.sin(t * 3 + i), 0.8], [0.46, 0.8 + 0.04 * Math.sin(t * 4 + i)]] }, 0.6), { x, y: B + 0.02, k: 1, sty: 'suit', fog: 0.55 + 0.45 * f, shirt: f > 0.6, tie: [230, 60, 70] });
     R(x + 0.2, B, 1.45, 0.8, rgb(dim([34, 28, 36], shade * 1.1))); R(x + 0.2, B + 0.78, 1.45, 0.05, rgb(dim([190, 150, 90], shade * 0.8)));
     pile(x + 1.45, B + 0.83, 0.5, 0.52, 40, i + k * 9, f); }
   for (let i = i0; i <= i1; i++) { const x = i * 3.2 + 2.1; if (k === 0) pipe(x, B + 1.3, F2 - 0.3, t, rnd(i) * 3, f, 0.9); }
@@ -129,7 +138,7 @@ function ceoFloor(t) {
   rrect(0.3, B + 0.55, 0.5, 0.1, 0.03, '#3a2d12'); g.fillStyle = '#ffcf6a'; g.beginPath(); g.moveTo(0.2, B + 1.1); g.lineTo(0.9, B + 1.1); g.lineTo(0.62, B + 0.7); g.lineTo(0.48, B + 0.7); g.closePath(); g.fill(); glow(0.55, B + 1.0, 0.9, GOLD, 0.4);
   rrect(1.2, B, 1.5, 0.52, 0.05, '#1b1626'); rrect(2.4, B + 0.4, 0.22, 1.5, 0.08, '#1b1626'); rrect(1.15, B + 0.5, 1.1, 0.1, 0.04, '#2b2238');
   const sw = Math.sin(t * 2.6), P = blendP(SIT, { ...SIT, lean: 0.12, tilt: 0.1, hands: [[0.34 + 0.12 * sw, 0.84 + 0.1 * Math.max(0, sw)], [0.5, 0.74]] }, 0.8);
-  drawFig(P, { x: 2.0, y: B + 0.1, k: 1.12, face: -1, sty: { f: '#0b0b10', far: '#08080c', o: '#05050a' }, shirt: true, tie: [255, 200, 80] });
+  drawFig(P, { x: 2.0, y: B + 0.1, k: 1.12, face: -1, sty: 'suit', shirt: true, tie: [255, 200, 80] });
   glow(0.0, B + 2.4, 0.3 + 0.1 * Math.sin(t * 9), [255, 240, 200], 0.5);
 }
 function tower(t) {
@@ -214,7 +223,7 @@ function voidScene(t) {
   // candle
   { const fl = 0.85 + 0.15 * Math.sin(t * 17) + 0.07 * Math.sin(t * 29); R(16.05, 2.8, 0.1, 0.34, '#e8e2d0'); glow(16.1, 3.3, 2.4 * fl, GOLD, 0.55); g.fillStyle = '#ffd36a'; g.beginPath(); g.ellipse(16.1, 3.25, 0.045, 0.1 * fl, 0, 0, 7); g.fill(); glow(16.1, 3.25, 0.3, [255, 240, 200], 0.9); }
   // hero
-  glow(h.x, h.y + 1.0, 1.3, [255, 255, 255], 0.09); drawFig(h.P, { x: h.x, y: h.y, k: 1, face: 1, sty: STY.white });
+  glow(h.x, h.y + 1.0, 1.3, [255, 255, 255], 0.09); drawFig(h.P, { x: h.x, y: h.y, k: 1, face: 1, sty: STY.white, thin: 0.72 });
   // dust
   for (let i = 0; i < 70; i++) { const px = CAM.x + (((rnd(i) * 24 + t * (0.15 + 0.2 * rnd(i + 3))) % 24) - 12), py = CAM.y + (rnd(i + 50) * 14 - 7) + 0.3 * Math.sin(t + i); glow(px, py, 0.05 + 0.04 * rnd(i + 9), [200, 215, 255], 0.5); }
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -241,7 +250,7 @@ function finScene(t) {
   if (t < 38.5) { const w = eOut(rm(37, 38.5, t)); x = lerp(-3.0, 1.5, w); P = walkP2(x); P = blendP(P, idleP(t), eIO(rm(37.9, 38.5, t))); y = 0; }
   else if (t < 40.3) { x = 1.5; y = 0; const r = eIO(rm(38.6, 39.1, t)) * (1 - eIO(rm(39.3, 39.7, t))); P = blendP(idleP(t), { ...idleP(t), lean: 0.1, hands: [[0.66, 1.2], [0.2, 0.8]] }, r); P.tilt = 0.05 + 0.2 * eIO(rm(39.6, 40.1, t)); }
   else { const r = eIO(rm(40.3, 40.9, t)); x = lerp(1.5, 15.7, (t - 40.3) / 3.8 * 0.2 + 0.8 * clamp((t - 40.3) / 3.8)); x = 1.5 + (15.7 - 1.5) * clamp((t - 40.3) / 3.8); y = stS(x); P = walkP2(x, true); P.feet = P.feet.map(f => [f[0], f[1] + stS(x + f[0]) - y]); P = blendP(blendP(idleP(t), P, r), P, r); }
-  const fade = 1 - rm(44.0, 44.6, t) * 0.6; g.globalAlpha = fade; glow(x, y + 1.0, 1.2, [255, 255, 255], 0.09); drawFig(P, { x, y, k: 1, face, sty: STY.white }); g.globalAlpha = 1;
+  const fade = 1 - rm(44.0, 44.6, t) * 0.6; g.globalAlpha = fade; glow(x, y + 1.0, 1.2, [255, 255, 255], 0.09); drawFig(P, { x, y, k: 1, face, sty: STY.white, thin: 0.72 }); g.globalAlpha = 1;
   const rise = rm(42.8, 44.5, t); if (rise > 0) glow(XD, ydoor + 1.7, 14 * rise, [255, 255, 255], 0.9 * rise);
   g.setTransform(1, 0, 0, 1, 0, 0);
 }
