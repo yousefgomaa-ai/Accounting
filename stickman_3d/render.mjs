@@ -8,7 +8,7 @@ await new Promise(r => server.listen(0, r)); const port = server.address().port;
 async function open() {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-vsync'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  p.on('pageerror', e => console.log('PAGEERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
+  p.on('pageerror', e => console.log('PAGEERR', e.message, (e.stack||'').split('\n').slice(0,4).join(' | '))); p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
   await p.goto(`http://localhost:${port}/web/${process.env.PAGE||'index.html'}`); await p.waitForFunction('window.READY === true', null, { timeout: 120000 });
   await p.evaluate(() => document.fonts.ready); return [b, p];
 }
