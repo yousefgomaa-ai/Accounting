@@ -25,8 +25,8 @@ await document.fonts.load('700 40px "Barlow Condensed"'); await document.fonts.l
 // ---------------------------------------------------------------- helpers
 function tex(w, h, fn, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
 const gradTex = new THREE.DataTexture(new Uint8Array([60, 140, 255]), 3, 1, THREE.RedFormat); gradTex.minFilter = gradTex.magFilter = THREE.NearestFilter; gradTex.needsUpdate = true;
-const std = (c, r = 0.8, m = 0, o = {}) => { const { emissiveIntensity, ...rest } = o; return new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: gradTex }, rest)); };
-const outMat = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { th: { value: 0.03 } }, vertexShader: 'uniform float th; void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vec3 wn = normalize(mat3(transpose(inverse(modelMatrix)))*normal); float d = length((viewMatrix*wp).xyz); wp.xyz += wn*th*(0.45+d*0.06); gl_Position = projectionMatrix*viewMatrix*wp; }', fragmentShader: 'void main(){ gl_FragColor = vec4(0.015,0.015,0.03,1.0); }' });
+const std = (c, r = 0.8, m = 0, o = {}) => { const { emissiveIntensity, ...rest } = o; return new THREE.MeshToonMaterial(Object.assign({ color: Array.isArray(c) ? new THREE.Color(...c) : c, gradientMap: gradTex }, rest)); };
+const outMat = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { th: { value: 0.026 } }, vertexShader: 'uniform float th; void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vec3 wn = normalize(mat3(transpose(inverse(modelMatrix)))*normal); float d = length((viewMatrix*wp).xyz); wp.xyz += wn*th*(0.45+d*0.06); wp.xyz += normalize(wp.xyz-cameraPosition)*0.07; gl_Position = projectionMatrix*viewMatrix*wp; }', fragmentShader: 'void main(){ gl_FragColor = vec4(0.015,0.015,0.03,1.0); }' });
 const glow = (r, g, b) => { const m = new THREE.MeshBasicMaterial(); m.color.setRGB(r, g, b); return m; };
 const addBox = (p, w, h, d, m, x, y, z, sh = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = sh; o.receiveShadow = true; p.add(o); return o; };
 const addPlane = (p, w, h, m, x, y, z, rx = 0, ry = 0) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.set(rx, ry, 0); o.receiveShadow = true; p.add(o); return o; };
@@ -74,12 +74,12 @@ class Fig {
     seg(this.torso, hip.clone().add(up.clone().multiplyScalar(0.04 * k)), ch.clone().add(up.clone().multiplyScalar(-0.06 * k)), 0.125 * k); this.pelvis.position.copy(hip); this.pelvis.scale.set(0.135 * k, 0.1 * k, 0.1 * k); this.chest.position.copy(ch).add(up.clone().multiplyScalar(-0.07 * k)); this.chest.scale.set(0.185 * k, 0.12 * k, 0.11 * k); this.chest.quaternion.setFromUnitVectors(UPV, up); seg(this.neck, ch, nk, 0.04 * k); this.head.position.copy(hd); this.head.scale.set(0.15 * k, 0.17 * k, 0.15 * k);
     const yw = P.yaw || 0; this.eyes.forEach((e, i) => { e.position.set(hd.x + (i ? 0.055 : -0.055) * k * Math.cos(yw) + Math.sin(yw) * 0.1 * k, hd.y + 0.02 * k, hd.z + 0.135 * k); e.scale.setScalar(0.019 * k); });
     const shW = 0.2 * k, sL = ch.clone().add(V3(-shW, -0.03 * k, 0)), sR = ch.clone().add(V3(shW, -0.03 * k, 0)), hW = 0.1 * k;
-    [sL, sR].forEach((s, i) => { const r = ik(s, T(P.hands[i]), 0.31 * k, 0.29 * k, V3(i ? 0.5 : -0.5, -0.3, -0.7)), a = this.arm[i]; seg(a[0], s, r.mid, R * 0.95); seg(a[1], r.mid, r.end, R * 0.85); a[2].position.copy(s); a[2].scale.setScalar(R * 1.15); a[3].position.copy(r.end); a[3].scale.setScalar(R * 1.4); });
+    [sL, sR].forEach((s, i) => { const r = ik(s, T(P.hands[i]), 0.31 * k, 0.29 * k, V3(i ? 0.5 : -0.5, -0.3, -0.7)), a = this.arm[i]; seg(a[0], s, r.mid, R * 0.95); seg(a[1], r.mid, r.end, R * 0.85); a[2].position.copy(s); a[2].scale.setScalar(R * 1.15); a[3].position.copy(r.end); a[3].scale.setScalar(R * 1.2); });
     [V3(-0.09 * k, 0, 0), V3(0.09 * k, 0, 0)].forEach((o, i) => { const hp = hip.clone().add(o), r = ik(hp, T(P.feet[i]), 0.43 * k, 0.42 * k, V3(0, 0.2, 1)), l = this.leg[i]; seg(l[0], hp, r.mid, R * 1.2); seg(l[1], r.mid, r.end, R); l[2].position.copy(r.mid); l[2].scale.setScalar(R * 1.15); l[3].position.copy(r.end).add(V3(0, -0.02 * k, 0.07 * k)); l[3].scale.set(R * 1.5, R * 1.2, R * 2.8); });
     const A = this.A, a = P.lean || 0;
     if (A.cap && this.o.acc.beanie) { A.cap.position.copy(hd).add(V3(0, 0.05 * k, -0.01 * k)); A.cap.scale.set(0.16 * k, 0.12 * k, 0.17 * k); A.pom.position.copy(hd).add(V3(0, 0.2 * k, -0.01 * k)); A.pom.scale.setScalar(0.035 * k); }
     if (A.cap && this.o.acc.cap) { A.cap.position.copy(hd).add(V3(0, 0.07 * k, -0.01 * k)); A.cap.scale.set(0.158 * k, 0.12 * k, 0.165 * k); A.brim.position.copy(hd).add(V3(0, 0.05 * k, 0.15 * k)); A.brim.scale.set(0.13 * k, 0.014 * k, 0.09 * k); A.brim.rotation.x = 0; }
-    if (A.hair) { A.hair.position.copy(hd).add(V3(0, 0.06 * k, -0.03 * k)); A.hair.scale.set(0.155 * k, 0.12 * k, 0.15 * k); }
+    if (A.hair) { A.hair.position.copy(hd).add(V3(0, 0.085 * k, -0.02 * k)); A.hair.scale.set(0.156 * k, 0.11 * k, 0.15 * k); }
     if (A.scarf) { A.scarf.position.copy(nk).add(V3(0, -0.02 * k, 0)); A.scarf.scale.set(0.085 * k, 0.04 * k, 0.085 * k); A.tail.position.copy(nk).add(V3(0.04 * k, -0.18 * k, 0.1 * k)); seg(A.tail, nk.clone().add(V3(0.04 * k, -0.03 * k, 0.09 * k)), nk.clone().add(V3(0.05 * k, -0.33 * k, 0.1 * k)), 0.032 * k); }
     if (A.b1) { const c = ch.clone().add(V3(0, 0.02 * k, 0.12 * k)); A.b1.position.copy(c).add(V3(-0.06 * k, 0, 0)); A.b1.scale.set(0.06 * k, 0.04 * k, 0.03 * k); A.b2.position.copy(c).add(V3(0.06 * k, 0, 0)); A.b2.scale.set(0.06 * k, 0.04 * k, 0.03 * k); A.b3.position.copy(c); A.b3.scale.setScalar(0.02 * k); }
     if (A.gc) { A.gc.position.copy(hd).add(V3(0, 0.17 * k, 0)); A.gc.scale.set(0.38 * k, 0.03 * k, 0.38 * k); A.gb.position.copy(hd).add(V3(0, 0.12 * k, 0)); A.gb.scale.set(0.14 * k, 0.07 * k, 0.14 * k); seg(A.gt, hd.clone().add(V3(0.13 * k, 0.15 * k, 0.1 * k)), hd.clone().add(V3(0.17 * k, 0.0, 0.1 * k)), 0.01 * k); }
@@ -146,11 +146,11 @@ function violin(p) { const g = new THREE.Group(), m = std([0.55, 0.22, 0.08], 0.
   S.hall.upd = (u, t) => {
     const k = 0.72, P = idle(k, t); P.hip[1] = 0.83 * k; const play = 1, bow = Math.sin(t * 6.5) * 0.5 + 0.5;
     P.lean = 0.04; P.tilt = 0.18; P.yaw = 0; P.feet = [[-0.13, 0, 0.0], [0.13, 0, -0.1]];
-    const lh = [-0.05, 1.2 * k, 0.28], rh = [0.22 + 0.15 * (bow - 0.5), 1.04 * k, 0.4];
-    P.hands = [[-0.12, 1.25 * k, 0.36], [0.2 + 0.18 * (bow - 0.5), 0.98 * k, 0.4]];
+    P.lean = 0.02; P.tilt = 0.25; P.yaw = 0;
+    P.hands = [[-0.28, 1.28 * k, 0.28], [0.32 + 0.14 * (bow - 0.5), 1.0 * k, 0.3]];
     SON.pose(P); SON.place(0, 0, HZ, 0);
-    const vi = g.userData.violin; vi.scale.setScalar(0.62); vi.position.set(-0.02, 1.2 * k, HZ + 0.4); vi.rotation.set(0.15, 0, 1.25);
-    const bm = g.userData.bow || (g.userData.bow = new THREE.Mesh(cylG, std([0.9, 0.8, 0.55]))); if (!bm.parent) g.add(bm); seg(bm, V3(0.15 + 0.12 * (bow - 0.5), 0.98 * k, HZ + 0.4), V3(-0.3 + 0.12 * (bow - 0.5), 1.15 * k, HZ + 0.42), 0.005);
+    const vi = g.userData.violin; vi.scale.setScalar(0.85); vi.position.set(-0.12, 1.2 * k, HZ + 0.2); vi.rotation.set(0, 0, 1.35);
+    const bm = g.userData.bow || (g.userData.bow = new THREE.Mesh(cylG, std([0.9, 0.8, 0.55]))); if (!bm.parent) g.add(bm); seg(bm, V3(-0.12 - 0.05, 1.18 * k, HZ + 0.2), V3(0.55 + 0.14 * (bow - 0.5), 1.0 * k, HZ + 0.3), 0.006);
   };
   S.hall.cam = (u) => { const a = eIO(rm(1.6, 4.0, u)); return [V3(lerp(-1.2, 0.5, a), lerp(2.6, 1.7, a), lerp(0.6, -1.4, a)), V3(lerp(0, 0.1, a), lerp(1.1, 1.0, a), -4.8), lerp(40, 30, a)]; };
 }
@@ -191,17 +191,17 @@ function violin(p) { const g = new THREE.Group(), m = std([0.55, 0.22, 0.08], 0.
 // ================= GRADUATION =================
 {
   const g = S.grad.g;
-  addPlane(g, 30, 40, std([0.035, 0.04, 0.075], 0.25, 0.5), 0, 0, -6, -Math.PI / 2);
-  addBox(g, 30, 9, 0.3, std([0.02, 0.03, 0.07], 0.9), 0, 4.5, -17);
+  addPlane(g, 30, 40, std([0.2, 0.22, 0.36], 0.25, 0.5), 0, 0, -6, -Math.PI / 2);
+  addBox(g, 30, 9, 0.3, std([0.12, 0.15, 0.3], 0.9), 0, 4.5, -17);
   for (let i = -3; i <= 3; i++) addBox(g, 0.8, 1.7, 0.05, glow(0.3, 0.45, 0.95), i * 3.3, 4.8, -16.8);
   addBox(g, 6.4, 1.0, 0.1, std([1, 1, 1], 0.6, 0, { map: txtTex('GRADUATION', '#e8f0ff', '#1d3a8a', 512, 96, 66, '#e8f0ff') }), 0, 7.2, -16.6);
-  const chairs = chairRows(g, 12, 10, -3.2, -2.5, 0.72, -1.15, 0.0, [0.16, 0.18, 0.3], 1.0);
+  const chairs = chairRows(g, 12, 10, -3.2, -2.5, 0.72, -1.15, 0.0, [0.3, 0.34, 0.56], 1.0);
   const dadX = 0.4, dadZ = 0.0;
   // aisle: place DAD chair at front on aisle
   g.userData.sign = addBox(g, 0.5, 0.32, 0.03, std([1, 1, 1], 0.5, 0, { map: txtTex('DAD', '#1d4fd8', '#f5f6fa', 256, 160, 90, '#1d4fd8') }), dadX, 0.95, dadZ + 0.02);
   const dc = new THREE.Group(); addBox(dc, 0.48, 0.06, 0.46, std([0.2, 0.22, 0.34], 0.5), dadX, 0.45, dadZ); addBox(dc, 0.48, 0.55, 0.05, std([0.2, 0.22, 0.34], 0.5), dadX, 0.75, dadZ - 0.22); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => addBox(dc, 0.04, 0.42, 0.04, std([0.1, 0.1, 0.12], 0.4, 0.5), dadX + a * 0.2, 0.21, dadZ + b * 0.19)); g.add(dc);
-  g.add(new THREE.HemisphereLight(0x3a4a7a, 0x05060c, 0.18));
-  spot(g, V3(dadX - 0.3, 11, dadZ - 2), V3(dadX, 0, dadZ + 0.3), [1.4, 1.35, 1.2], 110, 0.24, true, 0.025);
+  g.add(new THREE.HemisphereLight(0x5a6aa0, 0x10121c, 0.6));
+  spot(g, V3(dadX - 0.3, 11, dadZ - 2), V3(dadX, 0, dadZ + 0.3), [1.4, 1.35, 1.2], 260, 0.24, true, 0.025);
   spot(g, V3(-5, 6, 4), V3(-1, 1, -4), [0.5, 0.6, 1.0], 40, 0.5, false, 0.0);
   const P1 = new THREE.PointLight(0x8aa0ff, 8, 14); P1.position.set(0.4, 2, 4); g.add(P1);
   S.grad.upd = (u, t) => {
