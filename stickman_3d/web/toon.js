@@ -83,7 +83,7 @@ const AG = [];
 }
 // hero timeline
 const GRAB = [4.7, 6.0, 7.1], GSIDE = [-0.85, -0.85, -0.85], HZ = 6.15;
-const HX = []; { let x = 54.8, vc = V; for (let i = 0; i <= 600; i++) { const t = i / 60; let dx; if (t < 2.0) dx = V; else if (t < 2.5) dx = 0.5; else if (t < 3.1) dx = 0; else if (t < 3.7) dx = -0.9; else if (t < 4.0) dx = 0; else { dx = -V; for (const g of GRAB) if (t > g - 0.3 && t < g + 1.0) dx = -0.25; } vc += (dx - vc) * (1 - Math.exp(-1 / 60 / 0.14)); HX.push(x); x += vc / 60; } }
+const HX = []; { let x = 54.8, vc = V; for (let i = 0; i <= 600; i++) { const t = i / 60; let dx; if (t < 2.0) dx = V; else if (t < 2.5) dx = 0.5; else if (t < 3.1) dx = 0; else if (t < 3.7) dx = -0.9; else if (t < 4.0) dx = 0; else { dx = -V; for (const g of GRAB) if (t > g - 0.45 && t < g + 1.1) dx = 0; } vc += (dx - vc) * (1 - Math.exp(-1 / 60 / 0.14)); HX.push(x); x += vc / 60; } }
 const heroX = t => { const f = clamp(t, 0, 10) * 60, i = Math.min(599, Math.floor(f)); return lerp(HX[i], HX[i + 1], f - i); };
 const eIO = t => { t = clamp(t); return -(Math.cos(Math.PI * t) - 1) / 2; };
 const heroYaw = t => Math.PI * eIO(rm(3.6, 4.1, t)) - 0.2 * Math.sin(Math.PI * rm(3.4, 3.7, t)) + 0.1 * Math.sin(Math.PI * rm(4.05, 4.4, t));
@@ -114,7 +114,7 @@ function poseOf(a, st, t) {
     case 'unmask': { const u = (t - 2.5) / 0.6, up = sstep(rm(0, 0.35, u)), pull = sstep(rm(0.45, 0.8, u)); return { tor: 0.05, tilt: -0.05, L: [[0.08, -0.05], [-0.08, -0.05]], A: [[lerp(1.5, 2.15 + 0.5 * pull, up), lerp(0.1, 2.3 - 1.0 * pull, up)], [lerp(1.45, 1.95 + 0.6 * pull, up), lerp(0.1, 2.2 - 1.0 * pull, up)]] }; }
     case 'look': { const u = rm(3.1, 3.7, t); const q = gait(-t * 2 * Math.PI * 1.0, 0.35); return { tor: 0.1 * Math.sin(Math.PI * u), tilt: 0.55 * Math.sin(Math.PI * u) + 0.1, L: q, A: [[0.9, 0.6], [0.7, 0.6]] }; }
     case 'turn': return { tor: 0.05, tilt: -0.1, L: [[0.2, -0.1], [-0.2, -0.1]], A: [[0.4, 0.4], [0.3, 0.4]] };
-    case 'held': return { tor: -0.04, tilt: 0.3, L: [[0.04, -0.04], [-0.04, -0.04]], A: [[0.1, 0.2], [0.05, 0.2]] };
+    case 'held': { const sh = Math.sin(t * 34); return { tor: -0.12 + 0.04 * sh, tilt: 0.25 + 0.06 * sh, L: [ikLeg(0.2, 0, 0.7), ikLeg(-0.25, 0, 0.7)], A: [[1.65 + 0.1 * sh, 0.15], [1.6 - 0.1 * sh, 0.15]] }; }
     case 'wake': { const w = Math.sin(Math.PI * clamp(st.d / 1.4)); return { tor: 0.03, tilt: -0.15 * w, L: [[0.04, -0.04], [-0.04, -0.04]], A: [[2.0 * w + 0.1, 1.1 * w], [0.2, 0.2]] }; }
   }
 }
@@ -131,7 +131,16 @@ function poseOfB(a, st, t) {
 // grabbing overlay for hero
 function heroPose(t, st) {
   let p = poseOfB(AG[0], st, t);
-  for (let k = 0; k < 3; k++) { const tk = GRAB[k], u = t - (tk - 0.3); if (u > 0 && u < 1.3) { const w = sstep(u / 0.3) * (1 - sstep((u - 1.0) / 0.3)); const head = sstep(rm(tk + 0.1, tk + 0.35, t)); const g = { tor: 0.12, tilt: -0.15, L: p.L, A: [[lerp(1.45, 2.0, head), lerp(0.1, 1.9, head)], [lerp(1.4, 1.9, head), lerp(0.12, 1.6, head)]] }; p = { tor: lerp(p.tor, g.tor, w), tilt: lerp(p.tilt, g.tilt, w), L: p.L, A: p.A.map((q, i) => [lerp(q[0], g.A[i][0], w), lerp(q[1], g.A[i][1], w)]) }; } }
+  for (let k = 0; k < 3; k++) {
+    const tk = GRAB[k], wIn = eIO(rm(tk - 0.45, tk - 0.05, t)), wOut = 1 - eIO(rm(tk + 0.85, tk + 1.3, t)), w = wIn * wOut;
+    if (w <= 0) continue;
+    // lunge: wide planted stance, deep front knee, torso driving forward (hands reach the blind person's head)
+    const hipH = 0.6, bump = Math.sin(Math.PI * rm(tk + 0.5, tk + 0.85, t)), pull = eIO(rm(tk + 0.2, tk + 0.55, t)), rel = eIO(rm(tk + 0.6, tk + 0.95, t));
+    const reach = lerp(2.1 + 0.05 * Math.sin(t * 22), 2.55, pull * (1 - rel));
+    const el = lerp(0.12, 1.25, pull * (1 - rel));
+    const g = { tor: 0.36 - 0.3 * bump + 0.02 * Math.sin(t * 18), tilt: -0.2 + 0.1 * bump, L: [ikLeg(0.5, 0, hipH), ikLeg(-0.5, 0, hipH)], A: [[reach, el], [reach - 0.08, el + 0.05]] };
+    p = lerpPose(p, g, w);
+  }
   return p;
 }
 const _J = new Float32Array(15 * 3), TMPQ = new THREE.Quaternion(), TMPM = new THREE.Matrix4(), TMPS = V3(), TMPP = V3(), TMPD = V3(), UP = V3(0, 1, 0), COL = new THREE.Color(), YQ = new THREE.Quaternion(), HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -164,7 +173,7 @@ function updateAgents(t) {
     let st = hide ? null : baseState(a, t);
     if (!hide && (st.y < -95 || Math.abs(st.x - cx) > 110)) hide = true;
     if (hide) { for (let b = 0; b < BONES; b++) limbs.setMatrixAt(i * BONES + b, HIDE); for (let b = 0; b < JN; b++) joints.setMatrixAt(i * JN + b, HIDE); heads.setMatrixAt(i, HIDE); bands.setMatrixAt(i, HIDE); tails.setMatrixAt(i, HIDE); continue; }
-    if (!a.hero && a.rec == null && st.mode === 'walk') for (const o of obs) { const dx = st.x - o[0]; if (Math.abs(dx) < 1.5) { const dz = st.z - o[1]; if (Math.abs(dz) < 0.78) { const push = (0.78 - Math.abs(dz)) * (1 - Math.abs(dx) / 1.5); st.z += (dz >= 0 ? 1 : -1) * push * 1.1; } } }
+    if (!a.hero && a.rec == null && st.mode === 'walk') for (const o of obs) { const dx = st.x - o[0]; if (Math.abs(dx) < 2.0) { const wx = sstep(1 - Math.abs(dx) / 2.0), want = o[1] - 1.1; if (st.z > want) st.z = lerp(st.z, want, wx); } }
     const s = a.s, p = a.hero ? heroPose(t, st) : poseOfB(a, st, t);
     solveJ(p, s, 0); const fy = Math.min(_J[7 * 3 + 1], _J[8 * 3 + 1]), hy = 0.05 - fy; solveJ(p, s, hy);
     const J = _J, w = k => W3(J[k * 3], J[k * 3 + 1], J[k * 3 + 2], st, st.z, s);
@@ -209,7 +218,7 @@ function camera_(t) {
   const hx = heroX(t);
   if (t < 2.4) cam(49 + 1.2 * t, 4.2 + 0.3 * t, 17, 59, 0.8, 3.5, 44);
   else if (t < 5.0) cam(hx - 5.0 + 0.3 * (t - 2.4), 2.4, 14.5, hx + 0.4, 1.5, 5.5, 38);
-  else if (t < 7.6) cam(hx - 5.5, 1.8 + 0.1 * (t - 5), 10.5, hx + 0.4, 1.35, 5.2, 40);
+  else if (t < 7.6) cam(hx - 0.6 - 0.3 * (t - 5), 2.0 + 0.1 * (t - 5), 12.5, hx - 0.5, 1.15, 6.0, 36);
   else { const u = rm(7.6, 10, t); cam(lerp(44, 40, u), lerp(8, 30, sstep(u)), lerp(20, 8, u), 56, -2, 1, 42); }
 }
 const els = { fl: document.getElementById('fl') };
