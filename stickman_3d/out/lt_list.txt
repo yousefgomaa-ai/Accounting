@@ -1,0 +1,4 @@
+file 'seg/lt0.mp4'
+file 'seg/lt1.mp4'
+file 'seg/lt2.mp4'
+file 'seg/lt3.mp4'
