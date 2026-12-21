@@ -6,16 +6,17 @@ html,body{margin:0;background:#000;overflow:hidden}
 #stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Barlow Condensed',sans-serif;font-weight:700;color:#fff}
 canvas{position:absolute;left:0;top:0}
 .abs{position:absolute;white-space:nowrap}
-#title{left:46px;top:70px;font-family:Anton;line-height:1.05;text-shadow:0 5px 0 #000,0 0 18px rgba(0,0,0,.8);-webkit-text-stroke:3px #000;paint-order:stroke fill}
-#title .a{font-size:92px;letter-spacing:3px;color:#fff;display:block}
-#title .b{font-size:84px;letter-spacing:2px;color:#ffe9a8;display:block}
+#title{left:0;width:1080px;top:84px;text-align:center;line-height:1}
+#title .a{display:inline-block;font-family:'Barlow Condensed';font-weight:700;font-size:54px;letter-spacing:14px;color:#ffe9b0;padding:6px 34px 6px 48px;border-radius:40px;background:rgba(14,10,6,.78);border:3px solid #e9b040;box-shadow:0 0 30px rgba(233,176,64,.45)}
+#title .b{display:block;margin-top:16px;font-family:Anton;font-size:128px;letter-spacing:4px;transform:skewX(-6deg);background:linear-gradient(#fff6c8,#ffb43a 55%,#ff5a2a);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #1a0c04) drop-shadow(0 0 22px rgba(255,150,40,.55))}
+#title .c{display:block;margin-top:-6px;font-family:Anton;font-size:128px;letter-spacing:4px;transform:skewX(-6deg);background:linear-gradient(#d6fffa,#46e0d0 60%,#1a9ab0);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #04141a) drop-shadow(0 0 22px rgba(70,224,208,.5))}
 #vig{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 58%,rgba(0,0,0,.6) 100%)}
 #fl{left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0}
 #wm{left:0;width:1080px;text-align:center;top:22px}
 #wm span{display:inline-block;height:42px;line-height:42px;padding:0 24px;border-radius:21px;background:rgba(14,12,36,.7);border:1.5px solid rgba(255,200,110,.5);font-size:30px;letter-spacing:4px}
 </style></head><body>
 <div id="stage"><canvas id="gl" width="1080" height="1920" style="visibility:hidden"></canvas><canvas id="acc" width="1080" height="1920"></canvas>
-<div id="vig" class="abs"></div><div id="title" class="abs"><span class="a">THAT'S</span><span class="b">TOMORROW'S PROBLEM.</span></div><div id="fl" class="abs"></div>
+<div id="vig" class="abs"></div><div id="title" class="abs"><span class="a">THAT'S</span><span class="b">TOMORROW'S</span><span class="c">PROBLEM.</span></div><div id="fl" class="abs"></div>
 <div id="wm" class="abs"><span>@Two_PathsStories</span></div>
 </div>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>

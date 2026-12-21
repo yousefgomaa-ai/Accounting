@@ -298,7 +298,7 @@ const cracks = plane(2.2, 0.5, bas(1, 1, 1, { map: crackT, transparent: true }),
 
 // ================================================================== props
 function labelTex(txt, col, bord) { return tex(256, 84, (g, w, h) => { g.fillStyle = 'rgba(14,12,10,.92)'; g.strokeStyle = bord; g.lineWidth = 6; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 18); g.fill(); g.stroke(); g.fillStyle = col; g.font = '700 46px "Barlow Condensed"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2 + 3); }); }
-const lblToday = plane(0.62, 0.2, bas(1, 1, 1, { map: labelTex('TODAY', '#ffe9b0', '#e9b040'), transparent: true }), 0, 0, 0.6), lblTomo = plane(0.78, 0.25, bas(1, 1, 1, { map: labelTex('TOMORROW', '#bfe0ff', '#5aa8ff'), transparent: true }), 0, FLOOR_M - 0.42, 0.6);
+const lblToday = plane(1.0, 0.33, bas(1, 1, 1, { map: labelTex('TODAY', '#ffe9b0', '#e9b040'), transparent: true }), 0, 0, 0.6), lblTomo = plane(1.28, 0.42, bas(1, 1, 1, { map: labelTex('TOMORROW', '#bfe0ff', '#5aa8ff'), transparent: true }), 0, FLOOR_M - 0.42, 0.6);
 const txtTex = (t1, c1, bg, w = 256, h = 128, fs = 54) => tex(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = c1; g.font = `700 ${fs}px "Barlow Condensed"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t1, w / 2, h / 2); });
 const itemG = {};
 {
@@ -415,7 +415,7 @@ function frame(t) {
   drawWin(t); setClock(t); setLeaves(t); setDeadline(t);
   const td = todayPose(t), tm = tomoPose(t); TODAY.update(td); TOMO.update(tm);
   const tomoVis = t < TVAN || t >= T_WALK; TOMO.g.visible = tomoVis; lblTomo.visible = tomoVis; TOMO.gain(1 + 1.3 * bump(15.0, 16.0, t) * (t > 15 && t < 16 ? 1 : 0)); TOMO.g.scale.setScalar(1);
-  lblToday.position.set(td.hip[0] + 0.12, td.hip[1] + 0.5 + 0.7 + 0.12 - (td.hip[1] < 0.5 ? 0.0 : 0), 0.6); lblTomo.position.x = tm.hip[0]; lblTomo.position.y = FLOOR_M - 0.42; lblToday.position.y = Math.max(lblToday.position.y, 1.5);
+  lblToday.position.set(td.hip[0] + 0.12, td.hip[1] + 1.2, 0.6); lblTomo.position.x = tm.hip[0]; lblTomo.position.y = FLOOR_M - 0.55; lblToday.position.y = Math.max(lblToday.position.y, 1.45);
   cracks.material.opacity = eIO(rm(12.7, 13.4, t)); cracks.visible = t < TVAN + 0.5; cracks.scale.set(1 + 0.4 * eIO(rm(13.4, 14.0, t)), 1, 1);
   holeBeamUpdate(t);
   for (const it of ITEMS) { const s = itemState(it, t, tm, td), g = itemG[it.k]; g.visible = s.show && s.scale > 0.01; if (s.pos) { const yoff = it.k === 'books' || it.k === 'dish' ? -0.15 : 0; g.position.set(s.pos[0], s.pos[1] + (t >= TPILE ? 0 : yoff), 0.55); g.rotation.z = s.rot; g.scale.setScalar(Math.max(s.scale, 0.001) * (t >= TPILE && !(it.k === 'phone' && t > T_PHONE_PICK + 0.7) && !(it.k === 'plate' && t > 28.7) && !(it.k === 'books' && t > 29.9) ? (it.ps || 1) : 1)); }
