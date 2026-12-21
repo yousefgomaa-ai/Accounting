@@ -1,0 +1,12 @@
+seg 675 frame 675 0.34s/frame
+seg 675 frame 735 0.30s/frame
+seg 675 frame 795 0.32s/frame
+seg 675 frame 855 0.34s/frame
+seg 675 frame 915 0.34s/frame
+seg 675 frame 975 0.33s/frame
+seg 675 frame 1035 0.33s/frame
+seg 675 frame 1095 0.33s/frame
+seg 675 frame 1155 0.33s/frame
+seg 675 frame 1215 0.33s/frame
+seg 675 frame 1275 0.33s/frame
+seg 675 frame 1335 0.31s/frame

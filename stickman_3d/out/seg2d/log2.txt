@@ -1,0 +1,12 @@
+seg 1350 frame 1350 0.24s/frame
+seg 1350 frame 1410 0.21s/frame
+seg 1350 frame 1470 0.24s/frame
+seg 1350 frame 1530 0.26s/frame
+seg 1350 frame 1590 0.26s/frame
+seg 1350 frame 1650 0.27s/frame
+seg 1350 frame 1710 0.28s/frame
+seg 1350 frame 1770 0.28s/frame
+seg 1350 frame 1830 0.29s/frame
+seg 1350 frame 1890 0.29s/frame
+seg 1350 frame 1950 0.29s/frame
+seg 1350 frame 2010 0.28s/frame

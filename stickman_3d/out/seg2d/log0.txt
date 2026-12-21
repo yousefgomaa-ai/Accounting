@@ -1,0 +1,12 @@
+seg 0 frame 0 0.39s/frame
+seg 0 frame 60 0.37s/frame
+seg 0 frame 120 0.36s/frame
+seg 0 frame 180 0.36s/frame
+seg 0 frame 240 0.36s/frame
+seg 0 frame 300 0.37s/frame
+seg 0 frame 360 0.37s/frame
+seg 0 frame 420 0.36s/frame
+seg 0 frame 480 0.36s/frame
+seg 0 frame 540 0.36s/frame
+seg 0 frame 600 0.35s/frame
+seg 0 frame 660 0.34s/frame

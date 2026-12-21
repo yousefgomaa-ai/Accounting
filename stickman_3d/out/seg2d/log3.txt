@@ -1,0 +1,12 @@
+seg 2025 frame 2025 0.24s/frame
+seg 2025 frame 2085 0.16s/frame
+seg 2025 frame 2145 0.18s/frame
+seg 2025 frame 2205 0.22s/frame
+seg 2025 frame 2265 0.22s/frame
+seg 2025 frame 2325 0.23s/frame
+seg 2025 frame 2385 0.23s/frame
+seg 2025 frame 2445 0.23s/frame
+seg 2025 frame 2505 0.23s/frame
+seg 2025 frame 2565 0.24s/frame
+seg 2025 frame 2625 0.25s/frame
+seg 2025 frame 2685 0.26s/frame
