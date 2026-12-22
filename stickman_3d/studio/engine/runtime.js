@@ -7,7 +7,7 @@ import { PROPS } from '../library/props.js';
 import { drawCrowd, drawEdge, drawBeacon } from '../library/crowd.js';
 import { worldFx, screenFx, quakeAmp } from '../library/fx.js';
 const { W, H, CAM, clamp, lerp, rm, eIO, bump, keys } = C;
-const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6, punch: 0.5, shove: 0.5, brawl: 2, hang: 2, pull: 1.5 };
+const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6, punch: 0.5, shove: 0.5, kick: 0.5, guard: 0.5, cast: 0.5, brawl: 2, hang: 2, pull: 1.5 };
 
 function expandCrowd(actors) {
   const out = []; for (const a of actors) {
@@ -27,9 +27,9 @@ function compileActor(a, chars, scene) {
     segs.push({ a: tc, b: tc + Math.max(dur, 0.001), act, x0: x, x1: to, face, st }); tc += Math.max(dur, 0.001); x = to;
   }
   const spec = chars[a.char] || a.char || a.look; if (!spec) throw new Error(`actor "${a.id}" has no char`);
-  return { swaps: (a.swap || []).map(s => ({ t: s.t, look: resolveLook(chars[s.look] || { look: s.look }) })), id: a.id, tag: a.tag, rim: a.rim, crowdMember: a.crowdMember, look: resolveLook(typeof spec === 'string' && !chars[spec] ? { look: spec } : spec), x0: a.x ?? 0, face0: a.face ?? 1, segs, k: a.scale || 1, thin: a.thin, z: a.z ?? 0, fog: a.fog, visibleFrom: a.from, visibleTo: a.until };
+  return { swaps: (a.swap || []).map(s => ({ t: s.t, look: resolveLook(chars[s.look] || { look: s.look }) })), id: a.id, tag: a.tag, rim: a.rim, crowdMember: a.crowdMember, aura: a.aura, fade: a.fade, look: resolveLook(typeof spec === 'string' && !chars[spec] ? { look: spec } : spec), x0: a.x ?? 0, face0: a.face ?? 1, segs, k: a.scale || 1, thin: a.thin, z: a.z ?? 0, fog: a.fog, visibleFrom: a.from, visibleTo: a.until };
 }
-const ACTS = new Set(['scrollwalk', 'idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold', 'punch', 'shove', 'brawl', 'hang', 'pull']);
+const ACTS = new Set(['scrollwalk', 'idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold', 'punch', 'shove', 'brawl', 'hang', 'pull', 'kick', 'guard', 'cast']);
 
 let FA = null, FB = null;
 function litFig(gm, P, o, light, sc) {
@@ -115,6 +115,8 @@ export function createRenderer(story, canvas) {
       if (Math.abs(st[A.id].x - CAM.x) > C.VIEW.cx / CAM.s + 2.2) continue;
       if ((A.visibleFrom != null && ct < A.visibleFrom) || (A.visibleTo != null && ct >= A.visibleTo)) continue; const r = st[A.id]; if (r.y < -20) continue; C.glow(r.x, r.y + 1.0, 1.3, [255, 255, 255], 0.07);
       g.save(); if (r.ang) { g.translate(r.x, r.y + 0.9 * A.k); g.rotate(-r.ang * r.face); g.translate(-r.x, -(r.y + 0.9 * A.k)); }
+      let fa = 1; if (A.fade && ct >= A.fade.t) { const u = clamp((ct - A.fade.t) / (A.fade.dur ?? 1)); if (u >= 1) { g.restore(); continue; } fa = 1 - u * u; g.globalAlpha = fa; g.translate(0, u * u * (A.fade.rise ?? 3)); }
+      if (A.aura) { const q = A.aura; C.glow(r.x, r.y + 1.0, (q.r ?? 2.2) * (1 + 0.1 * Math.sin(ct * 7)), q.color || [255, 255, 255], (q.a ?? 0.4) * fa); }
       const hg = heightAt(sc, r.x, ct), lk = (A.swaps || []).reduce((q, s) => ct >= s.t ? s.look : q, A.look);
       if (!A.crowdMember && !r.nosh && sc.shadow !== false) { g.save(); g.translate(r.x, hg); g.scale(1, 0.16); const sg = g.createRadialGradient(0, 0, 0, 0, 0, 0.6 * A.k); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, 0.6 * A.k, 0, 7); g.fill(); g.restore(); }
       if (sc.reflect && !A.crowdMember && !r.nosh) { g.save(); g.translate(0, 2 * hg); g.scale(1, -1); g.globalAlpha = sc.reflect === true ? 0.14 : sc.reflect; drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct }); g.restore(); }
