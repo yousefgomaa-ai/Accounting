@@ -1,0 +1,212 @@
+{
+ "title": "crowd_reveal",
+ "handle": "@Two_PathsStories",
+ "fps": 60,
+ "characters": {
+  "hero": {
+   "look": "hero_banded"
+  },
+  "mate": {
+   "look": "crowd_shadow"
+  }
+ },
+ "scenes": [
+  {
+   "id": "main",
+   "duration": 18,
+   "decor": "plaza_night",
+   "reflect": 0.1,
+   "handheld": 1.0,
+   "camera": {
+    "follow": "hero",
+    "lead": 0.8,
+    "y": [
+     [
+      0,
+      1.25
+     ],
+     [
+      9,
+      1.25
+     ],
+     [
+      17.5,
+      2.2
+     ]
+    ],
+    "yFollow": 0,
+    "zoom": [
+     [
+      0,
+      250
+     ],
+     [
+      4,
+      250
+     ],
+     [
+      5.5,
+      300
+     ],
+     [
+      9,
+      260
+     ],
+     [
+      17.5,
+      46
+     ]
+    ]
+   },
+   "crowd": {
+    "x0": -70,
+    "x1": 70,
+    "rows": 110,
+    "dz": 0.55,
+    "pz": 0.09,
+    "hor": [
+     [
+      0,
+      3.2
+     ],
+     [
+      9,
+      3.2
+     ],
+     [
+      17.5,
+      22
+     ]
+    ],
+    "dir": -1,
+    "speed": 1.5,
+    "sp": 1.0,
+    "freed": [
+     [
+      4.3,
+      0
+     ],
+     [
+      9,
+      0.03
+     ],
+     [
+      13,
+      0.12
+     ],
+     [
+      17.5,
+      0.3
+     ]
+    ],
+    "fog": [
+     8,
+     9,
+     16
+    ],
+    "col": [
+     70,
+     76,
+     110
+    ],
+    "blurFrom": 60
+   },
+   "actors": [
+    {
+     "id": "hero",
+     "char": "hero",
+     "x": 3,
+     "face": -1,
+     "rim": {
+      "color": [
+       255,
+       245,
+       225
+      ],
+      "a": 0.45
+     },
+     "swap": [
+      {
+       "t": 4.3,
+       "look": "hero_white"
+      }
+     ],
+     "steps": [
+      {
+       "act": "walk",
+       "to": -3,
+       "speed": 1.5
+      },
+      {
+       "act": "idle",
+       "dur": 1.0
+      },
+      {
+       "act": "walk",
+       "to": -5.2,
+       "speed": 1.6,
+       "face": 1
+      },
+      {
+       "act": "point",
+       "dur": 1.0
+      },
+      {
+       "act": "walk",
+       "to": 8,
+       "speed": 1.7
+      }
+     ]
+    },
+    {
+     "id": "mate",
+     "char": "mate",
+     "x": 2.2,
+     "face": -1,
+     "swap": [
+      {
+       "t": 8.6,
+       "look": "hero_white"
+      }
+     ],
+     "steps": [
+      {
+       "act": "walk",
+       "to": -3.6,
+       "speed": 1.5
+      },
+      {
+       "act": "idle",
+       "dur": 4.2
+      },
+      {
+       "act": "walk",
+       "to": 8,
+       "speed": 1.7,
+       "face": 1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "burst",
+     "t": 4.3,
+     "x": -3,
+     "y": 1.7,
+     "scale": 0.5,
+     "dur": 0.8
+    },
+    {
+     "type": "burst",
+     "t": 8.6,
+     "x": -5,
+     "y": 1.7,
+     "scale": 0.5,
+     "dur": 0.8
+    }
+   ],
+   "labels": []
+  }
+ ]
+}

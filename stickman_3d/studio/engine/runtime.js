@@ -4,6 +4,7 @@ import { drawFig, idleP, walkP, blendP, POSE } from './figure.js';
 import { resolveLook } from '../library/characters.js';
 import { DECORS } from '../library/decors.js';
 import { PROPS } from '../library/props.js';
+import { drawCrowd } from '../library/crowd.js';
 import { worldFx, screenFx, quakeAmp } from '../library/fx.js';
 const { W, H, CAM, clamp, lerp, rm, eIO, bump, keys } = C;
 const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6 };
@@ -26,7 +27,7 @@ function compileActor(a, chars, scene) {
     segs.push({ a: tc, b: tc + Math.max(dur, 0.001), act, x0: x, x1: to, face, st }); tc += Math.max(dur, 0.001); x = to;
   }
   const spec = chars[a.char] || a.char || a.look; if (!spec) throw new Error(`actor "${a.id}" has no char`);
-  return { id: a.id, tag: a.tag, rim: a.rim, crowdMember: a.crowdMember, look: resolveLook(typeof spec === 'string' && !chars[spec] ? { look: spec } : spec), x0: a.x ?? 0, face0: a.face ?? 1, segs, k: a.scale || 1, thin: a.thin, z: a.z ?? 0, fog: a.fog, visibleFrom: a.from, visibleTo: a.until };
+  return { swaps: (a.swap || []).map(s => ({ t: s.t, look: resolveLook(chars[s.look] || { look: s.look }) })), id: a.id, tag: a.tag, rim: a.rim, crowdMember: a.crowdMember, look: resolveLook(typeof spec === 'string' && !chars[spec] ? { look: spec } : spec), x0: a.x ?? 0, face0: a.face ?? 1, segs, k: a.scale || 1, thin: a.thin, z: a.z ?? 0, fog: a.fog, visibleFrom: a.from, visibleTo: a.until };
 }
 const ACTS = new Set(['idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold']);
 
@@ -70,13 +71,15 @@ export function createRenderer(story, canvas) {
     const c = sc.camera || {};
     if (c.keys) { const [x, y, s] = keys(c.keys, ct); CAM.x = x; CAM.y = y; CAM.s = s; return; }
     CAM.s = Array.isArray(c.zoom) ? keys(c.zoom, ct)[0] : (c.zoom || 260); const tg = c.follow && st[c.follow];
-    if (tg) { CAM.x = tg.x + (c.lead || 0) * tg.face; CAM.y = (c.y ?? 1.3) + (c.yFollow ?? 0.35) * Math.max(0, tg.y - (c.floor ?? 0)); } else { CAM.x = c.x || 0; CAM.y = c.y ?? 1.3; }
+    if (tg) { CAM.x = tg.x + (c.lead || 0) * tg.face; CAM.y = (Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3)) + (c.yFollow ?? 0.35) * Math.max(0, tg.y - (c.floor ?? 0)); } else { CAM.x = c.x || 0; CAM.y = Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3); }
   }
   function paint(sc, ct) {
     const g = C.g, D = DECORS[sc.decor], st = {};
     for (const A of sc.actors) st[A.id] = actorAt(sc, A, ct);
     camSet(sc, ct, st);
     const q = quakeAmp(sc.fxl, ct); CAM.x += q * (Math.sin(ct * 21) + 0.6 * Math.sin(ct * 33 + 1)); CAM.y += q * 0.8 * (Math.sin(ct * 25 + 2) + 0.6 * Math.sin(ct * 37));
+    if (sc.handheld) { const hh = sc.handheld; CAM.x += hh * 0.02 * (Math.sin(ct * 1.3) + 0.5 * Math.sin(ct * 2.9 + 1)); CAM.y += hh * 0.015 * (Math.sin(ct * 1.7 + 2) + 0.5 * Math.sin(ct * 3.3)); }
+    CAM.hor = sc.crowd ? (Array.isArray(sc.crowd.hor) ? keys(sc.crowd.hor, ct)[0] : (sc.crowd.hor ?? 3)) : 3;
     D.bg(ct, sc.decorParams || {});
     if (D.ground) { C.setLayer(1, 1); const [a, b] = C.visX(1); const gr = g.createLinearGradient(0, 0, 0, -6); gr.addColorStop(0, C.rgb(D.ground.fill.map(v => Math.min(255, v * 1.5)))); gr.addColorStop(1, C.rgb(D.ground.fill.map(v => v * 0.5))); g.fillStyle = gr; g.fillRect(a, -30, b - a, 30); C.R(a, -0.012, b - a, 0.024, D.ground.line); }
     C.setLayer(1, 1);
@@ -85,11 +88,16 @@ export function createRenderer(story, canvas) {
       if (dt > 0) { const cx = p.x ?? p.c ?? ((p.x0 + p.x1) / 2), cy = p.y ?? p.y1 ?? 0, big = p.type !== 'disc'; g.translate(cx, cy); g.rotate(0.06 * dt * (cx > 6 ? -1 : 1)); g.translate(-cx, -cy - 7 * dt * dt * (big ? 1.4 : 1)); if (dt > 1.8) { g.restore(); continue; } g.globalAlpha = clamp(1 - dt / 1.6); }
       PROPS[p.type].draw(p, ct, D.pal); g.restore();
     }
+    if (sc.crowd) drawCrowd(sc.crowd, ct);
+    C.setLayer(1, 1);
     for (const A of [...sc.actors].sort((a, b) => a.z - b.z)) {
       if (Math.abs(st[A.id].x - CAM.x) > C.VIEW.cx / CAM.s + 2.2) continue;
       if ((A.visibleFrom != null && ct < A.visibleFrom) || (A.visibleTo != null && ct >= A.visibleTo)) continue; const r = st[A.id]; if (r.y < -20) continue; C.glow(r.x, r.y + 1.0, 1.3, [255, 255, 255], 0.07);
       g.save(); if (r.ang) { g.translate(r.x, r.y + 0.9 * A.k); g.rotate(-r.ang * r.face); g.translate(-r.x, -(r.y + 0.9 * A.k)); }
-      drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: A.look, thin: A.thin, fog: A.fog, speed: r.speed, t: ct, rim: A.rim }); g.restore();
+      const hg = heightAt(sc, r.x, ct), lk = (A.swaps || []).reduce((q, s) => ct >= s.t ? s.look : q, A.look);
+      if (!A.crowdMember && sc.shadow !== false) { g.save(); g.translate(r.x, hg); g.scale(1, 0.16); const sg = g.createRadialGradient(0, 0, 0, 0, 0, 0.6 * A.k); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, 0.6 * A.k, 0, 7); g.fill(); g.restore(); }
+      if (sc.reflect && !A.crowdMember) { g.save(); g.translate(0, 2 * hg); g.scale(1, -1); g.globalAlpha = sc.reflect === true ? 0.14 : sc.reflect; drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct }); g.restore(); }
+      drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct, rim: A.rim }); g.restore();
       if (A.tag) { const T = typeof A.tag === 'string' ? { text: A.tag } : A.tag, a0 = clamp((ct - (T.from ?? 0)) / 0.3); if (a0 > 0 && !(T.until != null && ct > T.until)) { const sz = T.size ?? 0.3, ty = r.y + 1.95 * A.k * (A.look.scale || 1) + 0.12 + (r.y - heightAt(sc, r.x, ct)) * 0; g.save(); g.globalAlpha = a0; g.translate(r.x, ty); g.scale(sz / 100, -sz / 100); g.font = '100px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#000'; g.shadowColor = T.glow || 'rgba(0,0,0,.8)'; g.shadowBlur = 40; g.strokeText(T.text, 0, 0); g.shadowBlur = 0; g.fillStyle = T.color || '#F5F6FA'; g.fillText(T.text, 0, 0); g.restore(); } }
     }
     worldFx(sc.fxl, ct); if (D.fg) D.fg(ct, sc.decorParams || {});
