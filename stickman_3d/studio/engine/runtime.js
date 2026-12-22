@@ -4,10 +4,10 @@ import { drawFig, idleP, walkP, blendP, POSE } from './figure.js';
 import { resolveLook } from '../library/characters.js';
 import { DECORS } from '../library/decors.js';
 import { PROPS } from '../library/props.js';
-import { drawCrowd, drawEdge } from '../library/crowd.js';
+import { drawCrowd, drawEdge, drawBeacon } from '../library/crowd.js';
 import { worldFx, screenFx, quakeAmp } from '../library/fx.js';
 const { W, H, CAM, clamp, lerp, rm, eIO, bump, keys } = C;
-const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6 };
+const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6, punch: 0.5, shove: 0.5, brawl: 2, hang: 2, pull: 1.5 };
 
 function expandCrowd(actors) {
   const out = []; for (const a of actors) {
@@ -29,7 +29,7 @@ function compileActor(a, chars, scene) {
   const spec = chars[a.char] || a.char || a.look; if (!spec) throw new Error(`actor "${a.id}" has no char`);
   return { swaps: (a.swap || []).map(s => ({ t: s.t, look: resolveLook(chars[s.look] || { look: s.look }) })), id: a.id, tag: a.tag, rim: a.rim, crowdMember: a.crowdMember, look: resolveLook(typeof spec === 'string' && !chars[spec] ? { look: spec } : spec), x0: a.x ?? 0, face0: a.face ?? 1, segs, k: a.scale || 1, thin: a.thin, z: a.z ?? 0, fog: a.fog, visibleFrom: a.from, visibleTo: a.until };
 }
-const ACTS = new Set(['scrollwalk', 'idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold']);
+const ACTS = new Set(['scrollwalk', 'idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold', 'punch', 'shove', 'brawl', 'hang', 'pull']);
 
 let FA = null, FB = null;
 function litFig(gm, P, o, light, sc) {
@@ -75,9 +75,9 @@ export function createRenderer(story, canvas) {
       case 'land': P = blendP(POSE.super, POSE.kneel, eIO(rm(0.45, 1, u))); break;
       case 'scrollwalk': P = walkP(x * fc, false); P.tilt = 0.38; P.lean = 0.1; P.hands = [[0.34, 1.12], [0.27, 1.07]]; speed = Math.abs(seg.x1 - seg.x0) / dur; break;
       case 'idle': P = idleP(t); break;
-      default: { P = blendP(idleP(t), POSE[seg.act], eIO(rm(0, 0.2, tl))); if (seg.act === 'wave') P.hands = [[0.3 + 0.07 * Math.sin(t * 11), 1.62 + 0.05 * Math.cos(t * 11)], P.hands[1]]; if (seg.act === 'celebrate') y += 0.09 * Math.abs(Math.sin(t * 7)) * eIO(rm(0, 0.3, tl)); }
+      default: { P = blendP(idleP(t), POSE[seg.act], eIO(rm(0, 0.2, tl))); if (seg.act === 'wave') P.hands = [[0.3 + 0.07 * Math.sin(t * 11), 1.62 + 0.05 * Math.cos(t * 11)], P.hands[1]]; if (seg.act === 'brawl') { const w = t * 13 + seg.x0 * 3; P.lean = 0.2 + 0.1 * Math.sin(w); P.hands = [[0.5 + 0.3 * Math.sin(w), 1.2 + 0.1 * Math.cos(w)], [0.5 + 0.3 * Math.sin(w + 3.1), 1.15 + 0.1 * Math.cos(w + 3.1)]]; P.hip = [0.04 * Math.sin(w * 0.5), 0.84]; } if (seg.act === 'hang') { P.feet = [[-0.1 + 0.08 * Math.sin(t * 3), -1.46], [0.12 + 0.08 * Math.sin(t * 3 + 1), -1.5]]; } if (seg.act === 'celebrate') y += 0.09 * Math.abs(Math.sin(t * 7)) * eIO(rm(0, 0.3, tl)); }
     }
-    return { P, x, y, ang, speed, face: fc };
+    return { P, x, y, ang, speed, face: fc, nosh: seg.act === 'hang' };
   }
   function actorAt(sc, A, t) {
     const segs = A.segs; if (!segs.length || t < segs[0].a) return { P: idleP(t), x: A.x0, y: heightAt(sc, A.x0, t), ang: 0, speed: 0, face: A.face0 };
@@ -100,6 +100,7 @@ export function createRenderer(story, canvas) {
     if (sc.handheld) { const hh = sc.handheld; CAM.x += hh * 0.02 * (Math.sin(ct * 1.3) + 0.5 * Math.sin(ct * 2.9 + 1)); CAM.y += hh * 0.015 * (Math.sin(ct * 1.7 + 2) + 0.5 * Math.sin(ct * 3.3)); }
     CAM.hor = sc.crowd ? (Array.isArray(sc.crowd.hor) ? keys(sc.crowd.hor, ct)[0] : (sc.crowd.hor ?? 3)) : 3;
     D.bg(ct, sc.decorParams || {});
+    if (sc.beacon) drawBeacon(sc.beacon, ct);
     if (sc.crowd && sc.crowd.edge != null) drawEdge(sc.crowd);
     if (D.ground) { C.setLayer(1, 1); let [a, b] = C.visX(1); if (sc.crowd && sc.crowd.edge != null) a = Math.max(a, sc.crowd.edge); const gr = g.createLinearGradient(0, 0, 0, -6); gr.addColorStop(0, C.rgb(D.ground.fill.map(v => Math.min(255, v * 1.5)))); gr.addColorStop(1, C.rgb(D.ground.fill.map(v => v * 0.5))); g.fillStyle = gr; g.fillRect(a, -30, b - a, 30); C.R(a, -0.012, b - a, 0.024, D.ground.line); }
     C.setLayer(1, 1);
@@ -115,8 +116,8 @@ export function createRenderer(story, canvas) {
       if ((A.visibleFrom != null && ct < A.visibleFrom) || (A.visibleTo != null && ct >= A.visibleTo)) continue; const r = st[A.id]; if (r.y < -20) continue; C.glow(r.x, r.y + 1.0, 1.3, [255, 255, 255], 0.07);
       g.save(); if (r.ang) { g.translate(r.x, r.y + 0.9 * A.k); g.rotate(-r.ang * r.face); g.translate(-r.x, -(r.y + 0.9 * A.k)); }
       const hg = heightAt(sc, r.x, ct), lk = (A.swaps || []).reduce((q, s) => ct >= s.t ? s.look : q, A.look);
-      if (!A.crowdMember && sc.shadow !== false) { g.save(); g.translate(r.x, hg); g.scale(1, 0.16); const sg = g.createRadialGradient(0, 0, 0, 0, 0, 0.6 * A.k); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, 0.6 * A.k, 0, 7); g.fill(); g.restore(); }
-      if (sc.reflect && !A.crowdMember) { g.save(); g.translate(0, 2 * hg); g.scale(1, -1); g.globalAlpha = sc.reflect === true ? 0.14 : sc.reflect; drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct }); g.restore(); }
+      if (!A.crowdMember && !r.nosh && sc.shadow !== false) { g.save(); g.translate(r.x, hg); g.scale(1, 0.16); const sg = g.createRadialGradient(0, 0, 0, 0, 0, 0.6 * A.k); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, 0.6 * A.k, 0, 7); g.fill(); g.restore(); }
+      if (sc.reflect && !A.crowdMember && !r.nosh) { g.save(); g.translate(0, 2 * hg); g.scale(1, -1); g.globalAlpha = sc.reflect === true ? 0.14 : sc.reflect; drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct }); g.restore(); }
       const fo = { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct, rim: A.rim };
       if (sc.light && !A.crowdMember) litFig(g, r.P, fo, sc.light, sc); else drawFig(r.P, fo); g.restore();
       if (A.tag) { const T = typeof A.tag === 'string' ? { text: A.tag } : A.tag, a0 = clamp((ct - (T.from ?? 0)) / 0.3); if (a0 > 0 && !(T.until != null && ct > T.until)) { const sz = T.size ?? 0.3, ty = r.y + 1.95 * A.k * (A.look.scale || 1) + 0.12 + (r.y - heightAt(sc, r.x, ct)) * 0; g.save(); g.globalAlpha = a0; g.translate(r.x, ty); g.scale(sz / 100, -sz / 100); g.font = '100px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#000'; g.shadowColor = T.glow || 'rgba(0,0,0,.8)'; g.shadowBlur = 40; g.strokeText(T.text, 0, 0); g.shadowBlur = 0; g.fillStyle = T.color || '#F5F6FA'; g.fillText(T.text, 0, 0); g.restore(); } }
