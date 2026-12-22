@@ -124,7 +124,7 @@
    "transition": "flash",
    "panels": [
     {
-     "decor": "ice_mountain",
+     "decor": "city_night",
      "camera": {
       "x": 5.3,
       "y": 1.3,
@@ -512,7 +512,7 @@
   {
    "id": "through",
    "duration": 10.0,
-   "decor": "sunset_field",
+   "decor": "city_night",
    "transition": "flash",
    "camera": {
     "follow": "hero",
