@@ -44,6 +44,7 @@ export function createRenderer(story, canvas) {
     o.start = acc; o.dur = sc.duration; acc += sc.duration; return o;
   });
   const PC = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = 540; c.height = H; return c; }), PG = PC.map(c => c.getContext('2d'));
+  const PHC = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }), PH = PHC.map(c => c.getContext('2d'));
   const total = acc, NFRAMES = Math.round(total * FPS);
   const content = (sc, lt) => { let c = lt; for (const s of sc.slow) c -= clamp(lt - s.t, 0, s.dur) * (1 - (s.speed ?? 0.3)); return c; };
   const heightAt = (sc, x, t) => { let h = sc.groundH ?? (DECORS[sc.decor].ground ? 0 : -999); for (const s of sc.solids) { if (s.p.fall != null && t >= s.p.fall + 0.05) continue; if (x < s.x0 || x > s.x1) continue; let y = s.y1; if (s.steps) { const i = Math.min(s.steps, Math.floor((x - s.x0) / (s.x1 - s.x0) * s.steps) + 1); y = s.y0 + (s.y1 - s.y0) * i / s.steps; } if (y > h) h = y; } return h; };
@@ -99,9 +100,16 @@ export function createRenderer(story, canvas) {
   function drawScene(t) {
     C.bindG(g); let sc = scenes.find(s => t >= s.start && t < s.start + s.dur) || scenes[scenes.length - 1]; const lt = clamp(t - sc.start, 0, sc.dur), ct = content(sc, lt);
     if (sc.panels) {
-      sc.panels.forEach((p, i) => { C.bindG(PG[i]); C.VIEW.cx = 270; PG[i].setTransform(1, 0, 0, 1, 0, 0); paint(p, ct); });
-      C.VIEW.cx = 540; C.bindG(g); C.screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.drawImage(PC[0], 0, 0); g.drawImage(PC[1], 540, 0);
-      const dv = g.createLinearGradient(0, 0, 0, H); dv.addColorStop(0, 'rgba(255,200,90,0)'); dv.addColorStop(0.5, 'rgba(255,200,90,.95)'); dv.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = dv; g.fillRect(537, 0, 6, H);
+      const horiz = sc.split !== 'v';
+      sc.panels.forEach((p, i) => { C.bindG(horiz ? PH[i] : PG[i]); C.VIEW.cx = horiz ? 540 : 270; (horiz ? PH[i] : PG[i]).setTransform(1, 0, 0, 1, 0, 0); paint(p, ct); });
+      C.VIEW.cx = 540; C.bindG(g); C.screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      if (horiz) {
+        sc.panels.forEach((p, i) => { const cy = p.cropY ?? 1040; g.drawImage(PHC[i], 0, cy - 480, 1080, 960, 0, i * 960, 1080, 960); });
+        const dv = g.createLinearGradient(0, 0, W, 0); dv.addColorStop(0, 'rgba(255,200,90,0)'); dv.addColorStop(0.5, 'rgba(255,200,90,.95)'); dv.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = dv; g.fillRect(0, 957, W, 6);
+      } else {
+        g.drawImage(PC[0], 0, 0); g.drawImage(PC[1], 540, 0);
+        const dv = g.createLinearGradient(0, 0, 0, H); dv.addColorStop(0, 'rgba(255,200,90,0)'); dv.addColorStop(0.5, 'rgba(255,200,90,.95)'); dv.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = dv; g.fillRect(537, 0, 6, H);
+      }
       for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) C.stxt(L.text, L.x ?? 540, L.y ?? 330, L.size ?? 80, L.color ?? '#F5F6FA', clamp(d / 0.25) * clamp((L.dur - d) / 0.3)); }
     } else paint(sc, ct);
     // vignette

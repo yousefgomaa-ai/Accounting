@@ -126,9 +126,9 @@
     {
      "decor": "ice_mountain",
      "camera": {
-      "x": 5.8,
-      "y": 1.35,
-      "zoom": 172
+      "x": 5.3,
+      "y": 1.3,
+      "zoom": 165
      },
      "props": [
       {
@@ -250,7 +250,8 @@
        ]
       }
      ],
-     "fx": []
+     "fx": [],
+     "cropY": 1000
     },
     {
      "decor": "dark_stage",
@@ -259,7 +260,7 @@
       "lead": 0.6,
       "y": 1.5,
       "yFollow": 0.9,
-      "zoom": 195
+      "zoom": 200
      },
      "props": [
       {
@@ -465,63 +466,46 @@
        "type": "flash",
        "t": 19.59
       }
-     ]
+     ],
+     "cropY": 1010
     }
    ],
    "labels": [
     {
-     "t": 0.2,
-     "dur": 20.2,
-     "text": "WAITING",
-     "x": 270,
-     "y": 300,
-     "color": "#c8cde6",
-     "size": 78
-    },
-    {
-     "t": 0.2,
-     "dur": 20.2,
-     "text": "ACTING",
-     "x": 810,
-     "y": 300,
-     "color": "#ffc85a",
-     "size": 78
-    },
-    {
      "t": 4.0,
      "dur": 2.2,
      "text": "DAY 1",
-     "x": 270,
-     "y": 480,
+     "x": 540,
+     "y": 170,
      "color": "#F5F6FA",
-     "size": 64
+     "size": 60
     },
     {
      "t": 8.2,
      "dur": 2.2,
      "text": "DAY 100",
-     "x": 270,
-     "y": 480,
+     "x": 540,
+     "y": 170,
      "color": "#F5F6FA",
-     "size": 64
+     "size": 60
     },
     {
      "t": 12.4,
      "dur": 2.2,
      "text": "YEAR 5",
-     "x": 270,
-     "y": 480,
+     "x": 540,
+     "y": 170,
      "color": "#F5F6FA",
-     "size": 64
+     "size": 60
     },
     {
      "t": 16.6,
      "dur": 3.0,
      "text": "STILL WAITING\u2026",
-     "x": 270,
-     "y": 480,
+     "x": 540,
+     "y": 170,
      "color": "#ff6a6a",
-     "size": 58
+     "size": 60
     }
    ]
   },
