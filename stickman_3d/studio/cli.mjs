@@ -72,4 +72,28 @@ if (cmd === 'catalog') {
   for (const d of dec) { const fp = path.join(tmp, 'd_' + d + '.json'); fs.writeFileSync(fp, JSON.stringify(mini(d, 'hero_white'))); await withStory(fp, async port => { const [b, p] = await openPage(port, 'player.html', storyUrl(fp)); await p.evaluate(() => window.setFrame(20)); const o = path.join(dir, 'decor_' + d + '.png'); await p.screenshot({ path: o }); shots.push({ p: o, l: 'DECOR ' + d }); await b.close(); }); }
   for (const l of looks) { const fp = path.join(tmp, 'l_' + l + '.json'); fs.writeFileSync(fp, JSON.stringify(mini('void_night', l))); await withStory(fp, async port => { const [b, p] = await openPage(port, 'player.html', storyUrl(fp)); await p.evaluate(() => window.setFrame(20)); const o = path.join(dir, 'look_' + l + '.png'); await p.screenshot({ path: o }); shots.push({ p: o, l: 'LOOK ' + l }); await b.close(); }); }
   sheet(shots, path.join(dir, 'gallery.png'), 8, 240); console.log('gallery ->', path.join(dir, 'gallery.png'));
+} else if (cmd === 'serve') {
+  // Local web app:  node studio/cli.mjs serve [port]   ->  http://localhost:4173/app.html
+  const port = +(args[0] || process.env.PORT || 4173), storiesDir = path.join(here, 'stories'), jobs = {}; fs.mkdirSync(storiesDir, { recursive: true });
+  const okName = n => /^[a-zA-Z0-9_-]{1,60}$/.test(n), send = (r, code, obj) => { r.writeHead(code, { 'content-type': 'application/json' }); r.end(JSON.stringify(obj)); };
+  const body = q => new Promise(res => { let d = ''; q.on('data', c => { d += c; if (d.length > 2e6) q.destroy(); }); q.on('end', () => res(d)); });
+  http.createServer(async (q, r) => {
+    const u = decodeURIComponent(q.url.split('?')[0]), m = u.match(/^\/api\/(stories|story|render)(?:\/([^/]*))?$/);
+    try {
+      if (m) {
+        const [, kind, nm] = m;
+        if (kind === 'stories') return send(r, 200, fs.readdirSync(storiesDir).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)));
+        if (!okName(nm || '')) return send(r, 400, { error: 'bad name' });
+        const sf = path.join(storiesDir, nm + '.json');
+        if (kind === 'story' && q.method === 'GET') return fs.existsSync(sf) ? (r.writeHead(200, { 'content-type': 'application/json' }), r.end(fs.readFileSync(sf))) : send(r, 404, { error: 'not found' });
+        if (kind === 'story' && q.method === 'POST') { const j = JSON.parse(await body(q)); if (!Array.isArray(j.scenes)) return send(r, 400, { error: 'no scenes' }); fs.writeFileSync(sf, JSON.stringify(j, null, 1)); return send(r, 200, { ok: true }); }
+        if (kind === 'render' && q.method === 'POST') { if (!fs.existsSync(sf)) return send(r, 404, { error: 'save first' }); if (jobs[nm]?.state === 'running') return send(r, 409, { error: 'already running' }); const log = []; const c = spawn('node', [new URL(import.meta.url).pathname, 'render', sf]); jobs[nm] = { state: 'running', log }; c.stdout.on('data', d => log.push(String(d))); c.stderr.on('data', d => log.push(String(d))); c.on('close', code => { jobs[nm].state = code ? 'failed' : 'done'; }); return send(r, 200, { ok: true }); }
+        if (kind === 'render' && q.method === 'GET') { const j = jobs[nm] || { state: 'idle', log: [] }, dir = path.join(here, 'out', nm), mp4 = path.join(dir, nm + '_1080x1920_60fps.mp4'); const last = j.log.join('').split('\n').filter(Boolean).slice(-4); const frac = (() => { const t = j.log.join('').match(/seg (\d+) frame (\d+)\/(\d+)/g); return t ? t.length : 0; })(); return send(r, 200, { state: j.state, tail: last, ticks: frac, mp4: j.state === 'done' && fs.existsSync(mp4) ? `/out/${nm}/${nm}_1080x1920_60fps.mp4` : null, zip: j.state === 'done' ? `/out/${nm}/${nm}_package.zip` : null }); }
+        return send(r, 405, { error: 'method' });
+      }
+      const f = u.startsWith('/assets/') ? path.join(assets, u.slice(8)) : path.join(here, u === '/' ? 'app.html' : u); if (!path.resolve(f).startsWith(path.resolve(here)) && !path.resolve(f).startsWith(path.resolve(assets))) { r.writeHead(403); return r.end(); }
+      fs.stat(f, (e, st) => { if (e || !st.isFile()) { r.writeHead(404); return r.end(); } const range = q.headers.range; if (range && /\.mp4$/.test(f)) { const [a, b] = range.replace('bytes=', '').split('-'), s0 = +a, e0 = b ? +b : st.size - 1; r.writeHead(206, { 'content-type': 'video/mp4', 'content-range': `bytes ${s0}-${e0}/${st.size}`, 'accept-ranges': 'bytes', 'content-length': e0 - s0 + 1 }); return fs.createReadStream(f, { start: s0, end: e0 }).pipe(r); } r.writeHead(200, { 'content-type': mime[path.extname(f)] || (f.endsWith('.mp4') ? 'video/mp4' : f.endsWith('.zip') ? 'application/zip' : 'application/octet-stream') }); fs.createReadStream(f).pipe(r); });
+    } catch (e) { send(r, 500, { error: String(e.message || e) }); }
+  }).listen(port, () => console.log(`Stickman Studio app: http://localhost:${port}/app.html`));
+  await new Promise(() => {});
 } else console.log(fs.readFileSync(new URL(import.meta.url).pathname, 'utf8').split('\n').slice(1, 9).join('\n'));

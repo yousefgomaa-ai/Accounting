@@ -22,6 +22,7 @@ node studio/cli.mjs validate studio/stories/<name>.json
 node studio/cli.mjs stills   studio/stories/<name>.json 1 5 9 14 ...   # -> out/<name>/stills/sheet.png  (send to user)
 node studio/cli.mjs render   studio/stories/<name>.json                # -> out/<name>/*.mp4 + qa_sheet.png + ZIP + README
 ```
+Web UI: `node studio/cli.mjs serve` → http://localhost:4173/app.html (stories saved in `stories/`, same JSON as the CLI).
 Long renders (>100 s) must run in the background (`nohup … &`) and be polled with short waits (tool limit is 120 s).
 
 ## Reference-video workflow

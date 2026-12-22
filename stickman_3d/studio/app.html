@@ -1,0 +1,59 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stickman Studio</title>
+<style>
+@font-face{font-family:Anton;src:url(/assets/Anton-Regular.ttf)}
+@font-face{font-family:'Barlow Condensed';font-weight:700;src:url(/assets/BarlowCondensed-Bold.ttf)}
+:root{--bg:#0b0b12;--p:#14141f;--p2:#1b1b2a;--l:#2a2a40;--t:#e9eaf2;--m:#9094ad;--g:#ffc85a;--r:#ff4a5a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 system-ui,'Segoe UI',Tahoma,sans-serif}
+header{display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0 0 0 12px;color:var(--g)}
+input,select,textarea,button{font:inherit;color:var(--t);background:var(--p2);border:1px solid var(--l);border-radius:7px;padding:5px 8px}
+input[type=number]{width:74px}input[type=text]{width:120px}button{cursor:pointer}button:hover{border-color:var(--g)}
+button.pri{background:var(--g);color:#1a1200;border-color:var(--g);font-weight:700}button.dng{color:var(--r)}
+main{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:14px;padding:14px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+#pv{position:sticky;top:64px}
+#frame{width:405px;height:720px;position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--l);background:#000;margin:auto}
+#stage{direction:ltr;position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(.375);transform-origin:0 0;font-family:'Barlow Condensed',sans-serif;font-weight:700}
+#stage canvas{position:absolute;left:0;top:0}
+#wm{position:absolute;left:0;width:1080px;text-align:center;top:22px}
+#wm span{display:inline-block;height:42px;line-height:42px;padding:0 24px;border-radius:21px;background:rgba(14,12,36,.7);border:1.5px solid rgba(255,200,110,.5);font-size:30px;letter-spacing:4px;color:#fff}
+#tl{display:flex;height:18px;border-radius:6px;overflow:hidden;margin:10px auto 4px;width:405px;cursor:pointer;direction:ltr}
+#tl div{border-left:1px solid #000;font-size:10px;text-align:center;color:#000;overflow:hidden;white-space:nowrap;line-height:18px}
+#ctl{display:flex;gap:8px;align-items:center;justify-content:center;width:405px;margin:auto;direction:ltr}#ctl input[type=range]{flex:1}
+#err{color:var(--r);font-size:12px;min-height:18px;text-align:center}
+.card{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--g)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}.row label{color:var(--m);font-size:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button.on{background:var(--g);color:#1a1200;border-color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.th{border:2px solid var(--l);border-radius:9px;overflow:hidden;cursor:pointer;background:#000;text-align:center;font-size:11px}.th.on{border-color:var(--g)}
+.th canvas{width:100%;display:block}.th span{display:block;padding:3px;background:var(--p2);direction:ltr}
+.item{border:1px solid var(--l);border-radius:9px;padding:6px 8px;margin:6px 0;background:var(--p2)}
+.item b{color:var(--g);font-size:12px;direction:ltr;display:inline-block}
+textarea{width:100%;height:340px;font:12px/1.4 ui-monospace,monospace;direction:ltr}
+.hint{color:var(--m);font-size:12px}.warn{color:var(--r)}
+#rn{font-size:12px;color:var(--m);direction:ltr}
+</style></head><body>
+<header>
+  <h1>🎬 Stickman Studio</h1>
+  <input id="nm" type="text" value="my_video" title="اسم الفيديو (حروف إنجليزي وأرقام)">
+  <select id="ld"><option value="">— فتح قصة محفوظة —</option></select>
+  <button id="sv">💾 حفظ</button><button id="dl">⬇ JSON</button>
+  <button id="rd" class="pri">🎞 رندر الفيديو</button><span id="rn"></span>
+  <span id="tot" class="hint" style="margin-inline-start:auto"></span>
+</header>
+<main>
+  <section id="pv">
+    <div id="frame"><div id="stage"><canvas id="c" width="1080" height="1920"></canvas><div id="wm"><span>@Two_PathsStories</span></div></div></div>
+    <div id="tl"></div>
+    <div id="ctl"><button id="pl">▶</button><input id="sk" type="range" min="0" max="1" step="0.01" value="0"><span id="tt">0.0s</span></div>
+    <div id="err"></div>
+  </section>
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div id="panel"></div>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body></html>
