@@ -22,14 +22,14 @@ function compileActor(a, chars, scene) {
     if (st.at != null && st.at > tc) { segs.push({ a: tc, b: st.at, act: 'idle', x0: x, x1: x, face, st: {} }); tc = st.at; }
     const act = st.act || 'idle'; if (!ACTS.has(act)) throw new Error(`scene "${scene.id}" actor "${a.id}": unknown act "${act}" (known: ${[...ACTS].join(', ')})`);
     const to = st.to ?? x, dx = to - x;
-    if (st.face) face = st.face; else if (dx !== 0 && ['walk', 'run', 'jump', 'land'].includes(act)) face = Math.sign(dx);
-    let dur = st.dur; if (dur == null) dur = (act === 'walk' || act === 'run') ? Math.abs(dx) / (st.speed || (act === 'run' ? 3.4 : 1.4)) : (DEF_DUR[act] ?? 1);
+    if (st.face) face = st.face; else if (dx !== 0 && ['walk', 'run', 'jump', 'land', 'scrollwalk'].includes(act)) face = Math.sign(dx);
+    let dur = st.dur; if (dur == null) dur = (act === 'walk' || act === 'run' || act === 'scrollwalk') ? Math.abs(dx) / (st.speed || (act === 'run' ? 3.4 : 1.4)) : (DEF_DUR[act] ?? 1);
     segs.push({ a: tc, b: tc + Math.max(dur, 0.001), act, x0: x, x1: to, face, st }); tc += Math.max(dur, 0.001); x = to;
   }
   const spec = chars[a.char] || a.char || a.look; if (!spec) throw new Error(`actor "${a.id}" has no char`);
   return { swaps: (a.swap || []).map(s => ({ t: s.t, look: resolveLook(chars[s.look] || { look: s.look }) })), id: a.id, tag: a.tag, rim: a.rim, crowdMember: a.crowdMember, look: resolveLook(typeof spec === 'string' && !chars[spec] ? { look: spec } : spec), x0: a.x ?? 0, face0: a.face ?? 1, segs, k: a.scale || 1, thin: a.thin, z: a.z ?? 0, fog: a.fog, visibleFrom: a.from, visibleTo: a.until };
 }
-const ACTS = new Set(['idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold']);
+const ACTS = new Set(['scrollwalk', 'idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold']);
 
 let FA = null, FB = null;
 function litFig(gm, P, o, light, sc) {
@@ -73,6 +73,7 @@ export function createRenderer(story, canvas) {
       case 'walk': case 'run': P = walkP(x * fc, seg.act === 'run'); speed = Math.abs(seg.x1 - seg.x0) / dur; break;
       case 'jump': { const y0 = heightAt(sc, seg.x0, seg.a), y1 = heightAt(sc, seg.x1, seg.b - 0.001); y = lerp(y0, y1, u) + (st.h ?? 0.6) * 4 * u * (1 - u); P = blendP(walkP(x * fc, true), POSE.jump, eIO(rm(0, 0.25, u)) * (1 - eIO(rm(0.8, 1, u)))); if (st.flip) { P = blendP(P, POSE.tuck, bump(0.12, 0.88, u)); ang = 2 * Math.PI * eIO(rm(0.12, 0.88, u)) * (st.flip < 0 ? -1 : 1); } speed = Math.abs(seg.x1 - seg.x0) / dur; break; }
       case 'land': P = blendP(POSE.super, POSE.kneel, eIO(rm(0.45, 1, u))); break;
+      case 'scrollwalk': P = walkP(x * fc, false); P.tilt = 0.38; P.lean = 0.1; P.hands = [[0.34, 1.12], [0.27, 1.07]]; speed = Math.abs(seg.x1 - seg.x0) / dur; break;
       case 'idle': P = idleP(t); break;
       default: { P = blendP(idleP(t), POSE[seg.act], eIO(rm(0, 0.2, tl))); if (seg.act === 'wave') P.hands = [[0.3 + 0.07 * Math.sin(t * 11), 1.62 + 0.05 * Math.cos(t * 11)], P.hands[1]]; if (seg.act === 'celebrate') y += 0.09 * Math.abs(Math.sin(t * 7)) * eIO(rm(0, 0.3, tl)); }
     }
@@ -82,7 +83,7 @@ export function createRenderer(story, canvas) {
     const segs = A.segs; if (!segs.length || t < segs[0].a) return { P: idleP(t), x: A.x0, y: heightAt(sc, A.x0, t), ang: 0, speed: 0, face: A.face0 };
     let i = segs.findIndex(s => t >= s.a && t < s.b); if (i < 0) i = segs.length - 1; const seg = segs[i], tl = Math.min(t - seg.a, seg.b - seg.a), r = poseOf(sc, A, seg, tl, t);
     if (i > 0 && tl < 0.14) { const pv = segs[i - 1], pr = poseOf(sc, A, pv, pv.b - pv.a, t); r.P = blendP(pr.P, r.P, eIO(tl / 0.14)); }
-    if (t >= seg.b && i === segs.length - 1 && ['walk', 'run', 'jump', 'land'].includes(seg.act)) { r.P = blendP(r.P, idleP(t), eIO(rm(seg.b, seg.b + 0.2, t))); r.speed = 0; }
+    if (t >= seg.b && i === segs.length - 1 && ['walk', 'run', 'jump', 'land', 'scrollwalk'].includes(seg.act)) { r.P = blendP(r.P, idleP(t), eIO(rm(seg.b, seg.b + 0.2, t))); r.speed = 0; }
     return r;
   }
   function camSet(sc, ct, st) {

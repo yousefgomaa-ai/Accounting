@@ -20,11 +20,12 @@ function drawRows(cf, t, k0, k1) {
     }
     for (const key of ['b', 'w']) {
       const L = groups[key]; if (!L.length) continue; const col = key === 'w' ? white : body;
-      g.strokeStyle = C.rgb(col); g.lineWidth = lw; g.lineCap = 'round'; g.beginPath();
+      g.strokeStyle = C.rgb(col); g.lineWidth = lw * (key === 'w' ? 1.3 : 1); g.lineCap = 'round'; g.beginPath();
       for (const [x, ph, id] of L) { const s = Math.sin(ph), s2 = Math.sin(ph + Math.PI), h = 1.0 + 0.1 * (rnd(id + 7) - 0.5); g.moveTo(x, h); g.lineTo(x + 0.25 * s * 0.5, 0.0); g.moveTo(x, h); g.lineTo(x + 0.25 * s2 * 0.5, 0.0); g.moveTo(x, h); g.lineTo(x, h + 0.52); g.moveTo(x, h + 0.46); g.lineTo(x + 0.22 * s2 * 0.6, h + 0.12); g.moveTo(x, h + 0.46); g.lineTo(x + 0.22 * s * 0.6, h + 0.12); }
       g.stroke(); g.fillStyle = C.rgb(col); g.beginPath();
       for (const [x, , id] of L) { const h = 1.0 + 0.1 * (rnd(id + 7) - 0.5); g.moveTo(x + 0.16, h + 0.72); g.arc(x, h + 0.72, 0.16, 0, 7); } g.fill();
-      if (key === 'b' && cf.band !== false) { g.fillStyle = C.rgb(band); g.beginPath(); for (const [x, , id] of L) { const h = 1.0 + 0.1 * (rnd(id + 7) - 0.5); g.rect(x - 0.17, h + 0.74, 0.34, 0.075); } g.fill(); }
+      if (key === 'b' && cf.phone) { const pc = mix(cf.phoneColor || [90, 200, 255], fogc, fw * 0.5); g.fillStyle = C.rgb(pc); g.beginPath(); for (const [x, , id] of L) { const h = 1.0 + 0.1 * (rnd(id + 7) - 0.5); g.rect(x + 0.14, h + 0.3, 0.1, 0.17); } g.fill(); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = C.rgb(pc, 0.08 * (1 - fw * 0.5)); g.beginPath(); for (const [x, , id] of L) { const h = 1.0 + 0.1 * (rnd(id + 7) - 0.5); g.moveTo(x + 0.19 + 0.45, h + 0.38); g.arc(x + 0.19, h + 0.38, 0.45, 0, 7); } g.fill(); g.restore(); }
+      if (key === 'b' && cf.band !== false && !cf.phone) { g.fillStyle = C.rgb(band); g.beginPath(); for (const [x, , id] of L) { const h = 1.0 + 0.1 * (rnd(id + 7) - 0.5); g.rect(x - 0.17, h + 0.74, 0.34, 0.075); } g.fill(); }
     }
   }
 }

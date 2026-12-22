@@ -32,6 +32,7 @@ export function drawFig(P, o) {
   if (look.tie) { g.fillStyle = rgb(look.tie); g.beginPath(); g.moveTo(chest[0] + fc * 0.05 * k, chest[1] - 0.02 * k); g.lineTo(chest[0] + fc * 0.085 * k, chest[1] - 0.2 * k); g.lineTo(chest[0] + fc * 0.035 * k, chest[1] - 0.2 * k); g.closePath(); g.fill(); }
   tube(hip, legs[0].mid, 0.115 * k * th, pal, ex, fg); tube(legs[0].mid, legs[0].end, 0.1 * k * th, pal, ex, fg); foot(legs[0], fg);
   tube(sh, arms[0].mid, 0.095 * k * th, pal, ex, fg); tube(arms[0].mid, arms[0].end, 0.085 * k * th, pal, ex, fg);
+  if (acc.includes('phone')) { const pe = arms[0].end, pc = look.phoneColor || [90, 200, 255]; C.glow(pe[0], pe[1] + 0.05 * k, 0.55 * k, pc, 0.75); C.glow(head[0] + fc * 0.1 * k, head[1] - 0.02 * k, 0.45 * k, pc, 0.35); g.save(); g.translate(pe[0], pe[1] + 0.04 * k); g.rotate(-fc * 0.35); C.rrect(-0.045 * k, -0.01 * k, 0.09 * k, 0.17 * k, 0.015 * k, '#0b1018'); C.rrect(-0.036 * k, 0.0, 0.072 * k, 0.15 * k, 0.01 * k, rgb(pc)); g.restore(); }
   if (acc.includes('scarf')) { const cc = look.scarfColor || [220, 60, 50]; tube(chest, neck, 0.1 * k, { ...pal, base: cc, mid: cc.map(q => Math.min(255, q * 1.25)), hi: cc.map(q => Math.min(255, q * 1.6)) }, ex, fg); C.poly([[neck[0], neck[1] - 0.03 * k], [neck[0] - fc * (0.3 + 0.25 * clamp((o.speed || 0) / 3)) * k, neck[1] - 0.1 * k + Math.sin((o.t || 0) * 8) * 0.04 * k], [neck[0] - fc * 0.05 * k, neck[1] - 0.1 * k]], rgb(cc)); }
   ball(head[0], head[1], 0.155 * k, pal, ex, fg);
   const at = (u, v) => [head[0] + hd[0] * u * k + fw[0] * v * k, head[1] + hd[1] * u * k + fw[1] * v * k];
@@ -63,5 +64,6 @@ export const POSE = {
   point: { hip: [0, 0.86], lean: 0.05, tilt: 0.0, feet: [[-0.1, 0], [0.14, 0]], hands: [[0.62, 1.32], [0.07, 0.74]] },
   think: { hip: [0, 0.86], lean: 0.03, tilt: 0.1, feet: [[-0.1, 0], [0.12, 0]], hands: [[0.2, 1.42], [0.07, 0.74]] },
   crouch: { hip: [-0.02, 0.62], lean: 0.3, tilt: -0.2, feet: [[0.22, 0], [-0.16, 0]], hands: [[0.34, 0.7], [0.25, 0.64]] },
+  scroll: { hip: [0, 0.86], lean: 0.1, tilt: 0.38, feet: [[-0.1, 0], [0.12, 0]], hands: [[0.34, 1.12], [0.27, 1.07]] },
   hold: { hip: [0, 0.86], lean: 0.03, tilt: 0.0, feet: [[-0.1, 0], [0.12, 0]], hands: [[0.3, 1.0], [0.2, 0.98]] },
 };

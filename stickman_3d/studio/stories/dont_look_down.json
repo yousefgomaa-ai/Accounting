@@ -1,0 +1,283 @@
+{
+ "title": "dont_look_down",
+ "handle": "@Two_PathsStories",
+ "fps": 60,
+ "characters": {
+  "hero": {
+   "look": "hero_phone"
+  },
+  "herow": {
+   "look": "hero_white"
+  },
+  "mate": {
+   "look": "crowd_phone"
+  }
+ },
+ "scenes": [
+  {
+   "id": "main",
+   "duration": 35,
+   "decor": "plaza_night",
+   "reflect": 0.1,
+   "handheld": 1.0,
+   "light": {
+    "color": [
+     120,
+     200,
+     255
+    ],
+    "a": 0.8,
+    "px": 5,
+    "dir": 1,
+    "fog": 0.0
+   },
+   "camera": {
+    "follow": "hero",
+    "lead": 1.0,
+    "yFollow": 0,
+    "y": [
+     [
+      0,
+      1.25
+     ],
+     [
+      7,
+      1.25
+     ],
+     [
+      9.5,
+      2.9
+     ],
+     [
+      12,
+      1.4
+     ],
+     [
+      18,
+      1.4
+     ],
+     [
+      28,
+      2.6
+     ],
+     [
+      34,
+      2.6
+     ]
+    ],
+    "zoom": [
+     [
+      0,
+      260
+     ],
+     [
+      7,
+      260
+     ],
+     [
+      9.5,
+      190
+     ],
+     [
+      13,
+      270
+     ],
+     [
+      17,
+      250
+     ],
+     [
+      19.5,
+      130
+     ],
+     [
+      28,
+      56
+     ],
+     [
+      34,
+      40
+     ]
+    ]
+   },
+   "crowd": {
+    "x0": -80,
+    "x1": 80,
+    "rows": 110,
+    "dz": 0.55,
+    "pz": 0.09,
+    "hor": [
+     [
+      0,
+      3.2
+     ],
+     [
+      17,
+      3.2
+     ],
+     [
+      34,
+      16
+     ]
+    ],
+    "dir": -1,
+    "speed": 1.5,
+    "sp": 1.0,
+    "phone": true,
+    "band": false,
+    "blurFrom": 60,
+    "fog": [
+     6,
+     10,
+     20
+    ],
+    "col": [
+     44,
+     56,
+     84
+    ],
+    "freed": [
+     [
+      7,
+      0
+     ],
+     [
+      14,
+      0.01
+     ],
+     [
+      19,
+      0.06
+     ],
+     [
+      24,
+      0.2
+     ],
+     [
+      29,
+      0.5
+     ],
+     [
+      34,
+      0.92
+     ]
+    ]
+   },
+   "actors": [
+    {
+     "id": "hero",
+     "char": "hero",
+     "x": 3,
+     "face": -1,
+     "rim": {
+      "color": [
+       120,
+       200,
+       255
+      ],
+      "a": 0.3
+     },
+     "swap": [
+      {
+       "t": 7.0,
+       "look": "herow"
+      }
+     ],
+     "steps": [
+      {
+       "act": "scrollwalk",
+       "to": -8,
+       "speed": 1.5
+      },
+      {
+       "act": "idle",
+       "dur": 3.0
+      },
+      {
+       "act": "walk",
+       "to": -2.4,
+       "speed": 1.7,
+       "face": 1
+      },
+      {
+       "act": "point",
+       "dur": 1.3
+      },
+      {
+       "act": "walk",
+       "to": 45,
+       "speed": 1.9
+      }
+     ]
+    },
+    {
+     "id": "mate",
+     "char": "mate",
+     "x": 19.2,
+     "face": -1,
+     "swap": [
+      {
+       "t": 14.5,
+       "look": "herow"
+      }
+     ],
+     "steps": [
+      {
+       "act": "scrollwalk",
+       "to": -1,
+       "speed": 1.5
+      },
+      {
+       "act": "idle",
+       "dur": 1.7
+      },
+      {
+       "act": "walk",
+       "to": 45,
+       "speed": 1.9,
+       "face": 1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "flash",
+     "t": 7.0
+    },
+    {
+     "type": "burst",
+     "t": 14.5,
+     "x": -1,
+     "y": 1.7,
+     "scale": 0.5,
+     "dur": 0.8
+    }
+   ],
+   "labels": [
+    {
+     "t": 0.5,
+     "dur": 4.0,
+     "text": "EVERYONE LOOKS DOWN",
+     "color": "#9ad8ff",
+     "y": 330
+    },
+    {
+     "t": 9.0,
+     "dur": 4.0,
+     "text": "LOOK UP",
+     "color": "#ffffff",
+     "y": 330
+    },
+    {
+     "t": 28.5,
+     "dur": 5.5,
+     "text": "ONE LOOK CHANGES EVERYTHING",
+     "color": "#ffc85a",
+     "y": 330,
+     "size": 70
+    }
+   ]
+  }
+ ]
+}
