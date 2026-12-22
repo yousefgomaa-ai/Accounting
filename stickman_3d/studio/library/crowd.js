@@ -13,30 +13,33 @@ function waveTime(cf, id, zk, pos) {
   for (let t = w.t0; t < w.t0 + 45; t += 0.2) { if (Math.hypot(pos(t) - hx(path, t), zk * (w.zs ?? 1)) <= (w.r0 ?? 1.5) + w.v * (t - w.t0)) { res = t + rnd(id + 11) * 0.3; break; } }
   m.set(id, res); return res;
 }
+import { drawFig, walkP, idleP, POSE } from '../engine/figure.js';
+import { resolveLook } from './characters.js';
+const SS = 200, SW = Math.round(1.7 * SS), SH = Math.round(2.15 * SS), OX = SW / 2, OY = Math.round(2.05 * SS), NF = 10, NFOG = 5, SP = new WeakMap();
+function sprites(cf) {
+  let r = SP.get(cf); if (r) return r; const prev = C.g, fogc = cf.fog || [10, 10, 18];
+  const lookB = resolveLook({ look: cf.look || (cf.phone ? 'crowd_phone' : 'crowd_shadow') }), lookW = resolveLook({ look: cf.freeLook || 'hero_white' });
+  const make = (look, P, fl) => { const c = document.createElement('canvas'); c.width = SW; c.height = SH; const q = c.getContext('2d'); q.setTransform(SS, 0, 0, -SS, OX, OY); C.bindG(q); drawFig(P, { x: 0, y: 0, k: 1, face: 1, look, t: 0, speed: 1 }); if (fl > 0) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = C.rgb(fogc, 0.92 * fl / (NFOG - 1)); q.fillRect(0, 0, SW, SH); } return c; };
+  r = { b: [], w: [], f: [] };
+  for (let fl = 0; fl < NFOG; fl++) { r.b[fl] = []; for (let i = 0; i < NF; i++) r.b[fl].push(make(lookB, walkP(i / NF * 1.08, false), fl)); r.w[fl] = make(lookW, idleP(0), fl); r.f[fl] = make(lookB, POSE.slip, fl); }
+  C.bindG(prev); SP.set(cf, r); return r;
+}
 function drawRows(cf, t, k0, k1) {
-  const g = C.g, rows = cf.rows ?? 36, dz = cf.dz ?? 1, pz = cf.pz ?? 0.11, hor = C.CAM.hor, sp = cf.sp ?? 0.85, dir = cf.dir ?? -1, speed = cf.speed ?? 1.5, span = cf.x1 - cf.x0, fogc = cf.fog || [10, 10, 18], base = cf.col || [66, 72, 104];
+  const g = C.g, dz = cf.dz ?? 1, pz = cf.pz ?? 0.11, hor = C.CAM.hor, sp = cf.sp ?? 0.85, dir = cf.dir ?? -1, speed = cf.speed ?? 1.5, span = cf.x1 - cf.x0, fogc = cf.fog || [10, 10, 18], spr = sprites(cf);
   for (let k = k1 - 1; k >= k0; k--) {
     const zk = (cf.z0 ?? 1) + k * dz, f = 1 / (1 + zk * pz), fw = 1 - Math.exp(-zk * (cf.fogK ?? 0.1));
-    C.setLayer(f, hor);
-    const [va, vb] = C.visX(f), n = Math.ceil(span / sp), body = mix(base.map(v => v * (0.88 + 0.24 * rnd(k + 5))), fogc, fw), white = mix([245, 246, 252], fogc, fw * 0.8), band = mix([214, 32, 44], fogc, fw * 0.75);
-    const lw = 0.075, groups = { b: [], w: [] };
+    C.setLayer(f, hor); const M = g.getTransform(), [va, vb] = C.visX(f); g.setTransform(1, 0, 0, 1, 0, 0); const n = Math.ceil(span / sp), lv = Math.min(NFOG - 1, Math.round(fw / 0.92 * (NFOG - 1))), kk = M.a / SS, glowR = [];
     for (let j = 0; j < n; j++) {
       const id = k * 997 + j, thr = rnd(id + 0.31), spd = speed * (0.9 + 0.2 * rnd(id + 3)), b0 = j * sp + (rnd(id) - 0.5) * sp * 0.7, pos = te => cf.x0 + ((((b0 + dir * spd * te) % span) + span) % span);
       let tf = freeTime(cf, thr); if (cf.wave) tf = Math.min(tf, waveTime(cf, id, zk, pos));
-      const te = Math.min(t, tf), free = t >= tf; let x = pos(te), dy = 0, ph = free ? 0.95 : x * 6.9 + id;
-      if (cf.edge != null && !free) { const dt = (cf.edge - x) / spd; if (dt > 0) { if (dt > 2.4) continue; dy = -9 * dt * dt; ph = x * 6.9 + dt * 26 + id; } }
+      const te = Math.min(t, tf), free = t >= tf, x = pos(te); let dy = 0, falling = false;
+      if (cf.edge != null && !free) { const dt = (cf.edge - x) / spd; if (dt > 0) { if (dt > 2.4) continue; dy = -9 * dt * dt; falling = true; } }
       if (x < va - 1 || x > vb + 1) continue;
-      groups[free ? 'w' : 'b'].push([x, ph, id, dy]);
+      const sx = M.a * x + M.e, sy = M.d * dy + M.f, sc = (0.95 + 0.1 * rnd(id + 7)) * kk; let img, flip = dir < 0;
+      if (free) { img = spr.w[lv]; flip = rnd(id + 13) > 0.5; } else if (falling) img = spr.f[lv]; else { img = spr.b[lv][Math.floor((((x * dir / 1.08 + rnd(id + 5)) % 1) + 1) % 1 * NF) % NF]; if (cf.phone) glowR.push(sx, sy - 1.3 * M.a); }
+      if (flip) g.drawImage(img, sx + OX * sc, sy - OY * sc, -SW * sc, SH * sc); else g.drawImage(img, sx - OX * sc, sy - OY * sc, SW * sc, SH * sc);
     }
-    for (const key of ['b', 'w']) {
-      const L = groups[key]; if (!L.length) continue; const col = key === 'w' ? white : body;
-      g.strokeStyle = C.rgb(col); g.lineWidth = lw * (key === 'w' ? 1.3 : 1); g.lineCap = 'round'; g.beginPath();
-      for (const [x, ph, id, dy] of L) { const s = Math.sin(ph), s2 = Math.sin(ph + Math.PI), h = 1.0 + dy + 0.1 * (rnd(id + 7) - 0.5), f0 = dy; g.moveTo(x, h); g.lineTo(x + 0.25 * s * 0.5, f0); g.moveTo(x, h); g.lineTo(x + 0.25 * s2 * 0.5, f0); g.moveTo(x, h); g.lineTo(x, h + 0.52); g.moveTo(x, h + 0.46); g.lineTo(x + 0.22 * s2 * 0.6, h + 0.12); g.moveTo(x, h + 0.46); g.lineTo(x + 0.22 * s * 0.6, h + 0.12); }
-      g.stroke(); g.fillStyle = C.rgb(col); g.beginPath();
-      for (const [x, , id, dy] of L) { const h = 1.0 + dy + 0.1 * (rnd(id + 7) - 0.5); g.moveTo(x + 0.16, h + 0.72); g.arc(x, h + 0.72, 0.16, 0, 7); } g.fill();
-      if (key === 'b' && cf.phone) { const pc = mix(cf.phoneColor || [90, 200, 255], fogc, fw * 0.5); g.fillStyle = C.rgb(pc); g.beginPath(); for (const [x, , id, dy] of L) { const h = 1.0 + dy + 0.1 * (rnd(id + 7) - 0.5); g.rect(x + 0.14, h + 0.3, 0.1, 0.17); } g.fill(); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = C.rgb(pc, 0.08 * (1 - fw * 0.5)); g.beginPath(); for (const [x, , id, dy] of L) { const h = 1.0 + dy + 0.1 * (rnd(id + 7) - 0.5); g.moveTo(x + 0.19 + 0.45, h + 0.38); g.arc(x + 0.19, h + 0.38, 0.45, 0, 7); } g.fill(); g.restore(); }
-      if (key === 'b' && cf.band !== false && !cf.phone) { g.fillStyle = C.rgb(band); g.beginPath(); for (const [x, , id, dy] of L) { const h = 1.0 + dy + 0.1 * (rnd(id + 7) - 0.5); g.rect(x - 0.17, h + 0.74, 0.34, 0.075); } g.fill(); }
-    }
+    if (cf.phone && glowR.length) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.fillStyle = C.rgb(cf.phoneColor || [90, 200, 255], 0.07 * (1 - fw * 0.6)); g.beginPath(); const R = 0.45 * M.a; for (let q = 0; q < glowR.length; q += 2) { g.moveTo(glowR[q] + R, glowR[q + 1]); g.arc(glowR[q], glowR[q + 1], R, 0, 7); } g.fill(); g.restore(); }
   }
 }
 export function drawCrowd(cf, t) {
