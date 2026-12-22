@@ -1,0 +1,4 @@
+file '/home/user/Accounting/stickman_3d/studio/out/no_one_wins_alone/seg/s0.mp4'
+file '/home/user/Accounting/stickman_3d/studio/out/no_one_wins_alone/seg/s1.mp4'
+file '/home/user/Accounting/stickman_3d/studio/out/no_one_wins_alone/seg/s2.mp4'
+file '/home/user/Accounting/stickman_3d/studio/out/no_one_wins_alone/seg/s3.mp4'
