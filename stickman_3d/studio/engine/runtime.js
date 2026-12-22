@@ -31,6 +31,24 @@ function compileActor(a, chars, scene) {
 }
 const ACTS = new Set(['idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold']);
 
+let FA = null, FB = null;
+function litFig(gm, P, o, light, sc) {
+  if (!FA) { FA = document.createElement('canvas'); FB = document.createElement('canvas'); FA.width = FB.width = W; FB.height = FA.height = H; }
+  const M = gm.getTransform(), ga = FA.getContext('2d'), gb = FB.getContext('2d'), s = Math.abs(M.a), k = o.k || 1;
+  const sx = M.a * o.x + M.e, sy = M.d * o.y + M.f, bw = 1.7 * s * k, bh = 2.5 * s * k, bx = Math.max(0, Math.floor(sx - bw)), by = Math.max(0, Math.floor(sy - bh)), bx2 = Math.min(W, Math.ceil(sx + bw)), by2 = Math.min(H, Math.ceil(sy + 0.5 * s * k)), w = bx2 - bx, h = by2 - by;
+  if (w <= 2 || h <= 2) return drawFig(P, o);
+  ga.setTransform(1, 0, 0, 1, 0, 0); ga.clearRect(bx, by, w, h); ga.setTransform(M); C.bindG(ga); drawFig(P, o); C.bindG(gm);
+  gm.save(); gm.setTransform(1, 0, 0, 1, 0, 0);
+  gm.drawImage(FA, bx, by, w, h, bx, by, w, h);
+  const sil = col => { gb.setTransform(1, 0, 0, 1, 0, 0); gb.globalCompositeOperation = 'source-over'; gb.clearRect(bx, by, w, h); gb.drawImage(FA, bx, by, w, h, bx, by, w, h); gb.globalCompositeOperation = 'source-in'; gb.fillStyle = col; gb.fillRect(bx, by, w, h); };
+  if (light.fog) { sil(C.rgb(light.fogColor || [10, 12, 24])); gm.globalAlpha = light.fog; gm.drawImage(FB, bx, by, w, h, bx, by, w, h); gm.globalAlpha = 1; }
+  if (light.a) {
+    sil(C.rgb(light.color || [170, 195, 255])); gb.globalCompositeOperation = 'destination-out'; const px = (light.px ?? 4) * (s / 250 + 0.3), dx = px * (light.dir ?? 1), dy = px * 0.55; gb.drawImage(FA, bx, by, w, h, bx + dx, by + dy, w, h); gb.globalCompositeOperation = 'source-over';
+    gm.globalCompositeOperation = 'lighter'; gm.globalAlpha = light.a; gm.drawImage(FB, bx, by, w, h, bx, by, w, h);
+    gm.filter = 'blur(5px)'; gm.globalAlpha = light.a * 0.7; gm.drawImage(FB, bx, by, w, h, bx, by, w, h); gm.filter = 'none';
+  }
+  gm.restore();
+}
 export function createRenderer(story, canvas) {
   const FPS = story.fps || 60, chars = story.characters || {}, ctx = canvas.getContext('2d'), off = document.createElement('canvas'); off.width = W; off.height = H; const g = off.getContext('2d');
   function prep(sc) {
@@ -97,7 +115,8 @@ export function createRenderer(story, canvas) {
       const hg = heightAt(sc, r.x, ct), lk = (A.swaps || []).reduce((q, s) => ct >= s.t ? s.look : q, A.look);
       if (!A.crowdMember && sc.shadow !== false) { g.save(); g.translate(r.x, hg); g.scale(1, 0.16); const sg = g.createRadialGradient(0, 0, 0, 0, 0, 0.6 * A.k); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, 0.6 * A.k, 0, 7); g.fill(); g.restore(); }
       if (sc.reflect && !A.crowdMember) { g.save(); g.translate(0, 2 * hg); g.scale(1, -1); g.globalAlpha = sc.reflect === true ? 0.14 : sc.reflect; drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct }); g.restore(); }
-      drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct, rim: A.rim }); g.restore();
+      const fo = { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct, rim: A.rim };
+      if (sc.light && !A.crowdMember) litFig(g, r.P, fo, sc.light, sc); else drawFig(r.P, fo); g.restore();
       if (A.tag) { const T = typeof A.tag === 'string' ? { text: A.tag } : A.tag, a0 = clamp((ct - (T.from ?? 0)) / 0.3); if (a0 > 0 && !(T.until != null && ct > T.until)) { const sz = T.size ?? 0.3, ty = r.y + 1.95 * A.k * (A.look.scale || 1) + 0.12 + (r.y - heightAt(sc, r.x, ct)) * 0; g.save(); g.globalAlpha = a0; g.translate(r.x, ty); g.scale(sz / 100, -sz / 100); g.font = '100px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#000'; g.shadowColor = T.glow || 'rgba(0,0,0,.8)'; g.shadowBlur = 40; g.strokeText(T.text, 0, 0); g.shadowBlur = 0; g.fillStyle = T.color || '#F5F6FA'; g.fillText(T.text, 0, 0); g.restore(); } }
     }
     worldFx(sc.fxl, ct); if (D.fg) D.fg(ct, sc.decorParams || {});
