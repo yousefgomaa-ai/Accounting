@@ -69,3 +69,16 @@ DECORS.phone_pov = { name: 'Phone POV (feed close-up)', desc: 'Close-up of a glo
     const vg = g.createRadialGradient(540, 960, 500, 540, 960, 1200); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,10,.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   } };
 
+// Phone POV from an image of hands holding a phone. decorParams {src, room, k, ox, oy, scr:[x0,y0,x1,y1] (screen rect in image px), swipe:[t..], like:t}
+DECORS.phone_img = { name: 'Phone POV (image hands)', desc: 'Image of hands+phone; the screen scrolls (blur streak) at each swipe time. decorParams {src,room,k,swipe:[t..],like}.', pal: DECORS.plaza_night.pal, ground: null,
+  bg(t, P) {
+    screen(); g.fillStyle = '#03050c'; g.fillRect(0, 0, W, H); const rm_ = IMG[P.room]; if (rm_) { g.save(); g.globalAlpha = 0.5; g.filter = 'blur(16px) brightness(.55)'; g.drawImage(rm_, -80, -80, W + 160, H + 160); g.restore(); }
+    const img = IMG[P.src]; if (!img) return; const k = P.k || 1.55, w = img.width * k, h = img.height * k, ox = (W - w) / 2 + (P.ox || 0), oy = (H - h) / 2 + (P.oy || 0), sc = P.scr || [270, 20, 498, 540];
+    const gl = g.createRadialGradient(540, 760, 80, 540, 760, 900); gl.addColorStop(0, 'rgba(120,170,255,.45)'); gl.addColorStop(1, 'rgba(120,170,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    const dy = Math.sin(t * 1.3) * 10; g.save(); g.translate(0, dy); g.drawImage(img, ox, oy, w, h);
+    let sw = 0; for (const s of P.swipe || []) { const u = (t - s) / 0.45; if (u > 0 && u < 1) sw = Math.max(sw, Math.sin(u * Math.PI)); }
+    if (sw > 0.01) { const rx = ox + sc[0] * k, ry = oy + sc[1] * k, rw = (sc[2] - sc[0]) * k, rh = (sc[3] - sc[1]) * k; g.save(); g.beginPath(); g.roundRect(rx, ry, rw, rh, 40); g.clip(); g.filter = 'blur(' + (3 + sw * 14) + 'px)'; g.globalAlpha = 0.85; for (const o of [-1, 1]) g.drawImage(img, sc[0], sc[1], sc[2] - sc[0], sc[3] - sc[1], rx, ry + o * sw * rh * 0.5, rw, rh); g.restore(); }
+    if (P.like != null && t > P.like && t < P.like + 0.9) { const u = (t - P.like) / 0.9, s = 1 + Math.sin(Math.min(u * 2, 1) * Math.PI) * 0.8; g.save(); g.translate(ox + 385 * k, oy + 300 * k); g.scale(s, s); g.globalAlpha = 1 - u * u; g.fillStyle = '#ff3b5c'; g.font = '260px Anton'; g.textAlign = 'center'; g.fillText('♥', 0, 90); g.restore(); }
+    g.restore();
+    const vg = g.createRadialGradient(540, 960, 500, 540, 960, 1200); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,10,.5)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  } };
