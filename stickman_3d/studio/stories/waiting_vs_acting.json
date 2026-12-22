@@ -60,7 +60,7 @@
     {
      "id": "w",
      "char": "waiter",
-     "x": 0.5,
+     "x": 1.2,
      "face": 1,
      "tag": {
       "text": "WAITING",
@@ -76,7 +76,7 @@
     {
      "id": "hero",
      "char": "hero",
-     "x": 1.9,
+     "x": 2.4,
      "face": 1,
      "rim": {
       "color": [
@@ -118,8 +118,14 @@
    "labels": [
     {
      "t": 0.3,
-     "dur": 3.3,
-     "text": "THE SAME DOOR",
+     "dur": 2.2,
+     "text": "SAME DOOR",
+     "color": "#ffc85a"
+    },
+    {
+     "t": 2.4,
+     "dur": 2.4,
+     "text": "SAME CHANCE",
      "color": "#ffc85a"
     }
    ]
@@ -512,6 +518,69 @@
      "y": 170,
      "color": "#ff6a6a",
      "size": 60
+    },
+    {
+     "t": 3.4,
+     "dur": 1.4,
+     "text": "FALL",
+     "x": 540,
+     "y": 1120,
+     "size": 60,
+     "color": "#ff6a6a"
+    },
+    {
+     "t": 4.7,
+     "dur": 1.6,
+     "text": "GET UP",
+     "x": 540,
+     "y": 1120,
+     "size": 60,
+     "color": "#F5F6FA"
+    },
+    {
+     "t": 7.9,
+     "dur": 1.3,
+     "text": "FALL AGAIN",
+     "x": 540,
+     "y": 1120,
+     "size": 60,
+     "color": "#ff6a6a"
+    },
+    {
+     "t": 9.2,
+     "dur": 1.6,
+     "text": "TRY AGAIN",
+     "x": 540,
+     "y": 1120,
+     "size": 60,
+     "color": "#F5F6FA"
+    },
+    {
+     "t": 12.6,
+     "dur": 1.3,
+     "text": "FALL AGAIN",
+     "x": 540,
+     "y": 1120,
+     "size": 60,
+     "color": "#ff6a6a"
+    },
+    {
+     "t": 13.9,
+     "dur": 2.4,
+     "text": "NEVER STOP",
+     "x": 540,
+     "y": 1120,
+     "size": 60,
+     "color": "#ffc85a"
+    },
+    {
+     "t": 19.3,
+     "dur": 1.2,
+     "text": "IT OPENS",
+     "x": 540,
+     "y": 1120,
+     "size": 60,
+     "color": "#ffc85a"
     }
    ]
   },
@@ -659,8 +728,16 @@
    ],
    "labels": [
     {
+     "t": 0.4,
+     "dur": 2.6,
+     "text": "WAITING OPENS NOTHING",
+     "color": "#c8cde6",
+     "y": 380,
+     "size": 70
+    },
+    {
      "t": 3.3,
-     "dur": 2.8,
+     "dur": 5.5,
      "text": "ACTION OPENS DOORS",
      "color": "#ffc85a",
      "y": 380,
