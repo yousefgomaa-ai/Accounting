@@ -63,6 +63,7 @@ export function createRenderer(story, canvas) {
     o.start = acc; o.dur = sc.duration; acc += sc.duration; return o;
   });
   const PC = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = 540; c.height = H; return c; }), PG = PC.map(c => c.getContext('2d'));
+  const TC = document.createElement('canvas'); TC.width = W; TC.height = H; const TG = TC.getContext('2d');
   const PHC = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }), PH = PHC.map(c => c.getContext('2d'));
   const total = acc, NFRAMES = Math.round(total * FPS);
   const content = (sc, lt) => { let c = lt; for (const s of sc.slow) c -= clamp(lt - s.t, 0, s.dur) * (1 - (s.speed ?? 0.3)); return c; };
@@ -87,10 +88,14 @@ export function createRenderer(story, canvas) {
     return r;
   }
   function camSet(sc, ct, st) {
+    camBase(sc, ct, st); const c = sc.camera || {}; CAM.roll = Array.isArray(c.roll) ? C.keys(c.roll, ct)[0] : (c.roll || 0);
+    for (const f of sc.fxl || []) if (f.type === 'hit') { const d = ct - f.t; if (d > 0 && d < 0.4) { const e = Math.exp(-d * 11), sg = (Math.floor(f.t * 10) % 2) ? 1 : -1, k = (f.scale || 1) * (c.kick ?? 1); CAM.s *= 1 + 0.045 * k * e; CAM.roll += sg * 0.022 * k * e; CAM.x += sg * 0.05 * k * e; } }
+  }
+  function camBase(sc, ct, st) {
     const c = sc.camera || {};
     if (c.keys) { const [x, y, s] = keys(c.keys, ct); CAM.x = x; CAM.y = y; CAM.s = s; return; }
     CAM.s = Array.isArray(c.zoom) ? keys(c.zoom, ct)[0] : (c.zoom || 260); const tg = c.follow && st[c.follow];
-    if (tg) { CAM.x = tg.x + (Array.isArray(c.lead) ? keys(c.lead, ct)[0] : (c.lead || 0)) * tg.face; CAM.y = (Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3)) + (c.yFollow ?? 0.35) * Math.max(0, tg.y - (c.floor ?? 0)); } else { CAM.x = c.x || 0; CAM.y = Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3); }
+    if (tg) { CAM.x = tg.x + (Array.isArray(c.lead) ? keys(c.lead, ct)[0] : (c.lead || 0)) * tg.face; CAM.y = (Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3)) + (c.yFollow ?? 0.35) * Math.max(0, tg.y - (c.floor ?? 0)); } else { CAM.x = Array.isArray(c.x) ? C.keys(c.x, ct)[0] : (c.x || 0); CAM.y = Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3); }
   }
   function paint(sc, ct) {
     const g = C.g, D = DECORS[sc.decor], st = {};
@@ -143,7 +148,7 @@ export function createRenderer(story, canvas) {
         const dv = g.createLinearGradient(0, 0, 0, H); dv.addColorStop(0, 'rgba(255,200,90,0)'); dv.addColorStop(0.5, 'rgba(255,200,90,.95)'); dv.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = dv; g.fillRect(537, 0, 6, H);
       }
       for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) C.stxt(L.text, L.x ?? 540, L.y ?? 330, L.size ?? 80, L.color ?? '#F5F6FA', clamp(d / 0.25) * clamp((L.dur - d) / 0.3)); }
-    } else paint(sc, ct);
+    } else { C.bindG(TG); TG.setTransform(1, 0, 0, 1, 0, 0); paint(sc, ct); const rl = CAM.roll || 0; C.bindG(g); g.setTransform(1, 0, 0, 1, 0, 0); if (Math.abs(rl) > 0.0005) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.save(); g.translate(540, 960); g.rotate(rl); const kz = 1 + Math.abs(rl) * 2.1; g.scale(kz, kz); g.translate(-540, -960); g.drawImage(TC, 0, 0); g.restore(); } else g.drawImage(TC, 0, 0); }
     // vignette
     C.screen(); const vg = g.createRadialGradient(540, 920, 560, 540, 920, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
     // transitions

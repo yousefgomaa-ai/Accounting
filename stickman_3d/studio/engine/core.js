@@ -16,7 +16,7 @@ export function keys(ks, t) { if (t <= ks[0][0]) return ks[0].slice(1); for (let
 
 export let g = null;            // active 2D context (offscreen); set by runtime
 export const bindG = c => { g = c; };
-export const CAM = { x: 0, y: 1.2, s: 260, hor: 3 };
+export const CAM = { x: 0, y: 1.2, s: 260, hor: 3, roll: 0 };
 export const VIEW = { cx: 540 };   // horizontal screen centre of the current render target (270 inside a split-screen panel)   // s = pixels per metre
 export const screen = () => g.setTransform(1, 0, 0, 1, 0, 0);
 // world transform with one-point-perspective depth factor f (1 = action plane, <1 = far) around horizon height hor
