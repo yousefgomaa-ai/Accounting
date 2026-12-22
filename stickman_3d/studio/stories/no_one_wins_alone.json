@@ -1,0 +1,858 @@
+{
+ "title": "no_one_wins_alone",
+ "handle": "@Two_PathsStories",
+ "fps": 60,
+ "characters": {
+  "hero": {
+   "look": "hero_cyan"
+  },
+  "friend": {
+   "look": "student"
+  },
+  "rv": {
+   "look": "crowd_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "race",
+   "duration": 8.6,
+   "decor": "sunset_field",
+   "reflect": 0.0,
+   "handheld": 1.0,
+   "camera": {
+    "follow": "hero",
+    "lead": [
+     [
+      0,
+      1.2
+     ],
+     [
+      4,
+      1.2
+     ],
+     [
+      5,
+      0.8
+     ],
+     [
+      7,
+      0.2
+     ],
+     [
+      8.6,
+      1.6
+     ]
+    ],
+    "y": [
+     [
+      0,
+      1.3
+     ],
+     [
+      4,
+      1.3
+     ],
+     [
+      8.6,
+      1.3
+     ]
+    ],
+    "zoom": [
+     [
+      0,
+      185
+     ],
+     [
+      1.2,
+      170
+     ],
+     [
+      3.7,
+      175
+     ],
+     [
+      4.6,
+      225
+     ],
+     [
+      5.2,
+      235
+     ],
+     [
+      6.0,
+      250
+     ],
+     [
+      7.15,
+      235
+     ],
+     [
+      8.6,
+      185
+     ]
+    ],
+    "roll": [
+     [
+      0,
+      0
+     ],
+     [
+      4.0,
+      0
+     ],
+     [
+      4.6,
+      -0.03
+     ],
+     [
+      5.4,
+      0.025
+     ],
+     [
+      7.2,
+      0
+     ],
+     [
+      8.6,
+      0
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "tree",
+     "x": 6,
+     "y": 0,
+     "s": 1.2
+    },
+    {
+     "type": "tree",
+     "x": 14,
+     "y": 0,
+     "s": 1.0
+    },
+    {
+     "type": "tree",
+     "x": 22,
+     "y": 0,
+     "s": 1.3
+    },
+    {
+     "type": "tree",
+     "x": 30,
+     "y": 0,
+     "s": 1.1
+    }
+   ],
+   "actors": [
+    {
+     "id": "hero",
+     "char": "hero",
+     "x": 1.5,
+     "face": 1,
+     "rim": {
+      "color": [
+       255,
+       215,
+       150
+      ],
+      "a": 0.5
+     },
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 1.2
+      },
+      {
+       "act": "run",
+       "to": 16.6,
+       "speed": 5.6
+      },
+      {
+       "act": "point",
+       "dur": 0.7,
+       "face": 1
+      },
+      {
+       "act": "think",
+       "dur": 0.6,
+       "face": -1
+      },
+      {
+       "act": "run",
+       "to": 13.6,
+       "speed": 5.5,
+       "face": -1
+      },
+      {
+       "act": "pull",
+       "dur": 1.4,
+       "face": -1
+      },
+      {
+       "act": "walk",
+       "to": 24,
+       "speed": 1.5,
+       "face": 1
+      }
+     ]
+    },
+    {
+     "id": "friend",
+     "char": "friend",
+     "x": -0.6,
+     "face": 1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 1.2
+      },
+      {
+       "act": "run",
+       "to": 11.8,
+       "speed": 4.6
+      },
+      {
+       "act": "slip",
+       "dur": 0.6,
+       "to": 12.6
+      },
+      {
+       "act": "kneel",
+       "dur": 2.65
+      },
+      {
+       "act": "walk",
+       "to": 23,
+       "speed": 1.5,
+       "face": 1
+      }
+     ]
+    },
+    {
+     "id": "r1",
+     "char": "rv",
+     "x": 0.8,
+     "face": 1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 1.2
+      },
+      {
+       "act": "run",
+       "to": 38,
+       "speed": 5.0
+      }
+     ]
+    },
+    {
+     "id": "r2",
+     "char": "rv",
+     "x": 0.1,
+     "face": 1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 1.2
+      },
+      {
+       "act": "run",
+       "to": 38,
+       "speed": 4.95
+      }
+     ]
+    },
+    {
+     "id": "r3",
+     "char": "rv",
+     "x": -1.3,
+     "face": 1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 1.2
+      },
+      {
+       "act": "run",
+       "to": 38,
+       "speed": 5.0
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "burst",
+     "t": 1.2,
+     "x": 1.0,
+     "y": 1.2,
+     "scale": 0.3,
+     "dur": 0.5
+    },
+    {
+     "type": "speed",
+     "t": 1.5,
+     "dur": 2.4
+    },
+    {
+     "type": "impact",
+     "t": 4.0,
+     "x": 12.2,
+     "y": 0,
+     "scale": 0.45
+    },
+    {
+     "type": "quake",
+     "t": 4.0,
+     "dur": 0.4,
+     "amp": 0.05
+    },
+    {
+     "type": "hit",
+     "t": 4.0,
+     "x": 12.4,
+     "y": 0.5,
+     "scale": 0.7,
+     "color": [
+      255,
+      200,
+      150
+     ]
+    },
+    {
+     "type": "burst",
+     "t": 5.75,
+     "x": 13.2,
+     "y": 1.4,
+     "scale": 0.3,
+     "dur": 0.5
+    }
+   ],
+   "labels": [
+    {
+     "t": 0.3,
+     "dur": 2.2,
+     "text": "FIRST TO THE DOOR WINS",
+     "color": "#ffc85a",
+     "y": 330,
+     "size": 62
+    },
+    {
+     "t": 4.7,
+     "dur": 2.0,
+     "text": "WIN... OR HELP HIM?",
+     "color": "#ffffff",
+     "y": 330,
+     "size": 70
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "duration": 13.4,
+   "decor": "sunset_field",
+   "handheld": 0.8,
+   "camera": {
+    "x": [
+     [
+      0,
+      2.2
+     ],
+     [
+      7.5,
+      2.2
+     ],
+     [
+      9.5,
+      3.8
+     ],
+     [
+      13.4,
+      4.2
+     ]
+    ],
+    "y": 1.3,
+    "zoom": [
+     [
+      0,
+      150
+     ],
+     [
+      5.0,
+      150
+     ],
+     [
+      7.5,
+      150
+     ],
+     [
+      8.4,
+      175
+     ],
+     [
+      10.5,
+      200
+     ],
+     [
+      13.4,
+      210
+     ]
+    ],
+    "roll": [
+     [
+      0,
+      0
+     ],
+     [
+      1.4,
+      -0.03
+     ],
+     [
+      2.5,
+      0.03
+     ],
+     [
+      3.6,
+      0
+     ],
+     [
+      8.9,
+      0.04
+     ],
+     [
+      9.8,
+      0
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "door",
+     "x": 4.6,
+     "y": 0,
+     "label": "TOGETHER",
+     "color": [
+      255,
+      200,
+      90
+     ],
+     "openT": 8.2
+    },
+    {
+     "type": "tree",
+     "x": -1,
+     "y": 0,
+     "s": 1.2
+    },
+    {
+     "type": "tree",
+     "x": 9,
+     "y": 0,
+     "s": 1.0
+    }
+   ],
+   "actors": [
+    {
+     "id": "r1",
+     "char": "rv",
+     "x": -4,
+     "face": 1,
+     "fade": {
+      "t": 10.9,
+      "dur": 0.9
+     },
+     "steps": [
+      {
+       "act": "run",
+       "to": 3.4,
+       "speed": 6
+      },
+      {
+       "act": "shove",
+       "dur": 0.45,
+       "face": 1
+      },
+      {
+       "act": "idle",
+       "dur": 0.3
+      },
+      {
+       "act": "kick",
+       "dur": 0.4
+      },
+      {
+       "act": "punch",
+       "dur": 0.4
+      },
+      {
+       "act": "kneel",
+       "dur": 1.0
+      },
+      {
+       "act": "sit",
+       "dur": 1.4
+      },
+      {
+       "act": "idle",
+       "dur": 2.9,
+       "face": -1
+      },
+      {
+       "act": "think",
+       "dur": 0.5,
+       "face": 1
+      },
+      {
+       "act": "walk",
+       "to": 9,
+       "speed": 1.6,
+       "face": 1
+      }
+     ]
+    },
+    {
+     "id": "r2",
+     "char": "rv",
+     "x": -5,
+     "face": 1,
+     "fade": {
+      "t": 10.9,
+      "dur": 0.9
+     },
+     "steps": [
+      {
+       "act": "run",
+       "to": 2.9,
+       "speed": 6
+      },
+      {
+       "act": "shove",
+       "dur": 0.45,
+       "face": 1
+      },
+      {
+       "act": "kick",
+       "dur": 0.4
+      },
+      {
+       "act": "idle",
+       "dur": 0.3
+      },
+      {
+       "act": "shove",
+       "dur": 0.45
+      },
+      {
+       "act": "kneel",
+       "dur": 0.9
+      },
+      {
+       "act": "sit",
+       "dur": 1.4
+      },
+      {
+       "act": "idle",
+       "dur": 2.9,
+       "face": -1
+      },
+      {
+       "act": "point",
+       "dur": 0.5,
+       "face": 1
+      },
+      {
+       "act": "walk",
+       "to": 9,
+       "speed": 1.6,
+       "face": 1
+      }
+     ]
+    },
+    {
+     "id": "r3",
+     "char": "rv",
+     "x": -6,
+     "face": 1,
+     "fade": {
+      "t": 10.9,
+      "dur": 0.9
+     },
+     "steps": [
+      {
+       "act": "run",
+       "to": 2.4,
+       "speed": 6
+      },
+      {
+       "act": "punch",
+       "dur": 0.4
+      },
+      {
+       "act": "punch",
+       "dur": 0.4
+      },
+      {
+       "act": "shove",
+       "dur": 0.45
+      },
+      {
+       "act": "idle",
+       "dur": 0.3
+      },
+      {
+       "act": "kick",
+       "dur": 0.4
+      },
+      {
+       "act": "kneel",
+       "dur": 0.9
+      },
+      {
+       "act": "sit",
+       "dur": 0.98
+      },
+      {
+       "act": "idle",
+       "dur": 2.9,
+       "face": -1
+      },
+      {
+       "act": "think",
+       "dur": 0.5,
+       "face": 1
+      },
+      {
+       "act": "walk",
+       "to": 9,
+       "speed": 1.6,
+       "face": 1
+      }
+     ]
+    },
+    {
+     "id": "hero",
+     "char": "hero",
+     "x": -9,
+     "face": 1,
+     "rim": {
+      "color": [
+       255,
+       215,
+       150
+      ],
+      "a": 0.5
+     },
+     "fade": {
+      "t": 10.9,
+      "dur": 0.9
+     },
+     "steps": [
+      {
+       "act": "walk",
+       "to": 1.6,
+       "speed": 1.5
+      },
+      {
+       "act": "idle",
+       "dur": 1.1
+      },
+      {
+       "act": "walk",
+       "to": 9,
+       "speed": 1.5
+      }
+     ]
+    },
+    {
+     "id": "friend",
+     "char": "friend",
+     "x": -9.9,
+     "face": 1,
+     "fade": {
+      "t": 10.9,
+      "dur": 0.9
+     },
+     "steps": [
+      {
+       "act": "walk",
+       "to": 0.8,
+       "speed": 1.4
+      },
+      {
+       "act": "idle",
+       "dur": 0.8
+      },
+      {
+       "act": "walk",
+       "to": 8.2,
+       "speed": 1.5
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "hit",
+     "t": 1.52,
+     "x": 3.9,
+     "y": 1.0,
+     "scale": 0.75,
+     "color": [
+      255,
+      110,
+      90
+     ]
+    },
+    {
+     "type": "hit",
+     "t": 1.68,
+     "x": 3.9,
+     "y": 1.14,
+     "scale": 0.75,
+     "color": [
+      255,
+      110,
+      90
+     ]
+    },
+    {
+     "type": "hit",
+     "t": 1.9,
+     "x": 3.9,
+     "y": 1.29,
+     "scale": 0.75,
+     "color": [
+      255,
+      110,
+      90
+     ]
+    },
+    {
+     "type": "hit",
+     "t": 2.3,
+     "x": 3.9,
+     "y": 1.43,
+     "scale": 0.75,
+     "color": [
+      255,
+      110,
+      90
+     ]
+    },
+    {
+     "type": "hit",
+     "t": 2.42,
+     "x": 3.9,
+     "y": 1.07,
+     "scale": 0.75,
+     "color": [
+      255,
+      110,
+      90
+     ]
+    },
+    {
+     "type": "hit",
+     "t": 2.52,
+     "x": 3.9,
+     "y": 1.21,
+     "scale": 0.75,
+     "color": [
+      255,
+      110,
+      90
+     ]
+    },
+    {
+     "type": "hit",
+     "t": 2.72,
+     "x": 3.9,
+     "y": 1.36,
+     "scale": 0.75,
+     "color": [
+      255,
+      110,
+      90
+     ]
+    },
+    {
+     "type": "hit",
+     "t": 2.92,
+     "x": 3.9,
+     "y": 1.0,
+     "scale": 0.75,
+     "color": [
+      255,
+      110,
+      90
+     ]
+    },
+    {
+     "type": "hit",
+     "t": 3.2,
+     "x": 3.9,
+     "y": 1.14,
+     "scale": 0.75,
+     "color": [
+      255,
+      110,
+      90
+     ]
+    },
+    {
+     "type": "hit",
+     "t": 3.45,
+     "x": 3.9,
+     "y": 1.29,
+     "scale": 0.75,
+     "color": [
+      255,
+      110,
+      90
+     ]
+    },
+    {
+     "type": "quake",
+     "t": 1.5,
+     "dur": 2.2,
+     "amp": 0.03
+    },
+    {
+     "type": "burst",
+     "t": 8.2,
+     "x": 4.6,
+     "y": 1.3,
+     "scale": 0.5,
+     "dur": 0.6
+    },
+    {
+     "type": "flash",
+     "t": 8.2,
+     "color": "rgba(255,255,255,.35)"
+    },
+    {
+     "type": "embers",
+     "t": 8.2,
+     "dur": 5
+    },
+    {
+     "type": "confetti",
+     "t": 11.0,
+     "dur": 3.2
+    }
+   ],
+   "labels": [
+    {
+     "t": 10.4,
+     "dur": 2.8,
+     "text": "NO ONE WINS ALONE",
+     "color": "#ffc85a",
+     "y": 330,
+     "size": 74
+    }
+   ]
+  }
+ ]
+}
