@@ -19,7 +19,7 @@
    "duration": 35,
    "decor": "plaza_night",
    "reflect": 0.1,
-   "handheld": 1.0,
+   "handheld": 1.2,
    "light": {
     "color": [
      120,
@@ -33,70 +33,66 @@
    },
    "camera": {
     "follow": "hero",
-    "lead": 1.0,
+    "lead": 2.3,
     "yFollow": 0,
     "y": [
      [
       0,
-      1.25
+      1.3
      ],
      [
-      7,
-      1.25
+      6,
+      1.3
      ],
      [
-      9.5,
-      2.9
-     ],
-     [
-      12,
-      1.4
+      10,
+      1.6
      ],
      [
       18,
-      1.4
+      2.0
      ],
      [
-      28,
-      2.6
-     ],
-     [
-      34,
-      2.6
+      30,
+      3.0
      ]
     ],
     "zoom": [
      [
       0,
-      260
-     ],
-     [
-      7,
-      260
-     ],
-     [
-      9.5,
       190
      ],
      [
-      13,
-      270
+      3.2,
+      200
      ],
      [
-      17,
-      250
+      4.2,
+      290
      ],
      [
-      19.5,
-      130
+      6,
+      230
      ],
      [
-      28,
-      56
+      9,
+      160
      ],
      [
-      34,
-      40
+      16,
+      110
+     ],
+     [
+      24,
+      80
+     ],
+     [
+      30,
+      52
+     ],
+     [
+      34.5,
+      44
      ]
     ]
    },
@@ -112,17 +108,25 @@
       3.2
      ],
      [
-      17,
+      6,
       3.2
      ],
      [
+      14,
+      10
+     ],
+     [
+      26,
+      20
+     ],
+     [
       34,
-      16
+      24
      ]
     ],
     "dir": -1,
     "speed": 1.5,
-    "sp": 1.0,
+    "sp": 0.95,
     "phone": true,
     "band": false,
     "blurFrom": 60,
@@ -136,38 +140,59 @@
      56,
      84
     ],
+    "edge": -4.5,
     "freed": [
      [
-      7,
+      5.2,
       0
      ],
      [
-      14,
-      0.01
-     ],
-     [
-      19,
-      0.06
-     ],
-     [
-      24,
-      0.2
-     ],
-     [
-      29,
-      0.5
-     ],
-     [
-      34,
-      0.92
+      5.3,
+      0.001
      ]
-    ]
+    ],
+    "wave": {
+     "t0": 5.3,
+     "path": [
+      [
+       5.27,
+       -3.3
+      ],
+      [
+       10.36,
+       13
+      ],
+      [
+       11.16,
+       13
+      ],
+      [
+       14.9,
+       0
+      ],
+      [
+       16.5,
+       0
+      ],
+      [
+       29.8,
+       40
+      ],
+      [
+       35,
+       40
+      ]
+     ],
+     "v": 2.0,
+     "r0": 1.2,
+     "zs": 0.8
+    }
    },
    "actors": [
     {
      "id": "hero",
      "char": "hero",
-     "x": 3,
+     "x": 0.5,
      "face": -1,
      "rim": {
       "color": [
@@ -179,61 +204,78 @@
      },
      "swap": [
       {
-       "t": 7.0,
+       "t": 3.2,
        "look": "herow"
       }
      ],
      "steps": [
       {
        "act": "scrollwalk",
-       "to": -8,
-       "speed": 1.5
+       "to": -3.3,
+       "speed": 1.2
+      },
+      {
+       "act": "slip",
+       "dur": 0.8
       },
       {
        "act": "idle",
-       "dur": 3.0
-      },
-      {
-       "act": "walk",
-       "to": -2.4,
-       "speed": 1.7,
-       "face": 1
+       "dur": 0.3
       },
       {
        "act": "point",
-       "dur": 1.3
+       "dur": 1.0,
+       "face": 1
       },
       {
-       "act": "walk",
-       "to": 45,
-       "speed": 1.9
+       "act": "run",
+       "to": 13,
+       "speed": 3.2
+      },
+      {
+       "act": "point",
+       "dur": 0.8
+      },
+      {
+       "act": "run",
+       "to": 0,
+       "speed": 3.4
+      },
+      {
+       "act": "celebrate",
+       "dur": 1.6
+      },
+      {
+       "act": "run",
+       "to": 40,
+       "speed": 3.0
       }
      ]
     },
     {
      "id": "mate",
      "char": "mate",
-     "x": 19.2,
+     "x": 3.6,
      "face": -1,
      "swap": [
       {
-       "t": 14.5,
+       "t": 5.2,
        "look": "herow"
       }
      ],
      "steps": [
       {
        "act": "scrollwalk",
-       "to": -1,
+       "to": -2.0,
        "speed": 1.5
       },
       {
        "act": "idle",
-       "dur": 1.7
+       "dur": 1.6
       },
       {
        "act": "walk",
-       "to": 45,
+       "to": 40,
        "speed": 1.9,
        "face": 1
       }
@@ -242,36 +284,100 @@
    ],
    "fx": [
     {
-     "type": "flash",
-     "t": 7.0
+     "type": "lightning",
+     "t": 3.2
+    },
+    {
+     "type": "quake",
+     "t": 3.3,
+     "dur": 0.9,
+     "amp": 0.045
     },
     {
      "type": "burst",
-     "t": 14.5,
-     "x": -1,
+     "t": 5.2,
+     "x": -2.0,
      "y": 1.7,
-     "scale": 0.5,
+     "scale": 0.6,
      "dur": 0.8
+    },
+    {
+     "type": "shockwave",
+     "t": 6.0,
+     "x": -3,
+     "y": 0.4,
+     "scale": 2.5
+    },
+    {
+     "type": "flash",
+     "t": 6.0,
+     "color": "rgba(255,255,255,.35)"
+    },
+    {
+     "type": "lightning",
+     "t": 15
+    },
+    {
+     "type": "lightning",
+     "t": 21
+    },
+    {
+     "type": "lightning",
+     "t": 27
+    },
+    {
+     "type": "confetti",
+     "t": 29.5,
+     "dur": 5
+    },
+    {
+     "type": "shockwave",
+     "t": 15.5,
+     "x": 10,
+     "y": 0.4,
+     "scale": 3
     }
    ],
    "labels": [
     {
-     "t": 0.5,
-     "dur": 4.0,
+     "t": 0.3,
+     "dur": 2.8,
      "text": "EVERYONE LOOKS DOWN",
      "color": "#9ad8ff",
      "y": 330
     },
     {
-     "t": 9.0,
-     "dur": 4.0,
+     "t": 3.6,
+     "dur": 2.2,
      "text": "LOOK UP",
      "color": "#ffffff",
      "y": 330
     },
     {
-     "t": 28.5,
-     "dur": 5.5,
+     "t": 6.4,
+     "dur": 3.4,
+     "text": "WAKE THEM UP",
+     "color": "#ffffff",
+     "y": 330
+    },
+    {
+     "t": 10.5,
+     "dur": 3.5,
+     "text": "THEY STOP FALLING",
+     "color": "#ffc85a",
+     "y": 330,
+     "size": 78
+    },
+    {
+     "t": 17.0,
+     "dur": 4.0,
+     "text": "ONE BY ONE",
+     "color": "#ffffff",
+     "y": 330
+    },
+    {
+     "t": 26.0,
+     "dur": 8.5,
      "text": "ONE LOOK CHANGES EVERYTHING",
      "color": "#ffc85a",
      "y": 330,

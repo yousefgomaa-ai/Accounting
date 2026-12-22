@@ -4,7 +4,7 @@ import { drawFig, idleP, walkP, blendP, POSE } from './figure.js';
 import { resolveLook } from '../library/characters.js';
 import { DECORS } from '../library/decors.js';
 import { PROPS } from '../library/props.js';
-import { drawCrowd } from '../library/crowd.js';
+import { drawCrowd, drawEdge } from '../library/crowd.js';
 import { worldFx, screenFx, quakeAmp } from '../library/fx.js';
 const { W, H, CAM, clamp, lerp, rm, eIO, bump, keys } = C;
 const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6 };
@@ -100,7 +100,8 @@ export function createRenderer(story, canvas) {
     if (sc.handheld) { const hh = sc.handheld; CAM.x += hh * 0.02 * (Math.sin(ct * 1.3) + 0.5 * Math.sin(ct * 2.9 + 1)); CAM.y += hh * 0.015 * (Math.sin(ct * 1.7 + 2) + 0.5 * Math.sin(ct * 3.3)); }
     CAM.hor = sc.crowd ? (Array.isArray(sc.crowd.hor) ? keys(sc.crowd.hor, ct)[0] : (sc.crowd.hor ?? 3)) : 3;
     D.bg(ct, sc.decorParams || {});
-    if (D.ground) { C.setLayer(1, 1); const [a, b] = C.visX(1); const gr = g.createLinearGradient(0, 0, 0, -6); gr.addColorStop(0, C.rgb(D.ground.fill.map(v => Math.min(255, v * 1.5)))); gr.addColorStop(1, C.rgb(D.ground.fill.map(v => v * 0.5))); g.fillStyle = gr; g.fillRect(a, -30, b - a, 30); C.R(a, -0.012, b - a, 0.024, D.ground.line); }
+    if (sc.crowd && sc.crowd.edge != null) drawEdge(sc.crowd);
+    if (D.ground) { C.setLayer(1, 1); let [a, b] = C.visX(1); if (sc.crowd && sc.crowd.edge != null) a = Math.max(a, sc.crowd.edge); const gr = g.createLinearGradient(0, 0, 0, -6); gr.addColorStop(0, C.rgb(D.ground.fill.map(v => Math.min(255, v * 1.5)))); gr.addColorStop(1, C.rgb(D.ground.fill.map(v => v * 0.5))); g.fillStyle = gr; g.fillRect(a, -30, b - a, 30); C.R(a, -0.012, b - a, 0.024, D.ground.line); }
     C.setLayer(1, 1);
     for (const p of sc.props) {
       g.save(); const dt = p.fall != null ? ct - p.fall : -1;
