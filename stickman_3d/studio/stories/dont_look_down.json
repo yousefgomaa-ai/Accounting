@@ -20,6 +20,15 @@
   },
   "a2": {
    "look": "crowd_phone"
+  },
+  "v1": {
+   "look": "crowd_phone"
+  },
+  "v2": {
+   "look": "crowd_phone"
+  },
+  "v3": {
+   "look": "crowd_phone"
   }
  },
  "scenes": [
@@ -45,15 +54,19 @@
     "lead": [
      [
       0,
-      3.6
+      3.0
      ],
      [
-      2.0,
-      1.6
+      1.6,
+      1.0
      ],
      [
-      3.9,
-      0.8
+      3.0,
+      0.4
+     ],
+     [
+      5.5,
+      1.5
      ],
      [
       9,
@@ -173,19 +186,19 @@
     "edge": -4.5,
     "freed": [
      [
-      3.9,
+      2.0,
       0
      ],
      [
-      4.0,
+      2.1,
       0.001
      ]
     ],
     "wave": {
-     "t0": 3.97,
+     "t0": 2.0,
      "path": [
       [
-       3.97,
+       2.0,
        -3
       ],
       [
@@ -233,20 +246,21 @@
      "steps": [
       {
        "act": "run",
-       "to": -3.0,
-       "speed": 2.4
+       "to": -3.6,
+       "speed": 3.6
       },
       {
-       "act": "hold",
-       "dur": 0.5
+       "act": "point",
+       "dur": 1.4,
+       "face": 1
       },
       {
-       "act": "kneel",
+       "act": "slip",
        "dur": 0.7
       },
       {
-       "act": "hold",
-       "dur": 0.6
+       "act": "kneel",
+       "dur": 0.8
       },
       {
        "act": "run",
@@ -262,157 +276,136 @@
      ]
     },
     {
-     "id": "mate",
-     "char": "mate",
-     "x": 0.2,
+     "id": "v1",
+     "char": "v1",
+     "x": -1.6,
      "face": -1,
      "swap": [
       {
-       "t": 3.6,
+       "t": 1.9,
        "look": "herow"
       }
      ],
      "steps": [
       {
        "act": "scrollwalk",
-       "to": -4.15,
-       "speed": 1.5
+       "to": -3.0,
+       "speed": 1.0
       },
       {
-       "act": "slip",
-       "dur": 0.7
+       "act": "think",
+       "dur": 0.6
       },
       {
-       "act": "idle",
-       "dur": 1.2
-      },
-      {
-       "act": "walk",
-       "to": -1.6,
-       "speed": 1.2,
+       "act": "run",
+       "to": -1.7,
+       "speed": 3.0,
        "face": 1
       },
       {
        "act": "point",
-       "dur": 3.0,
+       "dur": 1.0,
        "face": 1
       },
       {
-       "act": "idle",
-       "dur": 30
-      }
-     ]
-    },
-    {
-     "id": "girl",
-     "char": "girl",
-     "x": 12.5,
-     "face": -1,
-     "swap": [
-      {
-       "t": 10.9,
-       "look": "herow"
-      }
-     ],
-     "steps": [
-      {
-       "act": "scrollwalk",
-       "to": -4.1,
-       "speed": 1.5
-      },
-      {
-       "act": "slip",
-       "dur": 0.6
-      },
-      {
-       "act": "idle",
-       "dur": 1.0
-      },
-      {
        "act": "walk",
-       "to": 6,
-       "speed": 2.0,
-       "face": 1
-      }
-     ]
-    },
-    {
-     "id": "a1",
-     "char": "a1",
-     "x": 0.9,
-     "face": -1,
-     "swap": [
-      {
-       "t": 0.9,
-       "look": "herow"
-      }
-     ],
-     "steps": [
-      {
-       "act": "scrollwalk",
-       "to": 0.2,
-       "speed": 1.3
-      },
-      {
-       "act": "idle",
-       "dur": 1.3
-      },
-      {
-       "act": "walk",
-       "to": 4,
+       "to": 40,
        "speed": 1.6,
        "face": 1
       }
      ]
     },
     {
-     "id": "a2",
-     "char": "a2",
-     "x": -0.8,
+     "id": "v2",
+     "char": "v2",
+     "x": -0.2,
      "face": -1,
      "steps": [
       {
        "act": "scrollwalk",
-       "to": -9,
+       "to": -3.1,
+       "speed": 1.1
+      },
+      {
+       "act": "wave",
+       "dur": 0.6
+      },
+      {
+       "act": "scrollwalk",
+       "to": -12,
        "speed": 1.5
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "char": "v3",
+     "x": 1.2,
+     "face": -1,
+     "swap": [
+      {
+       "t": 3.3,
+       "look": "herow"
+      }
+     ],
+     "steps": [
+      {
+       "act": "scrollwalk",
+       "to": -1.2,
+       "speed": 0.9
+      },
+      {
+       "act": "think",
+       "dur": 0.7
+      },
+      {
+       "act": "walk",
+       "to": 40,
+       "speed": 1.6,
+       "face": 1
       }
      ]
     }
    ],
    "fx": [
     {
-     "type": "flash",
-     "t": 3.9,
-     "color": "rgba(255,255,255,.4)"
+     "type": "burst",
+     "t": 1.9,
+     "x": -3.0,
+     "y": 1.7,
+     "scale": 0.6,
+     "dur": 0.8
     },
     {
      "type": "burst",
-     "t": 3.8,
-     "x": -4.0,
+     "t": 3.3,
+     "x": -1.2,
      "y": 1.7,
-     "scale": 0.7,
-     "dur": 0.9
+     "scale": 0.6,
+     "dur": 0.8
     },
     {
      "type": "quake",
-     "t": 2.4,
-     "dur": 1.0,
+     "t": 4.0,
+     "dur": 0.8,
      "amp": 0.04
     },
     {
-     "type": "shockwave",
+     "type": "slowmo",
      "t": 3.9,
-     "x": -3.5,
+     "dur": 1.2,
+     "speed": 0.4
+    },
+    {
+     "type": "shockwave",
+     "t": 2.0,
+     "x": -3.0,
      "y": 0.4,
      "scale": 2.5
     },
     {
-     "type": "burst",
-     "t": 10.9,
-     "x": -4.0,
-     "y": 1.7,
-     "scale": 0.6,
-     "dur": 0.8
+     "type": "lightning",
+     "t": 4.2
     },
     {
      "type": "lightning",
@@ -430,62 +423,14 @@
      "type": "confetti",
      "t": 29.5,
      "dur": 5
-    },
-    {
-     "type": "slowmo",
-     "t": 2.3,
-     "dur": 1.4,
-     "speed": 0.4
-    },
-    {
-     "type": "burst",
-     "t": 0.9,
-     "x": 0.3,
-     "y": 1.7,
-     "scale": 0.5,
-     "dur": 0.7
-    },
-    {
-     "type": "lightning",
-     "t": 2.9
     }
    ],
    "labels": [
     {
      "t": 0.2,
-     "dur": 1.4,
+     "dur": 1.6,
      "text": "THEY CAN'T SEE THE EDGE",
      "color": "#ff7a6a",
-     "y": 330,
-     "size": 74
-    },
-    {
-     "t": 1.6,
-     "dur": 1.0,
-     "text": "SOME LISTEN",
-     "color": "#ffffff",
-     "y": 330
-    },
-    {
-     "t": 2.7,
-     "dur": 1.4,
-     "text": "SOME DON'T",
-     "color": "#ff5a5a",
-     "y": 330,
-     "size": 84
-    },
-    {
-     "t": 4.6,
-     "dur": 3.2,
-     "text": "LOOK UP",
-     "color": "#ffffff",
-     "y": 330
-    },
-    {
-     "t": 8.0,
-     "dur": 4.5,
-     "text": "ONE SAVES ANOTHER",
-     "color": "#ffc85a",
      "y": 330,
      "size": 74
     },
@@ -496,13 +441,6 @@
      "color": "#ffc85a",
      "y": 330,
      "size": 78
-    },
-    {
-     "t": 20.0,
-     "dur": 4.0,
-     "text": "ONE BY ONE",
-     "color": "#ffffff",
-     "y": 330
     },
     {
      "t": 26.0,
