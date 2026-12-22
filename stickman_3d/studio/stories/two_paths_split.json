@@ -93,7 +93,7 @@
    "duration": 14,
    "panels": [
     {
-     "decor": "city_night",
+     "decor": "ice_mountain",
      "camera": {
       "follow": "rival",
       "lead": 0.5,
@@ -101,21 +101,16 @@
      },
      "props": [
       {
-       "type": "lamp",
+       "type": "tree",
        "x": 2,
-       "y": 0
-      },
-      {
-       "type": "lamp",
-       "x": 8,
-       "y": 0
-      },
-      {
-       "type": "building",
-       "x": 5,
        "y": 0,
-       "w": 2.4,
-       "h": 5
+       "s": 1.1
+      },
+      {
+       "type": "tree",
+       "x": 7,
+       "y": 0,
+       "s": 0.9
       }
      ],
      "actors": [
@@ -142,7 +137,7 @@
      ]
     },
     {
-     "decor": "ice_mountain",
+     "decor": "void_night",
      "camera": {
       "follow": "hero",
       "lead": 0.5,
@@ -150,6 +145,12 @@
       "zoom": 205
      },
      "props": [
+      {
+       "type": "platform",
+       "x0": -9,
+       "x1": 8.5,
+       "y": 0
+      },
       {
        "type": "platform",
        "x0": 9,
@@ -314,7 +315,7 @@
      "text": "HARD",
      "x": 810,
      "y": 300,
-     "color": "#9fd8ff",
+     "color": "#ff6a6a",
      "size": 84
     }
    ]
