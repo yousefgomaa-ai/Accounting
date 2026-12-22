@@ -94,7 +94,7 @@ export function createRenderer(story, canvas) {
   }
   function paint(sc, ct) {
     const g = C.g, D = DECORS[sc.decor], st = {};
-    for (const A of sc.actors) st[A.id] = actorAt(sc, A, ct);
+    for (const A of sc.actors) { const q = st[A.id] = actorAt(sc, A, ct); if (sc.crowd && sc.crowd.edge != null && q.x < sc.crowd.edge) { const dt = (sc.crowd.edge - q.x) / Math.max(1.3, q.speed || 1.3); q.y = -9 * dt * dt; q.P = POSE.jump; q.ang = dt * 1.6; } }
     camSet(sc, ct, st);
     const q = quakeAmp(sc.fxl, ct); CAM.x += q * (Math.sin(ct * 21) + 0.6 * Math.sin(ct * 33 + 1)); CAM.y += q * 0.8 * (Math.sin(ct * 25 + 2) + 0.6 * Math.sin(ct * 37));
     if (sc.handheld) { const hh = sc.handheld; CAM.x += hh * 0.02 * (Math.sin(ct * 1.3) + 0.5 * Math.sin(ct * 2.9 + 1)); CAM.y += hh * 0.015 * (Math.sin(ct * 1.7 + 2) + 0.5 * Math.sin(ct * 3.3)); }

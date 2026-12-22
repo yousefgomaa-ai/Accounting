@@ -28,18 +28,20 @@ function drawRows(cf, t, k0, k1) {
   const g = C.g, dz = cf.dz ?? 1, pz = cf.pz ?? 0.11, hor = C.CAM.hor, sp = cf.sp ?? 0.85, dir = cf.dir ?? -1, speed = cf.speed ?? 1.5, span = cf.x1 - cf.x0, fogc = cf.fog || [10, 10, 18], spr = sprites(cf);
   for (let k = k1 - 1; k >= k0; k--) {
     const zk = (cf.z0 ?? 1) + k * dz, f = 1 / (1 + zk * pz), fw = 1 - Math.exp(-zk * (cf.fogK ?? 0.1));
-    C.setLayer(f, hor); const M = g.getTransform(), [va, vb] = C.visX(f); g.setTransform(1, 0, 0, 1, 0, 0); const n = Math.ceil(span / sp), lv = Math.min(NFOG - 1, Math.round(fw / 0.92 * (NFOG - 1))), kk = M.a / SS, glowR = [];
+    C.setLayer(f, hor); const M = g.getTransform(), [va, vb] = C.visX(f); g.setTransform(1, 0, 0, 1, 0, 0); const n = Math.ceil(span / sp), lv = Math.min(NFOG - 1, Math.round(fw / 0.92 * (NFOG - 1))), kk = M.a / SS, glowR = [], rings = [];
     for (let j = 0; j < n; j++) {
       const id = k * 997 + j, thr = rnd(id + 0.31), spd = speed * (0.9 + 0.2 * rnd(id + 3)), b0 = j * sp + (rnd(id) - 0.5) * sp * 0.7, pos = te => cf.x0 + ((((b0 + dir * spd * te) % span) + span) % span);
-      let tf = freeTime(cf, thr); if (cf.wave) tf = Math.min(tf, waveTime(cf, id, zk, pos));
+      let tf = freeTime(cf, thr), refusedAt = -1; if (cf.wave) { tf = Math.min(tf, waveTime(cf, id, zk, pos)); if (cf.refuse && tf < 1e8 && rnd(id + 21) < C.keys(cf.refuse, tf)[0]) { refusedAt = tf; tf = 1e9; } }
       const te = Math.min(t, tf), free = t >= tf, x = pos(te); let dy = 0, falling = false;
       if (cf.edge != null && !free) { const dt = (cf.edge - x) / spd; if (dt > 0) { if (dt > 2.4) continue; dy = -9 * dt * dt; falling = true; } }
       if (x < va - 1 || x > vb + 1) continue;
+      if (refusedAt >= 0 && t >= refusedAt && t < refusedAt + 0.8) rings.push(M.a * x + M.e, M.d * dy + M.f - 1.75 * M.a * (0.95 + 0.1 * rnd(id + 7)), (t - refusedAt) / 0.8);
       const sx = M.a * x + M.e, sy = M.d * dy + M.f, sc = (0.95 + 0.1 * rnd(id + 7)) * kk; let img, flip = dir < 0;
       if (free) { img = spr.w[lv]; flip = rnd(id + 13) > 0.5; } else if (falling) img = spr.f[lv]; else { img = spr.b[lv][Math.floor((((x * dir / 1.08 + rnd(id + 5)) % 1) + 1) % 1 * NF) % NF]; if (cf.phone) glowR.push(sx, sy - 1.3 * M.a); }
       if (falling) { const dtf = (cf.edge - x) / spd; g.save(); g.translate(sx, sy - 1.0 * M.a); g.rotate(dir * dtf * 1.5 * (1 + rnd(id + 17))); g.translate(0, 1.0 * M.a); if (flip) g.drawImage(img, OX * sc, -OY * sc, -SW * sc, SH * sc); else g.drawImage(img, -OX * sc, -OY * sc, SW * sc, SH * sc); g.restore(); }
       else if (flip) g.drawImage(img, sx + OX * sc, sy - OY * sc, -SW * sc, SH * sc); else g.drawImage(img, sx - OX * sc, sy - OY * sc, SW * sc, SH * sc);
     }
+    if (rings.length) { g.save(); g.lineWidth = Math.max(1.5, 0.05 * M.a); for (let q = 0; q < rings.length; q += 3) { g.strokeStyle = `rgba(255,70,70,${0.9 * (1 - rings[q + 2])})`; g.beginPath(); g.arc(rings[q], rings[q + 1], (0.25 + 0.6 * rings[q + 2]) * M.a, 0, 7); g.stroke(); } g.restore(); }
     if (cf.phone && glowR.length) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.fillStyle = C.rgb(cf.phoneColor || [90, 200, 255], 0.07 * (1 - fw * 0.6)); g.beginPath(); const R = 0.45 * M.a; for (let q = 0; q < glowR.length; q += 2) { g.moveTo(glowR[q] + R, glowR[q + 1]); g.arc(glowR[q], glowR[q + 1], R, 0, 7); } g.fill(); g.restore(); }
   }
 }
