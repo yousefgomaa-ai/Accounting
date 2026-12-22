@@ -25,13 +25,18 @@ const ACTS = new Set(['idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 
 
 export function createRenderer(story, canvas) {
   const FPS = story.fps || 60, chars = story.characters || {}, ctx = canvas.getContext('2d'), off = document.createElement('canvas'); off.width = W; off.height = H; const g = off.getContext('2d');
-  let acc = 0; const scenes = story.scenes.map(sc => {
-    const o = { ...sc, start: acc, dur: sc.duration }; acc += sc.duration;
+  function prep(sc) {
+    const o = { ...sc };
     if (!DECORS[sc.decor]) throw new Error(`scene "${sc.id}": unknown decor "${sc.decor}" (known: ${Object.keys(DECORS).join(', ')})`);
     for (const p of sc.props || []) if (!PROPS[p.type]) throw new Error(`scene "${sc.id}": unknown prop "${p.type}" (known: ${Object.keys(PROPS).join(', ')})`);
     o.props = sc.props || []; o.fxl = sc.fx || []; o.slow = o.fxl.filter(f => f.type === 'slowmo'); o.actors = (sc.actors || []).map(a => compileActor(a, chars, sc));
     o.solids = o.props.filter(p => PROPS[p.type].solid).map(p => ({ ...PROPS[p.type].solid(p), p })); return o;
+  }
+  let acc = 0; const scenes = story.scenes.map(sc => {
+    let o; if (sc.panels) { if (sc.panels.length !== 2) throw new Error(`scene "${sc.id}": split-screen needs exactly 2 panels`); o = { ...sc, slow: (sc.fx || []).filter(f => f.type === 'slowmo'), fxl: sc.fx || [], props: [], actors: [], panels: sc.panels.map(p => prep({ id: sc.id, ...p })) }; } else o = prep(sc);
+    o.start = acc; o.dur = sc.duration; acc += sc.duration; return o;
   });
+  const PC = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = 540; c.height = H; return c; }), PG = PC.map(c => c.getContext('2d'));
   const total = acc, NFRAMES = Math.round(total * FPS);
   const content = (sc, lt) => { let c = lt; for (const s of sc.slow) c -= clamp(lt - s.t, 0, s.dur) * (1 - (s.speed ?? 0.3)); return c; };
   const heightAt = (sc, x, t) => { let h = sc.groundH ?? (DECORS[sc.decor].ground ? 0 : -999); for (const s of sc.solids) { if (s.p.fall != null && t >= s.p.fall + 0.05) continue; if (x < s.x0 || x > s.x1) continue; let y = s.y1; if (s.steps) { const i = Math.min(s.steps, Math.floor((x - s.x0) / (s.x1 - s.x0) * s.steps) + 1); y = s.y0 + (s.y1 - s.y0) * i / s.steps; } if (y > h) h = y; } return h; };
@@ -59,8 +64,8 @@ export function createRenderer(story, canvas) {
     CAM.s = Array.isArray(c.zoom) ? keys(c.zoom, ct)[0] : (c.zoom || 260); const tg = c.follow && st[c.follow];
     if (tg) { CAM.x = tg.x + (c.lead || 0) * tg.face; CAM.y = (c.y ?? 1.3) + (c.yFollow ?? 0.35) * Math.max(0, tg.y - (c.floor ?? 0)); } else { CAM.x = c.x || 0; CAM.y = c.y ?? 1.3; }
   }
-  function drawScene(t) {
-    C.bindG(g); let sc = scenes.find(s => t >= s.start && t < s.start + s.dur) || scenes[scenes.length - 1]; const lt = clamp(t - sc.start, 0, sc.dur), ct = content(sc, lt), D = DECORS[sc.decor], st = {};
+  function paint(sc, ct) {
+    const g = C.g, D = DECORS[sc.decor], st = {};
     for (const A of sc.actors) st[A.id] = actorAt(sc, A, ct);
     camSet(sc, ct, st);
     const q = quakeAmp(sc.fxl, ct); CAM.x += q * (Math.sin(ct * 21) + 0.6 * Math.sin(ct * 33 + 1)); CAM.y += q * 0.8 * (Math.sin(ct * 25 + 2) + 0.6 * Math.sin(ct * 37));
@@ -80,7 +85,16 @@ export function createRenderer(story, canvas) {
     worldFx(sc.fxl, ct); if (D.fg) D.fg(ct, sc.decorParams || {});
     screenFx(sc.fxl, ct);
     // labels (screen space)
-    for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) { const a = clamp(d / 0.25) * clamp((L.dur - d) / 0.3); C.stxt(L.text, 540, L.y ?? 330, L.size ?? 96, L.color ?? '#F5F6FA', a); } }
+    for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) { const a = clamp(d / 0.25) * clamp((L.dur - d) / 0.3); C.stxt(L.text, C.VIEW.cx, L.y ?? 330, L.size ?? (C.VIEW.cx < 540 ? 64 : 96), L.color ?? '#F5F6FA', a); } }
+  }
+  function drawScene(t) {
+    C.bindG(g); let sc = scenes.find(s => t >= s.start && t < s.start + s.dur) || scenes[scenes.length - 1]; const lt = clamp(t - sc.start, 0, sc.dur), ct = content(sc, lt);
+    if (sc.panels) {
+      sc.panels.forEach((p, i) => { C.bindG(PG[i]); C.VIEW.cx = 270; PG[i].setTransform(1, 0, 0, 1, 0, 0); paint(p, ct); });
+      C.VIEW.cx = 540; C.bindG(g); C.screen(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.drawImage(PC[0], 0, 0); g.drawImage(PC[1], 540, 0);
+      const dv = g.createLinearGradient(0, 0, 0, H); dv.addColorStop(0, 'rgba(255,200,90,0)'); dv.addColorStop(0.5, 'rgba(255,200,90,.95)'); dv.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = dv; g.fillRect(537, 0, 6, H);
+      for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) C.stxt(L.text, L.x ?? 540, L.y ?? 330, L.size ?? 80, L.color ?? '#F5F6FA', clamp(d / 0.25) * clamp((L.dur - d) / 0.3)); }
+    } else paint(sc, ct);
     // vignette
     C.screen(); const vg = g.createRadialGradient(540, 920, 560, 540, 920, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
     // transitions

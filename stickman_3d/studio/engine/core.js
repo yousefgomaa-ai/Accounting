@@ -16,11 +16,12 @@ export function keys(ks, t) { if (t <= ks[0][0]) return ks[0].slice(1); for (let
 
 export let g = null;            // active 2D context (offscreen); set by runtime
 export const bindG = c => { g = c; };
-export const CAM = { x: 0, y: 1.2, s: 260 };   // s = pixels per metre
+export const CAM = { x: 0, y: 1.2, s: 260 };
+export const VIEW = { cx: 540 };   // horizontal screen centre of the current render target (270 inside a split-screen panel)   // s = pixels per metre
 export const screen = () => g.setTransform(1, 0, 0, 1, 0, 0);
 // world transform with one-point-perspective depth factor f (1 = action plane, <1 = far) around horizon height hor
-export function setLayer(f = 1, hor = 3.4) { g.setTransform(CAM.s * f, 0, 0, -CAM.s * f, 540 - CAM.s * f * CAM.x, 960 - CAM.s * (hor * (1 - f) - CAM.y)); }
-export const visX = f => [CAM.x - 540 / (CAM.s * f) - 1, CAM.x + 540 / (CAM.s * f) + 1];
+export function setLayer(f = 1, hor = 3.4) { g.setTransform(CAM.s * f, 0, 0, -CAM.s * f, VIEW.cx - CAM.s * f * CAM.x, 960 - CAM.s * (hor * (1 - f) - CAM.y)); }
+export const visX = f => [CAM.x - VIEW.cx / (CAM.s * f) - 1, CAM.x + VIEW.cx / (CAM.s * f) + 1];
 export function R(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
 export function circ(x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 export function rrect(x, y, w, h, r, col) { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
