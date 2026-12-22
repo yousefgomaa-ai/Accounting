@@ -16,6 +16,8 @@ export function keys(ks, t) { if (t <= ks[0][0]) return ks[0].slice(1); for (let
 
 export let g = null;            // active 2D context (offscreen); set by runtime
 export const bindG = c => { g = c; };
+export const IMG = {};
+export async function loadImages(urls) { await Promise.all([...new Set(urls)].map(u => new Promise((res, rej) => { if (IMG[u]) return res(); const i = new Image(); i.onload = () => { IMG[u] = i; res(); }; i.onerror = () => rej(new Error('image not found: ' + u)); i.src = u; }))); }
 export const CAM = { x: 0, y: 1.2, s: 260, hor: 3, roll: 0 };
 export const VIEW = { cx: 540 };   // horizontal screen centre of the current render target (270 inside a split-screen panel)   // s = pixels per metre
 export const screen = () => g.setTransform(1, 0, 0, 1, 0, 0);

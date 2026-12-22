@@ -11,7 +11,7 @@ let _pw; function pw() { if (_pw) return _pw; for (const b of [import.meta.url, 
 const chromium = { launch: o => pw().chromium.launch(o) };
 const PY = process.platform === 'win32' ? 'python' : 'python3';
 const assets = path.join(here, '..', 'assets');
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.png': 'image/png' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
 async function serve() {
   const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); const f = u.startsWith('/assets/') ? path.join(assets, u.slice(8)) : path.join(here, u); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream' }); r.end(d); } }); });
   await new Promise(r => s.listen(0, r)); return [s, s.address().port];

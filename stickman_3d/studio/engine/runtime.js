@@ -6,6 +6,7 @@ import { DECORS } from '../library/decors.js';
 import { PROPS } from '../library/props.js';
 import { drawCrowd, drawEdge, drawBeacon } from '../library/crowd.js';
 import { worldFx, screenFx, quakeAmp } from '../library/fx.js';
+import { drawSprites, spriteSrcs } from '../library/sprites.js';
 const { W, H, CAM, clamp, lerp, rm, eIO, bump, keys } = C;
 const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6, punch: 0.5, shove: 0.5, kick: 0.5, guard: 0.5, cast: 0.5, brawl: 2, hang: 2, pull: 1.5 };
 
@@ -115,7 +116,7 @@ export function createRenderer(story, canvas) {
       PROPS[p.type].draw(p, ct, D.pal); g.restore();
     }
     if (sc.crowd) drawCrowd(sc.crowd, ct);
-    C.setLayer(1, 1);
+    C.setLayer(1, 1); drawSprites(sc.sprites, ct, 'back'); C.setLayer(1, 1);
     for (const A of [...sc.actors].sort((a, b) => a.z - b.z)) {
       if (Math.abs(st[A.id].x - CAM.x) > C.VIEW.cx / CAM.s + 2.2) continue;
       if ((A.visibleFrom != null && ct < A.visibleFrom) || (A.visibleTo != null && ct >= A.visibleTo)) continue; const r = st[A.id]; if (r.y < -20) continue; C.glow(r.x, r.y + 1.0, 1.3, [255, 255, 255], 0.07);
@@ -129,6 +130,7 @@ export function createRenderer(story, canvas) {
       if (sc.light && !A.crowdMember) litFig(g, r.P, fo, sc.light, sc); else drawFig(r.P, fo); g.restore();
       if (A.tag) { const T = typeof A.tag === 'string' ? { text: A.tag } : A.tag, a0 = clamp((ct - (T.from ?? 0)) / 0.3); if (a0 > 0 && !(T.until != null && ct > T.until)) { const sz = T.size ?? 0.3, ty = r.y + 1.95 * A.k * (A.look.scale || 1) + 0.12 + (r.y - heightAt(sc, r.x, ct)) * 0; g.save(); g.globalAlpha = a0; g.translate(r.x, ty); g.scale(sz / 100, -sz / 100); g.font = '100px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#000'; g.shadowColor = T.glow || 'rgba(0,0,0,.8)'; g.shadowBlur = 40; g.strokeText(T.text, 0, 0); g.shadowBlur = 0; g.fillStyle = T.color || '#F5F6FA'; g.fillText(T.text, 0, 0); g.restore(); } }
     }
+    C.setLayer(1, 1); drawSprites(sc.sprites, ct, 'front'); C.setLayer(1, 1);
     worldFx(sc.fxl, ct); if (D.fg) D.fg(ct, sc.decorParams || {});
     screenFx(sc.fxl, ct);
     // labels (screen space)
@@ -168,6 +170,7 @@ export function createRenderer(story, canvas) {
 export async function boot() {
   const q = new URLSearchParams(location.search), url = q.get('story'); if (!url) throw new Error('missing ?story=');
   const story = await (await fetch(url)).json();
+  await C.loadImages(story.scenes.flatMap(spriteSrcs));
   await document.fonts.load('40px Anton');
   const wm = document.getElementById('wm'); if (wm) wm.querySelector('span').textContent = story.handle || '@Two_PathsStories';
   const R = createRenderer(story, document.getElementById('c'));
