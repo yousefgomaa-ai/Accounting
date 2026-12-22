@@ -25,22 +25,28 @@
   {
    "id": "door",
    "duration": 5.0,
-   "decor": "dark_stage",
+   "decor": "void_night",
    "camera": {
-    "x": 2.0,
+    "x": 2.7,
     "y": 1.45,
     "zoom": [
      [
       0,
-      215
+      200
      ],
      [
       5,
-      250
+      235
      ]
     ]
    },
    "props": [
+    {
+     "type": "platform",
+     "x0": -6,
+     "x1": 10,
+     "y": 0
+    },
     {
      "type": "door",
      "x": 4.2,
@@ -512,7 +518,7 @@
   {
    "id": "through",
    "duration": 10.0,
-   "decor": "city_night",
+   "decor": "factory_gold",
    "transition": "flash",
    "camera": {
     "follow": "hero",
