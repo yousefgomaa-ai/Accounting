@@ -90,7 +90,7 @@ export function createRenderer(story, canvas) {
     const c = sc.camera || {};
     if (c.keys) { const [x, y, s] = keys(c.keys, ct); CAM.x = x; CAM.y = y; CAM.s = s; return; }
     CAM.s = Array.isArray(c.zoom) ? keys(c.zoom, ct)[0] : (c.zoom || 260); const tg = c.follow && st[c.follow];
-    if (tg) { CAM.x = tg.x + (c.lead || 0) * tg.face; CAM.y = (Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3)) + (c.yFollow ?? 0.35) * Math.max(0, tg.y - (c.floor ?? 0)); } else { CAM.x = c.x || 0; CAM.y = Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3); }
+    if (tg) { CAM.x = tg.x + (Array.isArray(c.lead) ? keys(c.lead, ct)[0] : (c.lead || 0)) * tg.face; CAM.y = (Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3)) + (c.yFollow ?? 0.35) * Math.max(0, tg.y - (c.floor ?? 0)); } else { CAM.x = c.x || 0; CAM.y = Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3); }
   }
   function paint(sc, ct) {
     const g = C.g, D = DECORS[sc.decor], st = {};

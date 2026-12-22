@@ -21,7 +21,7 @@ function sprites(cf) {
   const lookB = resolveLook({ look: cf.look || (cf.phone ? 'crowd_phone' : 'crowd_shadow') }), lookW = resolveLook({ look: cf.freeLook || 'hero_white' });
   const make = (look, P, fl) => { const c = document.createElement('canvas'); c.width = SW; c.height = SH; const q = c.getContext('2d'); q.setTransform(SS, 0, 0, -SS, OX, OY); C.bindG(q); drawFig(P, { x: 0, y: 0, k: 1, face: 1, look, t: 0, speed: 1 }); if (fl > 0) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = C.rgb(fogc, 0.92 * fl / (NFOG - 1)); q.fillRect(0, 0, SW, SH); } return c; };
   r = { b: [], w: [], f: [] };
-  for (let fl = 0; fl < NFOG; fl++) { r.b[fl] = []; for (let i = 0; i < NF; i++) r.b[fl].push(make(lookB, walkP(i / NF * 1.08, false), fl)); r.w[fl] = make(lookW, idleP(0), fl); r.f[fl] = make(lookB, POSE.slip, fl); }
+  for (let fl = 0; fl < NFOG; fl++) { r.b[fl] = []; for (let i = 0; i < NF; i++) r.b[fl].push(make(lookB, walkP(i / NF * 1.08, false), fl)); r.w[fl] = make(lookW, idleP(0), fl); r.f[fl] = make(lookB, POSE.jump, fl); }
   C.bindG(prev); SP.set(cf, r); return r;
 }
 function drawRows(cf, t, k0, k1) {
@@ -37,7 +37,8 @@ function drawRows(cf, t, k0, k1) {
       if (x < va - 1 || x > vb + 1) continue;
       const sx = M.a * x + M.e, sy = M.d * dy + M.f, sc = (0.95 + 0.1 * rnd(id + 7)) * kk; let img, flip = dir < 0;
       if (free) { img = spr.w[lv]; flip = rnd(id + 13) > 0.5; } else if (falling) img = spr.f[lv]; else { img = spr.b[lv][Math.floor((((x * dir / 1.08 + rnd(id + 5)) % 1) + 1) % 1 * NF) % NF]; if (cf.phone) glowR.push(sx, sy - 1.3 * M.a); }
-      if (flip) g.drawImage(img, sx + OX * sc, sy - OY * sc, -SW * sc, SH * sc); else g.drawImage(img, sx - OX * sc, sy - OY * sc, SW * sc, SH * sc);
+      if (falling) { const dtf = (cf.edge - x) / spd; g.save(); g.translate(sx, sy - 1.0 * M.a); g.rotate(dir * dtf * 1.5 * (1 + rnd(id + 17))); g.translate(0, 1.0 * M.a); if (flip) g.drawImage(img, OX * sc, -OY * sc, -SW * sc, SH * sc); else g.drawImage(img, -OX * sc, -OY * sc, SW * sc, SH * sc); g.restore(); }
+      else if (flip) g.drawImage(img, sx + OX * sc, sy - OY * sc, -SW * sc, SH * sc); else g.drawImage(img, sx - OX * sc, sy - OY * sc, SW * sc, SH * sc);
     }
     if (cf.phone && glowR.length) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.fillStyle = C.rgb(cf.phoneColor || [90, 200, 255], 0.07 * (1 - fw * 0.6)); g.beginPath(); const R = 0.45 * M.a; for (let q = 0; q < glowR.length; q += 2) { g.moveTo(glowR[q] + R, glowR[q + 1]); g.arc(glowR[q], glowR[q + 1], R, 0, 7); } g.fill(); g.restore(); }
   }
