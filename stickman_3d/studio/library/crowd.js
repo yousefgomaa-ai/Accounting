@@ -32,6 +32,7 @@ function drawRows(cf, t, k0, k1) {
     for (let j = 0; j < n; j++) {
       const id = k * 997 + j, thr = rnd(id + 0.31), spd = speed * (0.9 + 0.2 * rnd(id + 3)), b0 = j * sp + (rnd(id) - 0.5) * sp * 0.7, pos = te => cf.x0 + ((((b0 + dir * spd * te) % span) + span) % span);
       let tf = freeTime(cf, thr), refusedAt = -1; if (cf.wave) { tf = Math.min(tf, waveTime(cf, id, zk, pos)); if (cf.refuse && tf < 1e8 && rnd(id + 21) < C.keys(cf.refuse, tf)[0]) { refusedAt = tf; tf = 1e9; } }
+      if (cf.edge != null && tf < 1e8 && pos(tf) <= cf.edge) tf = 1e9;
       if (cf.camps && t >= cf.camps.t) {
         const K = cf.camps, xs = pos(Math.min(tf, K.t)); if (cf.edge != null && xs <= cf.edge + 0.3) continue;
         const w0 = xs >= K.x, dazed = w0 && xs > K.x + (K.w ?? 1e9), v = K.v ?? 4, tc = K.charge ?? K.t + 2, tz = K.freeze ?? 1e9, gap = dazed ? 0 : Math.max(0, Math.abs(xs - K.x) - 0.5 - rnd(id + 41) * (K.mill ?? 1.2)), mv = Math.min(gap, v * Math.max(0, Math.min(t, tz) - tc - rnd(id + 43) * 1.5)), x2 = xs + (w0 ? -mv : mv);
