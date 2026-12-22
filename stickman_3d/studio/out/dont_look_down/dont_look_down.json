@@ -9,18 +9,6 @@
   "herow": {
    "look": "hero_white"
   },
-  "mate": {
-   "look": "crowd_phone"
-  },
-  "girl": {
-   "look": "crowd_phone"
-  },
-  "a1": {
-   "look": "crowd_phone"
-  },
-  "a2": {
-   "look": "crowd_phone"
-  },
   "v1": {
    "look": "crowd_phone"
   },
@@ -29,12 +17,30 @@
   },
   "v3": {
    "look": "crowd_phone"
+  },
+  "rival": {
+   "look": "rival_red"
+  },
+  "lone": {
+   "look": "crowd_phone"
+  },
+  "wA": {
+   "look": "hero_white"
+  },
+  "rA": {
+   "look": "rival_red"
+  },
+  "wB": {
+   "look": "hero_white"
+  },
+  "rB": {
+   "look": "rival_red"
   }
  },
  "scenes": [
   {
    "id": "main",
-   "duration": 35,
+   "duration": 40,
    "decor": "plaza_night",
    "reflect": 0.1,
    "handheld": 1.4,
@@ -49,8 +55,62 @@
     "dir": 1,
     "fog": 0.0
    },
+   "beacon": {
+    "x": 62.5,
+    "f": 0.05,
+    "a": [
+     [
+      0,
+      0
+     ],
+     [
+      21.9,
+      0
+     ],
+     [
+      22.6,
+      0.55
+     ],
+     [
+      31,
+      0.9
+     ],
+     [
+      31.3,
+      1
+     ],
+     [
+      40,
+      0.5
+     ]
+    ],
+    "r": [
+     [
+      22,
+      70
+     ],
+     [
+      30,
+      180
+     ],
+     [
+      31.3,
+      260
+     ],
+     [
+      34,
+      700
+     ],
+     [
+      40,
+      1100
+     ]
+    ],
+    "gold": 31.3
+   },
    "camera": {
     "follow": "hero",
+    "yFollow": 0,
     "lead": [
      [
       0,
@@ -74,10 +134,33 @@
      ],
      [
       9,
-      2.2
+      1.0
+     ],
+     [
+      13,
+      0.5
+     ],
+     [
+      15,
+      3.5
+     ],
+     [
+      22,
+      3.5
+     ],
+     [
+      23,
+      1.2
+     ],
+     [
+      31,
+      1.2
+     ],
+     [
+      34,
+      0.5
      ]
     ],
-    "yFollow": 0,
     "y": [
      [
       0,
@@ -92,15 +175,35 @@
       1.3
      ],
      [
-      12,
-      1.7
+      9.4,
+      0.6
+     ],
+     [
+      12.7,
+      0.8
+     ],
+     [
+      13.5,
+      1.4
      ],
      [
       18,
-      2.1
+      2.2
      ],
      [
-      30,
+      22,
+      2.2
+     ],
+     [
+      23.5,
+      1.4
+     ],
+     [
+      31,
+      1.4
+     ],
+     [
+      40,
       3.0
      ]
     ],
@@ -114,11 +217,11 @@
       160
      ],
      [
-      2.0,
+      2,
       200
      ],
      [
-      3.0,
+      3,
       215
      ],
      [
@@ -126,24 +229,60 @@
       215
      ],
      [
+      5.8,
+      190
+     ],
+     [
       9,
+      190
+     ],
+     [
+      10.5,
       170
      ],
      [
-      15,
-      115
+      12.7,
+      170
      ],
      [
-      24,
-      80
+      13.3,
+      150
+     ],
+     [
+      15,
+      100
+     ],
+     [
+      22,
+      100
+     ],
+     [
+      23,
+      150
+     ],
+     [
+      25,
+      175
      ],
      [
       30,
-      52
+      175
      ],
      [
-      34.5,
-      44
+      31.3,
+      150
+     ],
+     [
+      33,
+      110
+     ],
+     [
+      36,
+      70
+     ],
+     [
+      40,
+      45
      ]
     ]
    },
@@ -163,12 +302,40 @@
       3.2
      ],
      [
-      12,
-      10
+      10,
+      3.4
      ],
      [
-      24,
-      22
+      14,
+      6
+     ],
+     [
+      18,
+      9
+     ],
+     [
+      21.5,
+      9
+     ],
+     [
+      23,
+      3.2
+     ],
+     [
+      30,
+      3.2
+     ],
+     [
+      32,
+      9
+     ],
+     [
+      36,
+      20
+     ],
+     [
+      40,
+      26
      ]
     ],
     "dir": -1,
@@ -190,48 +357,29 @@
     "edge": -4.5,
     "freed": [
      [
-      2.0,
+      2,
       0
      ],
      [
       2.1,
-      0.001
+      0.02
+     ],
+     [
+      8,
+      0.06
      ]
     ],
-    "wave": {
-     "t0": 2.0,
-     "path": [
-      [
-       2.0,
-       -3
-      ],
-      [
-       13.1,
-       30
-      ],
-      [
-       35,
-       96
-      ]
-     ],
-     "v": 2.0,
-     "r0": 1.2,
-     "zs": 0.8
-    },
-    "refuse": [
-     [
-      3.9,
-      0.4
-     ],
-     [
-      12,
-      0.3
-     ],
-     [
-      18,
-      0
-     ]
-    ]
+    "redLook": "rival_red",
+    "camps": {
+     "t": 10.6,
+     "x": 11,
+     "w": 15.5,
+     "charge": 14.5,
+     "v": 4,
+     "mill": 1.5,
+     "freeze": 22,
+     "unite": 31.4
+    }
    },
    "actors": [
     {
@@ -267,15 +415,144 @@
        "dur": 0.8
       },
       {
+       "act": "idle",
+       "dur": 1.3
+      },
+      {
+       "act": "slip",
+       "dur": 0.6
+      },
+      {
+       "act": "brawl",
+       "dur": 2.4,
+       "face": 1
+      },
+      {
+       "act": "slip",
+       "dur": 0.4
+      },
+      {
+       "act": "walk",
+       "to": -4.4,
+       "speed": 3,
+       "face": 1
+      },
+      {
+       "act": "hang",
+       "dur": 3.2
+      },
+      {
+       "act": "jump",
+       "to": -3.4,
+       "h": 0.5,
+       "dur": 0.6
+      },
+      {
        "act": "run",
-       "to": 30,
-       "speed": 3.6,
+       "to": 6.0,
+       "speed": 5
+      },
+      {
+       "act": "point",
+       "dur": 1.8,
+       "face": 1
+      },
+      {
+       "act": "hold",
+       "dur": 1.8,
+       "face": 1
+      },
+      {
+       "act": "think",
+       "dur": 3.4,
        "face": 1
       },
       {
        "act": "run",
-       "to": 140,
-       "speed": 3.0
+       "to": 60,
+       "speed": 6.2,
+       "face": 1
+      },
+      {
+       "act": "celebrate",
+       "dur": 3
+      },
+      {
+       "act": "idle",
+       "dur": 20
+      }
+     ]
+    },
+    {
+     "id": "rival",
+     "char": "rival",
+     "x": 8,
+     "face": -1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 3.05
+      },
+      {
+       "act": "run",
+       "to": -3.0,
+       "speed": 4
+      },
+      {
+       "act": "shove",
+       "dur": 0.5,
+       "face": -1
+      },
+      {
+       "act": "brawl",
+       "dur": 2.5,
+       "face": -1
+      },
+      {
+       "act": "punch",
+       "dur": 0.5,
+       "face": -1
+      },
+      {
+       "act": "point",
+       "dur": 3.9,
+       "face": -1
+      },
+      {
+       "act": "run",
+       "to": 10.2,
+       "speed": 5.5,
+       "face": 1
+      },
+      {
+       "act": "brawl",
+       "dur": 6.4,
+       "face": 1
+      },
+      {
+       "act": "think",
+       "dur": 0.8,
+       "face": 1
+      },
+      {
+       "act": "run",
+       "to": 59,
+       "speed": 6.4,
+       "face": 1
+      },
+      {
+       "act": "kneel",
+       "dur": 2.5
+      },
+      {
+       "act": "idle",
+       "dur": 20
+      }
+     ],
+     "swap": [
+      {
+       "t": 31.4,
+       "look": "herow"
       }
      ]
     },
@@ -313,9 +590,57 @@
       },
       {
        "act": "walk",
-       "to": 40,
+       "to": 0.5,
        "speed": 1.6,
        "face": 1
+      },
+      {
+       "act": "idle",
+       "dur": 4.6
+      },
+      {
+       "act": "run",
+       "to": -4.0,
+       "speed": 4.5
+      },
+      {
+       "act": "pull",
+       "dur": 2.2,
+       "face": -1
+      },
+      {
+       "act": "idle",
+       "dur": 0.5
+      },
+      {
+       "act": "run",
+       "to": 11.8,
+       "speed": 5.5,
+       "face": 1
+      },
+      {
+       "act": "brawl",
+       "dur": 6.5,
+       "face": -1
+      },
+      {
+       "act": "think",
+       "dur": 0.8,
+       "face": -1
+      },
+      {
+       "act": "run",
+       "to": 58,
+       "speed": 6.0,
+       "face": 1
+      },
+      {
+       "act": "celebrate",
+       "dur": 3
+      },
+      {
+       "act": "idle",
+       "dur": 20
       }
      ]
     },
@@ -364,9 +689,173 @@
       },
       {
        "act": "walk",
-       "to": 40,
+       "to": 3.0,
        "speed": 1.6,
        "face": 1
+      },
+      {
+       "act": "idle",
+       "dur": 8.5
+      },
+      {
+       "act": "run",
+       "to": 9.0,
+       "speed": 4,
+       "face": 1
+      },
+      {
+       "act": "idle",
+       "dur": 40
+      }
+     ]
+    },
+    {
+     "id": "wA",
+     "char": "wA",
+     "x": 40,
+     "face": -1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 13.0
+      },
+      {
+       "act": "run",
+       "to": 13.6,
+       "speed": 8
+      },
+      {
+       "act": "brawl",
+       "dur": 5.4,
+       "face": -1
+      },
+      {
+       "act": "think",
+       "dur": 1.5,
+       "face": -1
+      },
+      {
+       "act": "idle",
+       "dur": 30
+      }
+     ]
+    },
+    {
+     "id": "rA",
+     "char": "rA",
+     "x": 45,
+     "face": -1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 12.5
+      },
+      {
+       "act": "run",
+       "to": 12.8,
+       "speed": 8
+      },
+      {
+       "act": "brawl",
+       "dur": 5.8,
+       "face": 1
+      },
+      {
+       "act": "think",
+       "dur": 1.5,
+       "face": 1
+      },
+      {
+       "act": "idle",
+       "dur": 30
+      }
+     ]
+    },
+    {
+     "id": "wB",
+     "char": "wB",
+     "x": 44,
+     "face": -1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 13.2
+      },
+      {
+       "act": "run",
+       "to": 9.0,
+       "speed": 8
+      },
+      {
+       "act": "brawl",
+       "dur": 5.2,
+       "face": -1
+      },
+      {
+       "act": "think",
+       "dur": 1.5,
+       "face": -1
+      },
+      {
+       "act": "idle",
+       "dur": 30
+      }
+     ]
+    },
+    {
+     "id": "rB",
+     "char": "rB",
+     "x": 46,
+     "face": -1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 12.8
+      },
+      {
+       "act": "run",
+       "to": 8.2,
+       "speed": 8
+      },
+      {
+       "act": "brawl",
+       "dur": 5.6,
+       "face": 1
+      },
+      {
+       "act": "think",
+       "dur": 1.5,
+       "face": 1
+      },
+      {
+       "act": "idle",
+       "dur": 30
+      }
+     ]
+    },
+    {
+     "id": "lone",
+     "char": "lone",
+     "x": 62.5,
+     "face": -1,
+     "swap": [
+      {
+       "t": 31.4,
+       "look": "herow"
+      }
+     ],
+     "steps": [
+      {
+       "act": "hold",
+       "dur": 31.4
+      },
+      {
+       "act": "celebrate",
+       "dur": 3
+      },
+      {
+       "act": "idle",
+       "dur": 20
       }
      ]
     }
@@ -389,33 +878,6 @@
      "dur": 0.5
     },
     {
-     "type": "quake",
-     "t": 4.0,
-     "dur": 0.8,
-     "amp": 0.04
-    },
-    {
-     "type": "lightning",
-     "t": 4.2
-    },
-    {
-     "type": "lightning",
-     "t": 15
-    },
-    {
-     "type": "lightning",
-     "t": 21
-    },
-    {
-     "type": "lightning",
-     "t": 27
-    },
-    {
-     "type": "confetti",
-     "t": 29.5,
-     "dur": 5
-    },
-    {
      "type": "burst",
      "t": 4.3,
      "x": -4.6,
@@ -424,10 +886,239 @@
      "dur": 0.5
     },
     {
+     "type": "quake",
+     "t": 4.0,
+     "dur": 0.8,
+     "amp": 0.04
+    },
+    {
      "type": "slowmo",
      "t": 3.6,
      "dur": 1.4,
      "speed": 0.45
+    },
+    {
+     "type": "lightning",
+     "t": 4.4
+    },
+    {
+     "type": "impact",
+     "t": 5.8,
+     "x": -3.3,
+     "y": 1.2,
+     "scale": 1.2
+    },
+    {
+     "type": "quake",
+     "t": 6.3,
+     "dur": 2.5,
+     "amp": 0.03
+    },
+    {
+     "type": "slowmo",
+     "t": 8.8,
+     "dur": 0.9,
+     "speed": 0.35
+    },
+    {
+     "type": "burst",
+     "t": 8.9,
+     "x": -3.8,
+     "y": 1.4,
+     "scale": 0.5,
+     "dur": 0.6
+    },
+    {
+     "type": "quake",
+     "t": 8.9,
+     "dur": 0.7,
+     "amp": 0.07
+    },
+    {
+     "type": "lightning",
+     "t": 10.0
+    },
+    {
+     "type": "flash",
+     "t": 10.6,
+     "color": "rgba(255,80,60,.35)"
+    },
+    {
+     "type": "quake",
+     "t": 10.6,
+     "dur": 1.0,
+     "amp": 0.05
+    },
+    {
+     "type": "burst",
+     "t": 12.7,
+     "x": -3.7,
+     "y": 1.5,
+     "scale": 0.45,
+     "dur": 0.6
+    },
+    {
+     "type": "lightning",
+     "t": 22.0
+    },
+    {
+     "type": "flash",
+     "t": 22.0,
+     "color": "rgba(120,200,255,.35)"
+    },
+    {
+     "type": "speed",
+     "t": 23.2,
+     "dur": 7.5
+    },
+    {
+     "type": "flash",
+     "t": 31.3,
+     "color": "rgba(255,225,160,.3)"
+    },
+    {
+     "type": "confetti",
+     "t": 32,
+     "dur": 8
+    },
+    {
+     "type": "impact",
+     "t": 6.6,
+     "x": -3.3,
+     "y": 1.3,
+     "scale": 0.9
+    },
+    {
+     "type": "impact",
+     "t": 7.2,
+     "x": -3.3,
+     "y": 1.3,
+     "scale": 0.9
+    },
+    {
+     "type": "impact",
+     "t": 7.8,
+     "x": -3.3,
+     "y": 1.3,
+     "scale": 0.9
+    },
+    {
+     "type": "impact",
+     "t": 8.4,
+     "x": -3.3,
+     "y": 1.3,
+     "scale": 0.9
+    },
+    {
+     "type": "impact",
+     "t": 14.6,
+     "x": 11.43,
+     "y": 1.35,
+     "scale": 1.2
+    },
+    {
+     "type": "impact",
+     "t": 15.19,
+     "x": 12.07,
+     "y": 1.45,
+     "scale": 0.81
+    },
+    {
+     "type": "impact",
+     "t": 15.65,
+     "x": 13.19,
+     "y": 1.29,
+     "scale": 1.25
+    },
+    {
+     "type": "impact",
+     "t": 16.03,
+     "x": 10.58,
+     "y": 1.05,
+     "scale": 1.07
+    },
+    {
+     "type": "impact",
+     "t": 16.52,
+     "x": 8.07,
+     "y": 1.03,
+     "scale": 0.94
+    },
+    {
+     "type": "impact",
+     "t": 17.1,
+     "x": 12.21,
+     "y": 1.0,
+     "scale": 1.2
+    },
+    {
+     "type": "impact",
+     "t": 17.49,
+     "x": 11.4,
+     "y": 0.98,
+     "scale": 0.8
+    },
+    {
+     "type": "impact",
+     "t": 18.06,
+     "x": 9.15,
+     "y": 1.03,
+     "scale": 1.29
+    },
+    {
+     "type": "impact",
+     "t": 18.62,
+     "x": 9.59,
+     "y": 1.48,
+     "scale": 1.07
+    },
+    {
+     "type": "impact",
+     "t": 19.14,
+     "x": 9.13,
+     "y": 1.46,
+     "scale": 1.15
+    },
+    {
+     "type": "impact",
+     "t": 19.73,
+     "x": 12.92,
+     "y": 1.08,
+     "scale": 0.98
+    },
+    {
+     "type": "impact",
+     "t": 20.13,
+     "x": 8.8,
+     "y": 0.94,
+     "scale": 0.95
+    },
+    {
+     "type": "impact",
+     "t": 20.63,
+     "x": 8.02,
+     "y": 1.31,
+     "scale": 0.97
+    },
+    {
+     "type": "impact",
+     "t": 21.05,
+     "x": 12.5,
+     "y": 1.19,
+     "scale": 0.96
+    },
+    {
+     "type": "impact",
+     "t": 21.52,
+     "x": 11.88,
+     "y": 0.93,
+     "scale": 1.29
+    },
+    {
+     "type": "quake",
+     "t": 14.5,
+     "dur": 7.5,
+     "amp": 0.035
     }
    ],
    "labels": [
@@ -440,20 +1131,28 @@
      "size": 74
     },
     {
-     "t": 14.0,
-     "dur": 4.0,
-     "text": "THEY STOP FALLING",
-     "color": "#ffc85a",
+     "t": 12.0,
+     "dur": 2.6,
+     "text": "TWO SIDES",
+     "color": "#ff5a5a",
      "y": 330,
-     "size": 78
+     "size": 90
     },
     {
-     "t": 26.0,
-     "dur": 8.5,
+     "t": 23.4,
+     "dur": 3.4,
+     "text": "WHAT'S PULLING THEM?",
+     "color": "#9fd8ff",
+     "y": 330,
+     "size": 70
+    },
+    {
+     "t": 34.2,
+     "dur": 5.5,
      "text": "ONE LOOK CHANGES EVERYTHING",
      "color": "#ffc85a",
      "y": 330,
-     "size": 70
+     "size": 68
     }
    ]
   }
