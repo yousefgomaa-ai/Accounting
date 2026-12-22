@@ -1,0 +1,107 @@
+// Story runtime: turns a story JSON into frames. Deterministic: frame(n) depends only on n (random access, parallel-render safe).
+import * as C from './core.js';
+import { drawFig, idleP, walkP, blendP, POSE } from './figure.js';
+import { resolveLook } from '../library/characters.js';
+import { DECORS } from '../library/decors.js';
+import { PROPS } from '../library/props.js';
+import { worldFx, screenFx, quakeAmp } from '../library/fx.js';
+const { W, H, CAM, clamp, lerp, rm, eIO, bump, keys } = C;
+const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6 };
+
+function compileActor(a, chars, scene) {
+  const segs = []; let x = a.x ?? 0, face = a.face ?? 1, tc = 0;
+  for (const st of a.steps || []) {
+    if (st.at != null && st.at > tc) { segs.push({ a: tc, b: st.at, act: 'idle', x0: x, x1: x, face, st: {} }); tc = st.at; }
+    const act = st.act || 'idle'; if (!ACTS.has(act)) throw new Error(`scene "${scene.id}" actor "${a.id}": unknown act "${act}" (known: ${[...ACTS].join(', ')})`);
+    const to = st.to ?? x, dx = to - x;
+    if (st.face) face = st.face; else if (dx !== 0 && ['walk', 'run', 'jump', 'land'].includes(act)) face = Math.sign(dx);
+    let dur = st.dur; if (dur == null) dur = (act === 'walk' || act === 'run') ? Math.abs(dx) / (st.speed || (act === 'run' ? 3.4 : 1.4)) : (DEF_DUR[act] ?? 1);
+    segs.push({ a: tc, b: tc + Math.max(dur, 0.001), act, x0: x, x1: to, face, st }); tc += Math.max(dur, 0.001); x = to;
+  }
+  const spec = chars[a.char] || a.char || a.look; if (!spec) throw new Error(`actor "${a.id}" has no char`);
+  return { id: a.id, look: resolveLook(typeof spec === 'string' && !chars[spec] ? { look: spec } : spec), x0: a.x ?? 0, face0: a.face ?? 1, segs, k: a.scale || 1, thin: a.thin, z: a.z ?? 0, fog: a.fog, visibleFrom: a.from, visibleTo: a.until };
+}
+const ACTS = new Set(['idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold']);
+
+export function createRenderer(story, canvas) {
+  const FPS = story.fps || 60, chars = story.characters || {}, ctx = canvas.getContext('2d'), off = document.createElement('canvas'); off.width = W; off.height = H; const g = off.getContext('2d');
+  let acc = 0; const scenes = story.scenes.map(sc => {
+    const o = { ...sc, start: acc, dur: sc.duration }; acc += sc.duration;
+    if (!DECORS[sc.decor]) throw new Error(`scene "${sc.id}": unknown decor "${sc.decor}" (known: ${Object.keys(DECORS).join(', ')})`);
+    for (const p of sc.props || []) if (!PROPS[p.type]) throw new Error(`scene "${sc.id}": unknown prop "${p.type}" (known: ${Object.keys(PROPS).join(', ')})`);
+    o.props = sc.props || []; o.fxl = sc.fx || []; o.slow = o.fxl.filter(f => f.type === 'slowmo'); o.actors = (sc.actors || []).map(a => compileActor(a, chars, sc));
+    o.solids = o.props.filter(p => PROPS[p.type].solid).map(p => ({ ...PROPS[p.type].solid(p), p })); return o;
+  });
+  const total = acc, NFRAMES = Math.round(total * FPS);
+  const content = (sc, lt) => { let c = lt; for (const s of sc.slow) c -= clamp(lt - s.t, 0, s.dur) * (1 - (s.speed ?? 0.3)); return c; };
+  const heightAt = (sc, x, t) => { let h = sc.groundH ?? (DECORS[sc.decor].ground ? 0 : -999); for (const s of sc.solids) { if (s.p.fall != null && t >= s.p.fall + 0.05) continue; if (x < s.x0 || x > s.x1) continue; let y = s.y1; if (s.steps) { const i = Math.min(s.steps, Math.floor((x - s.x0) / (s.x1 - s.x0) * s.steps) + 1); y = s.y0 + (s.y1 - s.y0) * i / s.steps; } if (y > h) h = y; } return h; };
+  function poseOf(sc, A, seg, tl, t) {
+    const dur = seg.b - seg.a, u = clamp(tl / dur), st = seg.st || {}, x = lerp(seg.x0, seg.x1, u), fc = seg.face; let y = heightAt(sc, x, t), P, ang = 0, speed = 0;
+    switch (seg.act) {
+      case 'walk': case 'run': P = walkP(x * fc, seg.act === 'run'); speed = Math.abs(seg.x1 - seg.x0) / dur; break;
+      case 'jump': { const y0 = heightAt(sc, seg.x0, seg.a), y1 = heightAt(sc, seg.x1, seg.b - 0.001); y = lerp(y0, y1, u) + (st.h ?? 0.6) * 4 * u * (1 - u); P = blendP(walkP(x * fc, true), POSE.jump, eIO(rm(0, 0.25, u)) * (1 - eIO(rm(0.8, 1, u)))); if (st.flip) { P = blendP(P, POSE.tuck, bump(0.12, 0.88, u)); ang = 2 * Math.PI * eIO(rm(0.12, 0.88, u)) * (st.flip < 0 ? -1 : 1); } speed = Math.abs(seg.x1 - seg.x0) / dur; break; }
+      case 'land': P = blendP(POSE.super, POSE.kneel, eIO(rm(0.45, 1, u))); break;
+      case 'idle': P = idleP(t); break;
+      default: { P = blendP(idleP(t), POSE[seg.act], eIO(rm(0, 0.2, tl))); if (seg.act === 'wave') P.hands = [[0.3 + 0.07 * Math.sin(t * 11), 1.62 + 0.05 * Math.cos(t * 11)], P.hands[1]]; if (seg.act === 'celebrate') y += 0.09 * Math.abs(Math.sin(t * 7)) * eIO(rm(0, 0.3, tl)); }
+    }
+    return { P, x, y, ang, speed, face: fc };
+  }
+  function actorAt(sc, A, t) {
+    const segs = A.segs; if (!segs.length || t < segs[0].a) return { P: idleP(t), x: A.x0, y: heightAt(sc, A.x0, t), ang: 0, speed: 0, face: A.face0 };
+    let i = segs.findIndex(s => t >= s.a && t < s.b); if (i < 0) i = segs.length - 1; const seg = segs[i], tl = Math.min(t - seg.a, seg.b - seg.a), r = poseOf(sc, A, seg, tl, t);
+    if (i > 0 && tl < 0.14) { const pv = segs[i - 1], pr = poseOf(sc, A, pv, pv.b - pv.a, t); r.P = blendP(pr.P, r.P, eIO(tl / 0.14)); }
+    if (t >= seg.b && i === segs.length - 1 && ['walk', 'run', 'jump', 'land'].includes(seg.act)) { r.P = blendP(r.P, idleP(t), eIO(rm(seg.b, seg.b + 0.2, t))); r.speed = 0; }
+    return r;
+  }
+  function camSet(sc, ct, st) {
+    const c = sc.camera || {};
+    if (c.keys) { const [x, y, s] = keys(c.keys, ct); CAM.x = x; CAM.y = y; CAM.s = s; return; }
+    CAM.s = Array.isArray(c.zoom) ? keys(c.zoom, ct)[0] : (c.zoom || 260); const tg = c.follow && st[c.follow];
+    if (tg) { CAM.x = tg.x + (c.lead || 0) * tg.face; CAM.y = (c.y ?? 1.3) + (c.yFollow ?? 0.35) * Math.max(0, tg.y - (c.floor ?? 0)); } else { CAM.x = c.x || 0; CAM.y = c.y ?? 1.3; }
+  }
+  function drawScene(t) {
+    C.bindG(g); let sc = scenes.find(s => t >= s.start && t < s.start + s.dur) || scenes[scenes.length - 1]; const lt = clamp(t - sc.start, 0, sc.dur), ct = content(sc, lt), D = DECORS[sc.decor], st = {};
+    for (const A of sc.actors) st[A.id] = actorAt(sc, A, ct);
+    camSet(sc, ct, st);
+    const q = quakeAmp(sc.fxl, ct); CAM.x += q * (Math.sin(ct * 21) + 0.6 * Math.sin(ct * 33 + 1)); CAM.y += q * 0.8 * (Math.sin(ct * 25 + 2) + 0.6 * Math.sin(ct * 37));
+    D.bg(ct, sc.decorParams || {});
+    if (D.ground) { C.setLayer(1, 1); const [a, b] = C.visX(1); const gr = g.createLinearGradient(0, 0, 0, -6); gr.addColorStop(0, C.rgb(D.ground.fill.map(v => Math.min(255, v * 1.5)))); gr.addColorStop(1, C.rgb(D.ground.fill.map(v => v * 0.5))); g.fillStyle = gr; g.fillRect(a, -30, b - a, 30); C.R(a, -0.012, b - a, 0.024, D.ground.line); }
+    C.setLayer(1, 1);
+    for (const p of sc.props) {
+      g.save(); const dt = p.fall != null ? ct - p.fall : -1;
+      if (dt > 0) { const cx = p.x ?? p.c ?? ((p.x0 + p.x1) / 2), cy = p.y ?? p.y1 ?? 0, big = p.type !== 'disc'; g.translate(cx, cy); g.rotate(0.06 * dt * (cx > 6 ? -1 : 1)); g.translate(-cx, -cy - 7 * dt * dt * (big ? 1.4 : 1)); if (dt > 1.8) { g.restore(); continue; } g.globalAlpha = clamp(1 - dt / 1.6); }
+      PROPS[p.type].draw(p, ct, D.pal); g.restore();
+    }
+    for (const A of [...sc.actors].sort((a, b) => a.z - b.z)) {
+      if ((A.visibleFrom != null && ct < A.visibleFrom) || (A.visibleTo != null && ct >= A.visibleTo)) continue; const r = st[A.id]; if (r.y < -20) continue; C.glow(r.x, r.y + 1.0, 1.3, [255, 255, 255], 0.07);
+      g.save(); if (r.ang) { g.translate(r.x, r.y + 0.9 * A.k); g.rotate(-r.ang * r.face); g.translate(-r.x, -(r.y + 0.9 * A.k)); }
+      drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: A.look, thin: A.thin, fog: A.fog, speed: r.speed, t: ct }); g.restore();
+    }
+    worldFx(sc.fxl, ct); if (D.fg) D.fg(ct, sc.decorParams || {});
+    screenFx(sc.fxl, ct);
+    // labels (screen space)
+    for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) { const a = clamp(d / 0.25) * clamp((L.dur - d) / 0.3); C.stxt(L.text, 540, L.y ?? 330, L.size ?? 96, L.color ?? '#F5F6FA', a); } }
+    // vignette
+    C.screen(); const vg = g.createRadialGradient(540, 920, 560, 540, 920, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    // transitions
+    const nx = scenes[scenes.indexOf(sc) + 1], tin = sc.transition || 'dip', first = sc === scenes[0], last = sc === scenes[scenes.length - 1];
+    let black = 0, white = 0; if (!first && tin === 'dip') black = Math.max(black, 1 - lt / 0.3); if (!first && tin === 'flash') white = Math.max(white, 1 - lt / 0.35); if (first) black = Math.max(black, 1 - lt / 0.4);
+    if (nx && (nx.transition || 'dip') === 'dip') black = Math.max(black, rm(sc.dur - 0.25, sc.dur, lt)); if (nx && nx.transition === 'flash') white = Math.max(white, rm(sc.dur - 0.15, sc.dur, lt)); if (last && story.fadeOut !== false) black = Math.max(black, rm(sc.dur - 0.5, sc.dur, lt));
+    if (black > 0) { g.fillStyle = `rgba(0,0,0,${clamp(black)})`; g.fillRect(0, 0, W, H); } if (white > 0) { g.fillStyle = `rgba(255,255,255,${clamp(white)})`; g.fillRect(0, 0, W, H); }
+    return sc;
+  }
+  function frame(n) {
+    const sc0 = scenes.find(s => n / FPS >= s.start && n / FPS < s.start + s.dur) || scenes[scenes.length - 1], K = sc0.blur ?? story.motionBlur ?? 3, step = K >= 5 ? 0.22 : 0.25; ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (let k = 0; k < K; k++) { drawScene(Math.min(total - 0.001, Math.max(0, (n + (k - (K - 1) / 2) * step) / FPS))); g.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 / (k + 1); ctx.drawImage(off, 0, 0); } ctx.globalAlpha = 1;
+  }
+  return { frame, NFRAMES, FPS, total, scenes: scenes.map(s => ({ id: s.id, t0: s.start, t1: s.start + s.dur })) };
+}
+
+export async function boot() {
+  const q = new URLSearchParams(location.search), url = q.get('story'); if (!url) throw new Error('missing ?story=');
+  const story = await (await fetch(url)).json();
+  await document.fonts.load('40px Anton');
+  const wm = document.getElementById('wm'); if (wm) wm.querySelector('span').textContent = story.handle || '@Two_PathsStories';
+  const R = createRenderer(story, document.getElementById('c'));
+  window.NFRAMES = R.NFRAMES; window.EVENTS = { scenes: R.scenes, total: R.total }; window.setFrame = R.frame; R.frame(0); window.READY = true;
+}

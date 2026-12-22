@@ -1,0 +1,65 @@
+// THE LOCKED CHARACTER BODY (matches the reference video). Never change the geometry here for a single video:
+// big glossy sphere head, thick tubular limbs w/ gradient + bold outline, capsule torso, pill shoes, no hands, profile view.
+// Variation comes ONLY from `look` (palette + accessories), `scale` and `thin`.
+import * as C from './core.js';
+const { clamp, lerp, rgb, mixa, eIO, rm } = C;
+const LV = [-0.5, 0.85];
+export function ik2(rx, ry, tx, ty, l1, l2, bend) { const dx = tx - rx, dy = ty - ry, dd = Math.hypot(dx, dy) || 1e-6, ux = dx / dd, uy = dy / dd, dc = clamp(dd, Math.abs(l1 - l2) + 1e-3, l1 + l2 - 1e-3), a = (l1 * l1 - l2 * l2 + dc * dc) / (2 * dc), h = Math.sqrt(Math.max(l1 * l1 - a * a, 0)); return { mid: [rx + ux * a - uy * h * bend, ry + uy * a + ux * h * bend], end: [rx + ux * dc, ry + uy * dc] }; }
+function tube(a, b, w, pal, ex, dm) {
+  const c = v => rgb(v.map(q => q * dm)), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-6, ux = dx / L, uy = dy / L; let px = -uy, py = ux; if (px * LV[0] + py * LV[1] < 0) { px = -px; py = -py; }
+  C.lin(a[0], a[1], b[0], b[1], w + ex, pal.o); C.lin(a[0], a[1], b[0], b[1], w, c(pal.base));
+  const o1 = w * 0.18; C.lin(a[0] + px * o1 * 0.8, a[1] + py * o1 * 0.8, b[0] + px * o1 * 0.8, b[1] + py * o1 * 0.8, w * 0.62, c(pal.mid));
+  const sh = Math.min(0.18 * L, 0.04), a2 = [a[0] + ux * sh, a[1] + uy * sh], b2 = [b[0] - ux * sh, b[1] - uy * sh]; C.lin(a2[0] + px * w * 0.27, a2[1] + py * w * 0.27, b2[0] + px * w * 0.27, b2[1] + py * w * 0.27, w * 0.2, c(pal.hi));
+}
+function ball(x, y, r, pal, ex, dm) { const g = C.g; C.circ(x, y, r + ex / 2, pal.o); const gr = g.createRadialGradient(x - r * 0.35, y + r * 0.38, r * 0.05, x, y, r); gr.addColorStop(0, rgb(pal.head[0].map(q => q * Math.min(1, dm + 0.15)))); gr.addColorStop(1, rgb(pal.head[1].map(q => q * dm))); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+const SHOE = { base: [150, 156, 176], mid: [226, 229, 238], hi: [255, 255, 255], o: '#04040a' };
+
+// o: {x,y (feet world pos), k scale, face ±1, look, thin, fog, speed, t}
+export function drawFig(P, o) {
+  const g = C.g, look = o.look, pal = look.pal, k = (o.k || 1) * (look.scale || 1), fc = o.face || 1, th = (o.thin || 1) * (look.thin || 1), ex = 0.05 * k, fg = o.fog || 1, acc = look.acc || [];
+  const X = lx => o.x + fc * lx * k, Y = ly => o.y + ly * k;
+  const hip = [X(P.hip[0]), Y(P.hip[1])], a = P.lean || 0, sd = [Math.sin(a) * fc, Math.cos(a)], b = a + (P.tilt || 0), hd = [Math.sin(b) * fc, Math.cos(b)], fw = [Math.cos(b) * fc, -Math.sin(b)];
+  const chest = [hip[0] + sd[0] * 0.47 * k, hip[1] + sd[1] * 0.47 * k], neck = [chest[0] + hd[0] * 0.06 * k, chest[1] + hd[1] * 0.06 * k], head = [neck[0] + hd[0] * 0.17 * k, neck[1] + hd[1] * 0.17 * k], sh = [chest[0] - sd[0] * 0.04 * k, chest[1] - sd[1] * 0.05 * k];
+  const arms = P.hands.map(h => ik2(sh[0], sh[1], X(h[0]), Y(h[1]), 0.32 * k, 0.31 * k, -fc)), legs = P.feet.map((f, i) => ik2(hip[0] + fc * (i ? 0.02 : -0.02) * k, hip[1], X(f[0]), Y(f[1]), 0.43 * k, 0.43 * k, fc));
+  const shoe = look.shoe ? { ...SHOE, ...look.shoe } : SHOE;
+  const foot = (e, dm) => { const ax = e.end[0] - fc * 0.02 * k, ay = e.end[1] + 0.005 * k; tube([ax, ay], [ax + fc * 0.17 * k, ay - 0.012 * k], 0.085 * k * Math.max(th, 0.8), { ...shoe }, ex, dm); };
+  if (acc.includes('cape')) { const st = clamp((o.speed || 0) / 3.2), L = (0.32 + 0.55 * st) * k, w = Math.sin((o.t || 0) * 9) * 0.05 * k * (0.4 + st), cc = look.capeColor || [200, 30, 45]; C.poly([[sh[0], sh[1] + 0.04 * k], [sh[0] - fc * L, sh[1] - 0.25 * k + w], [hip[0] - fc * (L * 0.8), hip[1] - 0.2 * k - w], [hip[0], hip[1] + 0.1 * k]], rgb(cc.map(q => q * 0.9))); g.strokeStyle = pal.o; g.lineWidth = ex; g.lineJoin = 'round'; g.stroke(); }
+  tube(hip, legs[1].mid, 0.115 * k * th, pal, ex, 0.78 * fg); tube(legs[1].mid, legs[1].end, 0.1 * k * th, pal, ex, 0.78 * fg); foot(legs[1], 0.78 * fg);
+  tube(sh, arms[1].mid, 0.095 * k * th, pal, ex, 0.78 * fg); tube(arms[1].mid, arms[1].end, 0.085 * k * th, pal, ex, 0.78 * fg);
+  tube(hip, chest, 0.155 * k * Math.max(th, 0.78), pal, ex, fg); tube(chest, neck, 0.07 * k * th, pal, ex, fg);
+  if (look.shirt) { g.fillStyle = '#e9ebf2'; g.beginPath(); g.moveTo(chest[0] + fc * 0.02 * k, chest[1] + 0.03 * k); g.lineTo(chest[0] + fc * 0.075 * k, chest[1]); g.lineTo(chest[0] + fc * 0.05 * k, chest[1] - 0.24 * k); g.closePath(); g.fill(); }
+  if (look.tie) { g.fillStyle = rgb(look.tie); g.beginPath(); g.moveTo(chest[0] + fc * 0.05 * k, chest[1] - 0.02 * k); g.lineTo(chest[0] + fc * 0.085 * k, chest[1] - 0.2 * k); g.lineTo(chest[0] + fc * 0.035 * k, chest[1] - 0.2 * k); g.closePath(); g.fill(); }
+  tube(hip, legs[0].mid, 0.115 * k * th, pal, ex, fg); tube(legs[0].mid, legs[0].end, 0.1 * k * th, pal, ex, fg); foot(legs[0], fg);
+  tube(sh, arms[0].mid, 0.095 * k * th, pal, ex, fg); tube(arms[0].mid, arms[0].end, 0.085 * k * th, pal, ex, fg);
+  if (acc.includes('scarf')) { const cc = look.scarfColor || [220, 60, 50]; tube(chest, neck, 0.1 * k, { ...pal, base: cc, mid: cc.map(q => Math.min(255, q * 1.25)), hi: cc.map(q => Math.min(255, q * 1.6)) }, ex, fg); C.poly([[neck[0], neck[1] - 0.03 * k], [neck[0] - fc * (0.3 + 0.25 * clamp((o.speed || 0) / 3)) * k, neck[1] - 0.1 * k + Math.sin((o.t || 0) * 8) * 0.04 * k], [neck[0] - fc * 0.05 * k, neck[1] - 0.1 * k]], rgb(cc)); }
+  ball(head[0], head[1], 0.155 * k, pal, ex, fg);
+  const at = (u, v) => [head[0] + hd[0] * u * k + fw[0] * v * k, head[1] + hd[1] * u * k + fw[1] * v * k];
+  if (acc.includes('glasses')) { const p = at(0.02, 0.11); C.circ(p[0], p[1], 0.05 * k, '#0a0a10'); C.lin(p[0], p[1], at(0.03, -0.12)[0], at(0.03, -0.12)[1], 0.018 * k, '#0a0a10'); C.circ(p[0] - fw[0] * 0.012 * k + hd[0] * 0.015 * k, p[1] + 0.015 * k, 0.018 * k, 'rgba(255,255,255,.6)'); }
+  if (acc.includes('tophat')) { const hc = look.hatColor || [20, 20, 28], c0 = at(0.135, 0), q = (u, v) => at(0.135 + u, v); C.poly([q(0, -0.2), q(0, 0.2), q(0.03, 0.2), q(0.03, -0.2)], rgb(hc)); C.poly([q(0.03, -0.12), q(0.03, 0.12), q(0.27, 0.11), q(0.27, -0.11)], rgb(hc)); C.poly([q(0.04, -0.12), q(0.04, 0.12), q(0.075, 0.12), q(0.075, -0.12)], rgb(look.hatBand || [200, 40, 50])); void c0; }
+  if (acc.includes('crown')) { const q = (u, v) => at(0.13 + u, v); C.poly([q(0, -0.1), q(0, 0.1), q(0.1, 0.11), q(0.06, 0.05), q(0.12, 0.0), q(0.06, -0.05), q(0.1, -0.11)], 'rgb(255,205,80)'); g.strokeStyle = '#6a4a10'; g.lineWidth = ex * 0.6; g.stroke(); }
+  if (acc.includes('cap')) { const hc = look.hatColor || [200, 40, 50], q = (u, v) => at(0.1 + u, v); C.poly([q(0, -0.16), q(0.07, -0.16), q(0.12, 0), q(0.1, 0.15), q(0.0, 0.2)], rgb(hc)); C.poly([q(0.02, 0.1), q(0.03, 0.27), q(0.0, 0.27)], rgb(hc.map(q2 => q2 * 0.7))); }
+  return { head, chest, hip, sh, arms, legs };
+}
+
+// ---- poses (local metres: x forward, y up; origin = feet on ground) ----
+export const idleP = (t = 0) => ({ hip: [0, 0.86 + 0.004 * Math.sin(t * 2.2)], lean: 0.02, tilt: 0, feet: [[-0.1, 0], [0.12, 0]], hands: [[0.02, 0.72], [0.07, 0.74]] });
+export function walkP(d, run = false) {
+  const S_ = run ? 0.42 : 0.27, ph = d / (4 * S_), feet = [], hands = [], hy = (run ? 0.79 : 0.83) + 0.016 * Math.abs(Math.cos(2 * Math.PI * ph));
+  for (let i = 0; i < 2; i++) { let u = (ph + i * 0.5) % 1; if (u < 0) u += 1; let x, y = 0; if (u < 0.5) x = S_ - 4 * S_ * u; else { const w = (u - 0.5) * 2; x = -S_ + 2 * S_ * eIO(w); y = (run ? 0.3 : 0.12) * Math.sin(Math.PI * w); } feet.push([x, y]); const s = Math.sin(2 * Math.PI * (ph + i * 0.5) + Math.PI); hands.push(run ? [0.1 + 0.28 * s, 0.98 - 0.12 * Math.abs(s)] : [0.02 + 0.26 * s, 0.74]); }
+  return { hip: [0, hy], lean: run ? 0.26 : 0.06, tilt: run ? -0.18 : -0.03, feet, hands };
+}
+export const blendP = (A, B, w) => ({ hip: mixa(A.hip, B.hip, w), lean: lerp(A.lean, B.lean, w), tilt: lerp(A.tilt || 0, B.tilt || 0, w), feet: mixa(A.feet, B.feet, w), hands: mixa(A.hands, B.hands, w) });
+export const POSE = {
+  slip: { hip: [-0.05, 0.8], lean: -0.12, tilt: 0.1, feet: [[0.25, 0.03], [-0.1, 0]], hands: [[-0.38, 1.18], [0.48, 1.32]] },
+  super: { hip: [0.04, 0.4], lean: 0.55, tilt: -0.45, feet: [[0.32, 0], [-0.34, 0.04]], hands: [[0.52, 0.03], [-0.32, 0.6]] },
+  tuck: { hip: [0, 0.9], lean: 0.5, tilt: 0.2, feet: [[0.22, 0.58], [0.05, 0.52]], hands: [[0.3, 0.72], [0.12, 0.66]] },
+  kneel: { hip: [0.02, 0.46], lean: 0.38, tilt: -0.25, feet: [[0.3, 0], [-0.3, 0.05]], hands: [[0.3, 0.52], [0.18, 0.5]] },
+  jump: { hip: [0, 0.95], lean: 0.24, tilt: -0.15, feet: [[0.3, 0.32], [-0.22, 0.26]], hands: [[-0.15, 1.02], [0.32, 1.16]] },
+  sit: { hip: [0, 0.5], lean: 0.04, tilt: 0.02, feet: [[0.42, 0], [0.56, 0]], hands: [[0.34, 0.8], [0.46, 0.8]] },
+  celebrate: { hip: [0, 0.88], lean: -0.1, tilt: -0.15, feet: [[-0.14, 0], [0.16, 0]], hands: [[0.1, 1.86], [-0.08, 1.9]] },
+  wave: { hip: [0, 0.86], lean: 0.0, tilt: 0.0, feet: [[-0.1, 0], [0.12, 0]], hands: [[0.3, 1.62], [0.07, 0.74]] },
+  point: { hip: [0, 0.86], lean: 0.05, tilt: 0.0, feet: [[-0.1, 0], [0.14, 0]], hands: [[0.62, 1.32], [0.07, 0.74]] },
+  think: { hip: [0, 0.86], lean: 0.03, tilt: 0.1, feet: [[-0.1, 0], [0.12, 0]], hands: [[0.2, 1.42], [0.07, 0.74]] },
+  crouch: { hip: [-0.02, 0.62], lean: 0.3, tilt: -0.2, feet: [[0.22, 0], [-0.16, 0]], hands: [[0.34, 0.7], [0.25, 0.64]] },
+  hold: { hip: [0, 0.86], lean: 0.03, tilt: 0.0, feet: [[-0.1, 0], [0.12, 0]], hands: [[0.3, 1.0], [0.2, 0.98]] },
+};

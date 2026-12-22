@@ -1,0 +1,39 @@
+# Stickman Studio — instructions for Claude Code
+
+You are the director/operator of a **video-production engine** for the YouTube channel **@Two_PathsStories** (Egypt).
+The user gives an idea (and sometimes picks decor / character look / effects); you turn it into a **story JSON**, preview stills, then render.
+Chat with the user in **Egyptian Arabic**. Be concise. Never claim QA that wasn't done.
+
+## Hard rules (from the user — never break)
+1. **Character body is LOCKED** (`engine/figure.js`): glossy sphere head, thick tube limbs, capsule torso, pill shoes. Never edit its geometry for one video.
+   Variety = `look` (palette + accessories) only → `library/characters.js`.
+2. **Handle `@Two_PathsStories` stays at the TOP-center** of every video (`#wm` in `player.html`; `story.handle`).
+3. **No story inventions** when adapting a reference video: keep its idea/beats/pacing; change only the visual world. (Exception: user explicitly asks for added action.)
+4. **Stills BEFORE render.** Always run `stills`, send the contact sheet (`SendUserFile`), wait for "رندر". No short sample videos.
+5. True **2D canvas**, not 3D. 1080×1920, 60 fps, H.264 yuv420p, CRF 18, **35–50 s**, **silent** unless asked.
+6. Never put the user's personal details (email etc.) in external requests.
+7. After finishing: commit + push to the session branch.
+
+## Pipeline (every video)
+```
+node studio/cli.mjs catalog                # what exists (looks, decors, props, fx, acts)
+# write studio/stories/<name>.json         # see stories/demo.json + STORY_FORMAT.md
+node studio/cli.mjs validate studio/stories/<name>.json
+node studio/cli.mjs stills   studio/stories/<name>.json 1 5 9 14 ...   # -> out/<name>/stills/sheet.png  (send to user)
+node studio/cli.mjs render   studio/stories/<name>.json                # -> out/<name>/*.mp4 + qa_sheet.png + ZIP + README
+```
+Long renders (>100 s) must run in the background (`nohup … &`) and be polled with short waits (tool limit is 120 s).
+
+## Reference-video workflow
+1. Analyse the reference (ffmpeg frames → contact sheets). 2. Write the beat sheet (timestamps → what happens).
+3. Pick decor/looks/fx from the catalog that give it a *new look* but the *same idea*. 4. Write the story JSON. 5. validate → stills → show user → render on go-ahead.
+
+## Extending the engine (when the catalog lacks something)
+- New decor → `library/decors.js` (`bg`, optional `fg`, `pal`, `ground`). New prop → `library/props.js`. New effect → `library/fx.js` + `FX_INFO`. New look → `library/characters.js`.
+- New pose → `engine/figure.js` `POSE`, then add the act in `engine/runtime.js` (`ACTS`, `DEF_DUR`).
+- After any engine edit: run `gallery` and `stills` on `stories/demo.json` to prove nothing broke.
+- Everything must stay deterministic: `frame(n)` may depend only on `n` (parallel segments are rendered by separate browsers).
+
+## Quality checklist before saying "done"
+- ffprobe printed by `render` shows 1080×1920, 60/1, yuv420p, expected frame count, no audio.
+- `qa_sheet.png` viewed (Read it). Mention honestly: foot-sliding / hand-contact were **not** checked frame-by-frame unless you did.
