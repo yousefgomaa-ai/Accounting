@@ -1,0 +1,682 @@
+{
+ "title": "waiting_vs_acting",
+ "handle": "@Two_PathsStories",
+ "fps": 60,
+ "characters": {
+  "hero": {
+   "look": "hero_white",
+   "acc": [
+    "scarf"
+   ],
+   "scarfColor": [
+    255,
+    200,
+    90
+   ]
+  },
+  "waiter": {
+   "look": "ghost_grey"
+  },
+  "pass": {
+   "look": "crowd_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "door",
+   "duration": 5.0,
+   "decor": "dark_stage",
+   "camera": {
+    "x": 2.0,
+    "y": 1.45,
+    "zoom": [
+     [
+      0,
+      215
+     ],
+     [
+      5,
+      250
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "door",
+     "x": 4.2,
+     "y": 0,
+     "label": "CHANCE",
+     "w": 1.7,
+     "h": 2.8
+    }
+   ],
+   "actors": [
+    {
+     "id": "w",
+     "char": "waiter",
+     "x": 0.5,
+     "face": 1,
+     "tag": {
+      "text": "WAITING",
+      "color": "#9aa0b8"
+     },
+     "steps": [
+      {
+       "act": "think",
+       "dur": 5
+      }
+     ]
+    },
+    {
+     "id": "hero",
+     "char": "hero",
+     "x": 1.9,
+     "face": 1,
+     "rim": {
+      "color": [
+       255,
+       240,
+       200
+      ],
+      "a": 0.5
+     },
+     "tag": {
+      "text": "ACTING",
+      "color": "#ffc85a",
+      "glow": "rgba(255,200,90,.9)"
+     },
+     "steps": [
+      {
+       "act": "point",
+       "dur": 2.4
+      },
+      {
+       "act": "crouch",
+       "dur": 2.6
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "lightning",
+     "t": 3.4
+    },
+    {
+     "type": "quake",
+     "t": 3.4,
+     "dur": 0.8,
+     "amp": 0.05
+    }
+   ],
+   "labels": [
+    {
+     "t": 0.3,
+     "dur": 3.3,
+     "text": "THE SAME DOOR",
+     "color": "#ffc85a"
+    }
+   ]
+  },
+  {
+   "id": "compare",
+   "duration": 20.6,
+   "transition": "flash",
+   "panels": [
+    {
+     "decor": "ice_mountain",
+     "camera": {
+      "x": 5.8,
+      "y": 1.35,
+      "zoom": 172
+     },
+     "props": [
+      {
+       "type": "door",
+       "x": 6.2,
+       "y": 0,
+       "label": "CHANCE"
+      },
+      {
+       "type": "tree",
+       "x": 1.5,
+       "y": 0,
+       "s": 1.0
+      }
+     ],
+     "actors": [
+      {
+       "id": "w",
+       "char": "waiter",
+       "x": -2,
+       "tag": {
+        "text": "WAITING",
+        "color": "#9aa0b8"
+       },
+       "steps": [
+        {
+         "act": "walk",
+         "to": 4.9,
+         "speed": 2.0
+        },
+        {
+         "act": "sit",
+         "dur": 2.5
+        },
+        {
+         "act": "think",
+         "dur": 1.8
+        },
+        {
+         "act": "wave",
+         "dur": 1.0
+        },
+        {
+         "act": "idle",
+         "dur": 0.5
+        },
+        {
+         "act": "sit",
+         "dur": 3.0
+        },
+        {
+         "act": "think",
+         "dur": 1.5
+        },
+        {
+         "act": "crouch",
+         "dur": 1.5
+        },
+        {
+         "act": "sit",
+         "dur": 6
+        }
+       ]
+      },
+      {
+       "id": "p1",
+       "char": "pass",
+       "x": 14,
+       "face": -1,
+       "steps": [
+        {
+         "act": "walk",
+         "to": -12,
+         "speed": 1.25,
+         "at": 5.5
+        }
+       ]
+      },
+      {
+       "id": "p2",
+       "char": "pass",
+       "x": 14,
+       "face": -1,
+       "steps": [
+        {
+         "act": "walk",
+         "to": -12,
+         "speed": 1.25,
+         "at": 9.5
+        }
+       ]
+      },
+      {
+       "id": "p3",
+       "char": "pass",
+       "x": 14,
+       "face": -1,
+       "steps": [
+        {
+         "act": "walk",
+         "to": -12,
+         "speed": 1.25,
+         "at": 13.5
+        }
+       ]
+      },
+      {
+       "id": "p4",
+       "char": "pass",
+       "x": 14,
+       "face": -1,
+       "steps": [
+        {
+         "act": "walk",
+         "to": -12,
+         "speed": 1.25,
+         "at": 17.0
+        }
+       ]
+      }
+     ],
+     "fx": []
+    },
+    {
+     "decor": "dark_stage",
+     "camera": {
+      "follow": "hero",
+      "lead": 0.6,
+      "y": 1.5,
+      "yFollow": 0.9,
+      "zoom": 195
+     },
+     "props": [
+      {
+       "type": "stairs",
+       "x0": 6.0,
+       "x1": 16.5,
+       "y0": 0,
+       "y1": 5.0,
+       "n": 21
+      },
+      {
+       "type": "platform",
+       "x0": 16.5,
+       "x1": 24,
+       "y": 5.0
+      },
+      {
+       "type": "door",
+       "x": 20.0,
+       "y": 5.0,
+       "label": "CHANCE",
+       "openT": 19.49
+      }
+     ],
+     "actors": [
+      {
+       "id": "hero",
+       "char": "hero",
+       "x": -3,
+       "rim": {
+        "color": [
+         255,
+         240,
+         200
+        ],
+        "a": 0.55
+       },
+       "tag": {
+        "text": "ACTING",
+        "color": "#ffc85a",
+        "glow": "rgba(255,200,90,.9)"
+       },
+       "until": 20.37,
+       "steps": [
+        {
+         "act": "run",
+         "to": 8,
+         "speed": 3.2
+        },
+        {
+         "act": "slip",
+         "dur": 0.6
+        },
+        {
+         "act": "jump",
+         "to": 3,
+         "dur": 1.0,
+         "h": 0.4
+        },
+        {
+         "act": "kneel",
+         "dur": 0.6
+        },
+        {
+         "act": "run",
+         "to": 11,
+         "speed": 3.4
+        },
+        {
+         "act": "slip",
+         "dur": 0.6
+        },
+        {
+         "act": "jump",
+         "to": 6,
+         "dur": 1.1,
+         "h": 0.4
+        },
+        {
+         "act": "kneel",
+         "dur": 0.7
+        },
+        {
+         "act": "run",
+         "to": 14,
+         "speed": 3.5
+        },
+        {
+         "act": "slip",
+         "dur": 0.7
+        },
+        {
+         "act": "jump",
+         "to": 8,
+         "dur": 1.2,
+         "h": 0.5
+        },
+        {
+         "act": "kneel",
+         "dur": 0.7
+        },
+        {
+         "act": "crouch",
+         "dur": 0.6
+        },
+        {
+         "act": "run",
+         "to": 16.2,
+         "speed": 3.8
+        },
+        {
+         "act": "jump",
+         "to": 17.6,
+         "dur": 0.6,
+         "h": 0.9,
+         "flip": 1
+        },
+        {
+         "act": "run",
+         "to": 19.6,
+         "speed": 3.6
+        },
+        {
+         "act": "hold",
+         "dur": 1.0
+        },
+        {
+         "act": "run",
+         "to": 20.6,
+         "speed": 3.0
+        }
+       ]
+      }
+     ],
+     "fx": [
+      {
+       "type": "quake",
+       "t": 0.2,
+       "dur": 20.522939087915866,
+       "amp": 0.03
+      },
+      {
+       "type": "embers",
+       "t": 0,
+       "dur": 20.522939087915866
+      },
+      {
+       "type": "boulder",
+       "t": 2.89,
+       "T": 0.55,
+       "x0": 10.9,
+       "y0": 11,
+       "x1": 8.9,
+       "y1": 1.43,
+       "r": 0.8
+      },
+      {
+       "type": "lightning",
+       "t": 3.54
+      },
+      {
+       "type": "boulder",
+       "t": 7.44,
+       "T": 0.55,
+       "x0": 13.9,
+       "y0": 11,
+       "x1": 11.9,
+       "y1": 2.86,
+       "r": 0.8
+      },
+      {
+       "type": "lightning",
+       "t": 8.09
+      },
+      {
+       "type": "boulder",
+       "t": 12.13,
+       "T": 0.55,
+       "x0": 16.9,
+       "y0": 11,
+       "x1": 14.9,
+       "y1": 4.29,
+       "r": 0.8
+      },
+      {
+       "type": "lightning",
+       "t": 12.78
+      },
+      {
+       "type": "speed",
+       "t": 15.88,
+       "dur": 2.4
+      },
+      {
+       "type": "burst",
+       "t": 19.54,
+       "x": 20.0,
+       "y": 6.2,
+       "scale": 1.5,
+       "dur": 1.3
+      },
+      {
+       "type": "flash",
+       "t": 19.59
+      }
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "t": 0.2,
+     "dur": 20.2,
+     "text": "WAITING",
+     "x": 270,
+     "y": 300,
+     "color": "#c8cde6",
+     "size": 78
+    },
+    {
+     "t": 0.2,
+     "dur": 20.2,
+     "text": "ACTING",
+     "x": 810,
+     "y": 300,
+     "color": "#ffc85a",
+     "size": 78
+    },
+    {
+     "t": 4.0,
+     "dur": 2.2,
+     "text": "DAY 1",
+     "x": 270,
+     "y": 480,
+     "color": "#F5F6FA",
+     "size": 64
+    },
+    {
+     "t": 8.2,
+     "dur": 2.2,
+     "text": "DAY 100",
+     "x": 270,
+     "y": 480,
+     "color": "#F5F6FA",
+     "size": 64
+    },
+    {
+     "t": 12.4,
+     "dur": 2.2,
+     "text": "YEAR 5",
+     "x": 270,
+     "y": 480,
+     "color": "#F5F6FA",
+     "size": 64
+    },
+    {
+     "t": 16.6,
+     "dur": 3.0,
+     "text": "STILL WAITING\u2026",
+     "x": 270,
+     "y": 480,
+     "color": "#ff6a6a",
+     "size": 58
+    }
+   ]
+  },
+  {
+   "id": "through",
+   "duration": 10.0,
+   "decor": "sunset_field",
+   "transition": "flash",
+   "camera": {
+    "follow": "hero",
+    "lead": 1.0,
+    "y": 1.25,
+    "zoom": [
+     [
+      0,
+      300
+     ],
+     [
+      2.6,
+      300
+     ],
+     [
+      3.4,
+      330
+     ],
+     [
+      10,
+      160
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "car",
+     "x": 7.2,
+     "y": 0
+    },
+    {
+     "type": "villa",
+     "x": 11.8,
+     "y": 0
+    }
+   ],
+   "actors": [
+    {
+     "id": "hero",
+     "char": "hero",
+     "x": -4,
+     "rim": {
+      "color": [
+       255,
+       220,
+       160
+      ],
+      "a": 0.4
+     },
+     "steps": [
+      {
+       "act": "run",
+       "to": 2.5,
+       "speed": 3.6
+      },
+      {
+       "act": "jump",
+       "to": 4.6,
+       "dur": 0.7,
+       "h": 1.2,
+       "flip": 1
+      },
+      {
+       "act": "land",
+       "to": 5.2,
+       "dur": 0.6
+      },
+      {
+       "act": "hold",
+       "dur": 0.4
+      },
+      {
+       "act": "celebrate",
+       "dur": 2.2
+      },
+      {
+       "act": "jump",
+       "to": 5.2,
+       "dur": 0.8,
+       "h": 1.3,
+       "flip": 1
+      },
+      {
+       "act": "celebrate",
+       "dur": 4
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "speed",
+     "t": 0.2,
+     "dur": 1.4
+    },
+    {
+     "type": "burst",
+     "t": 2.95,
+     "x": 5.1,
+     "y": 0.5,
+     "scale": 1.1,
+     "dur": 0.9
+    },
+    {
+     "type": "confetti",
+     "t": 2.95,
+     "dur": 3.5
+    },
+    {
+     "type": "impact",
+     "t": 2.95,
+     "x": 5.1,
+     "y": 0,
+     "scale": 1.2
+    },
+    {
+     "type": "quake",
+     "t": 2.9,
+     "dur": 0.5,
+     "amp": 0.06
+    },
+    {
+     "type": "impact",
+     "t": 6.2,
+     "x": 5.2,
+     "y": 0,
+     "scale": 1.2
+    },
+    {
+     "type": "confetti",
+     "t": 6.2,
+     "dur": 3
+    },
+    {
+     "type": "flash",
+     "t": 6.1
+    }
+   ],
+   "labels": [
+    {
+     "t": 3.3,
+     "dur": 2.8,
+     "text": "ACTION OPENS DOORS",
+     "color": "#ffc85a",
+     "y": 380,
+     "size": 78
+    }
+   ]
+  }
+ ]
+}
