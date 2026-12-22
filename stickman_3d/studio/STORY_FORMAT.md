@@ -15,6 +15,9 @@
   }]
 }
 ```
+* Actor extras: `"tag": "MONEY"` (name floating over the head, follows it), `"crowd": 30, "spacing": 0.8` (identical followers — give them one `steps` list and a look like `crowd_shadow`), `"rim": {"color":[255,255,255],"a":0.5}` (backlight halo).
+* Camera: `yFollow` (0–1, default 0.35) = how much the camera rises with the actor — use ~0.9 on stairs.
+* FX `burst` = blinding light burst with rays (climax). Decor `dark_stage` = curtains + spotlight (pair with `stairs`).
 * Units: metres, **y up**, x right. Feet stand on `groundH` (0 for ground decors; platforms/stairs/columns/crates are solid; void_night has no floor → actors need platforms).
 * Actor `steps` run in order; each starts where the previous ended. `at` (optional) idles until that time. Acts: see `catalog` (walk, run, jump(flip,h), land, kneel, crouch, sit, slip, celebrate, wave, point, think, hold, idle).
 * Time inside a scene is *content time* (affected by `slowmo`). A prop with `"fall": t` drops away from time t.

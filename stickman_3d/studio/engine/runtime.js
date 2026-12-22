@@ -8,6 +8,13 @@ import { worldFx, screenFx, quakeAmp } from '../library/fx.js';
 const { W, H, CAM, clamp, lerp, rm, eIO, bump, keys } = C;
 const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6 };
 
+function expandCrowd(actors) {
+  const out = []; for (const a of actors) {
+    if (!a.crowd) { out.push(a); continue; }
+    const first = (a.steps || []).find(s => s.to != null), dir = a.face ?? (first ? Math.sign(first.to - (a.x ?? 0)) || 1 : 1), sp = a.spacing ?? 0.9;
+    for (let i = 0; i < a.crowd; i++) { const off = -dir * i * sp * (0.75 + 0.5 * ((Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1 + 1) % 1), c = JSON.parse(JSON.stringify(a)); delete c.crowd; delete c.tag; c.id = a.id + '#' + i; c.x = (a.x ?? 0) + off; c.z = (a.z ?? 0) - 1 - (i % 3); c.scale = (a.scale || 1) * (0.94 + 0.1 * (((Math.sin(i * 7.7) * 999) % 1 + 1) % 1)); c.fog = a.fog ?? (0.7 + 0.12 * (i % 3)); c.crowdMember = true; for (const s of c.steps || []) if (s.to != null) s.to += off; out.push(c); }
+  } return out;
+}
 function compileActor(a, chars, scene) {
   const segs = []; let x = a.x ?? 0, face = a.face ?? 1, tc = 0;
   for (const st of a.steps || []) {
@@ -19,7 +26,7 @@ function compileActor(a, chars, scene) {
     segs.push({ a: tc, b: tc + Math.max(dur, 0.001), act, x0: x, x1: to, face, st }); tc += Math.max(dur, 0.001); x = to;
   }
   const spec = chars[a.char] || a.char || a.look; if (!spec) throw new Error(`actor "${a.id}" has no char`);
-  return { id: a.id, look: resolveLook(typeof spec === 'string' && !chars[spec] ? { look: spec } : spec), x0: a.x ?? 0, face0: a.face ?? 1, segs, k: a.scale || 1, thin: a.thin, z: a.z ?? 0, fog: a.fog, visibleFrom: a.from, visibleTo: a.until };
+  return { id: a.id, tag: a.tag, rim: a.rim, crowdMember: a.crowdMember, look: resolveLook(typeof spec === 'string' && !chars[spec] ? { look: spec } : spec), x0: a.x ?? 0, face0: a.face ?? 1, segs, k: a.scale || 1, thin: a.thin, z: a.z ?? 0, fog: a.fog, visibleFrom: a.from, visibleTo: a.until };
 }
 const ACTS = new Set(['idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold']);
 
@@ -29,7 +36,7 @@ export function createRenderer(story, canvas) {
     const o = { ...sc };
     if (!DECORS[sc.decor]) throw new Error(`scene "${sc.id}": unknown decor "${sc.decor}" (known: ${Object.keys(DECORS).join(', ')})`);
     for (const p of sc.props || []) if (!PROPS[p.type]) throw new Error(`scene "${sc.id}": unknown prop "${p.type}" (known: ${Object.keys(PROPS).join(', ')})`);
-    o.props = sc.props || []; o.fxl = sc.fx || []; o.slow = o.fxl.filter(f => f.type === 'slowmo'); o.actors = (sc.actors || []).map(a => compileActor(a, chars, sc));
+    o.props = sc.props || []; o.fxl = sc.fx || []; o.slow = o.fxl.filter(f => f.type === 'slowmo'); o.actors = expandCrowd(sc.actors || []).map(a => compileActor(a, chars, sc));
     o.solids = o.props.filter(p => PROPS[p.type].solid).map(p => ({ ...PROPS[p.type].solid(p), p })); return o;
   }
   let acc = 0; const scenes = story.scenes.map(sc => {
@@ -78,9 +85,11 @@ export function createRenderer(story, canvas) {
       PROPS[p.type].draw(p, ct, D.pal); g.restore();
     }
     for (const A of [...sc.actors].sort((a, b) => a.z - b.z)) {
+      if (Math.abs(st[A.id].x - CAM.x) > C.VIEW.cx / CAM.s + 2.2) continue;
       if ((A.visibleFrom != null && ct < A.visibleFrom) || (A.visibleTo != null && ct >= A.visibleTo)) continue; const r = st[A.id]; if (r.y < -20) continue; C.glow(r.x, r.y + 1.0, 1.3, [255, 255, 255], 0.07);
       g.save(); if (r.ang) { g.translate(r.x, r.y + 0.9 * A.k); g.rotate(-r.ang * r.face); g.translate(-r.x, -(r.y + 0.9 * A.k)); }
-      drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: A.look, thin: A.thin, fog: A.fog, speed: r.speed, t: ct }); g.restore();
+      drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: A.look, thin: A.thin, fog: A.fog, speed: r.speed, t: ct, rim: A.rim }); g.restore();
+      if (A.tag) { const T = typeof A.tag === 'string' ? { text: A.tag } : A.tag, a0 = clamp((ct - (T.from ?? 0)) / 0.3); if (a0 > 0 && !(T.until != null && ct > T.until)) { const sz = T.size ?? 0.3, ty = r.y + 1.95 * A.k * (A.look.scale || 1) + 0.12 + (r.y - heightAt(sc, r.x, ct)) * 0; g.save(); g.globalAlpha = a0; g.translate(r.x, ty); g.scale(sz / 100, -sz / 100); g.font = '100px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#000'; g.shadowColor = T.glow || 'rgba(0,0,0,.8)'; g.shadowBlur = 40; g.strokeText(T.text, 0, 0); g.shadowBlur = 0; g.fillStyle = T.color || '#F5F6FA'; g.fillText(T.text, 0, 0); g.restore(); } }
     }
     worldFx(sc.fxl, ct); if (D.fg) D.fg(ct, sc.decorParams || {});
     screenFx(sc.fxl, ct);

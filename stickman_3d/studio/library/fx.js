@@ -1,7 +1,7 @@
 // EFFECTS. Scene "fx" entries use scene-content time (seconds). Types: quake, boulder, impact, lightning, speed, embers, flash, confetti, shockwave, slowmo(handled in runtime)
 import { g, W, H, CAM, setLayer, screen, R, glow, glowSprite, rnd, rgb, lerp, clamp, rm, eIO } from '../engine/core.js';
 export const FX_INFO = {
-  quake: 'camera shake: {t,dur,amp(0.02-0.12)}', boulder: 'falling fire rock + impact: {t,T(fall time),x0,y0,x1,y1,r}', impact: 'ground hit flash/ring/dust/sparks: {t,x,y,scale}',
+  burst: 'blinding light burst with rays: {t,x,y,scale,dur}', quake: 'camera shake: {t,dur,amp(0.02-0.12)}', boulder: 'falling fire rock + impact: {t,T(fall time),x0,y0,x1,y1,r}', impact: 'ground hit flash/ring/dust/sparks: {t,x,y,scale}',
   lightning: 'sky bolt + screen flash: {t}', speed: 'horizontal speed lines: {t,dur}', embers: 'rising sparks overlay: {t,dur}', flash: 'full-screen flash: {t,color?}', confetti: 'celebration confetti: {t,dur}', shockwave: 'expanding ring: {t,x,y,scale}',
   slowmo: 'content slows: {t,dur,speed(0.1-0.9)} (t,dur in screen seconds)',
 };
@@ -26,6 +26,7 @@ export function worldFx(list, t) {
   for (const f of list) {
     if (f.type === 'boulder') boulderDraw(t, f);
     else if (f.type === 'impact') impactDraw(t, f.t, f.x, f.y, f.scale || 1);
+    else if (f.type === 'burst') { const D = f.dur || 1.1, dt = t - f.t; if (dt > -0.02 && dt < D) { const u = clamp(dt / D), sc = f.scale || 1, fade = 1 - u; glow(f.x, f.y, (3 + 9 * u) * sc, [255, 246, 222], 0.95 * fade); g.save(); g.globalCompositeOperation = 'lighter'; g.translate(f.x, f.y); for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + rnd(i) * 0.25, r0 = (0.25 + 1.4 * u) * sc, r1 = r0 + (2 + 5 * rnd(i + 4)) * sc * Math.sqrt(u + 0.05); g.strokeStyle = `rgba(255,238,200,${0.75 * fade})`; g.lineWidth = (0.05 + 0.07 * rnd(i + 9)) * sc * fade; g.lineCap = 'round'; g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke(); } g.strokeStyle = `rgba(255,250,235,${0.8 * fade})`; g.lineWidth = 0.1 * sc * fade; g.beginPath(); g.arc(0, 0, (0.5 + 5 * u) * sc, 0, 7); g.stroke(); g.restore(); } }
     else if (f.type === 'shockwave') { const dt = t - f.t; if (dt > 0 && dt < 1.2) { g.save(); g.strokeStyle = `rgba(255,235,190,${0.9 * (1 - dt / 1.2)})`; g.lineWidth = 0.1 * (f.scale || 1); g.beginPath(); g.ellipse(f.x, f.y, dt * 9 * (f.scale || 1), dt * 2.6 * (f.scale || 1), 0, 0, 7); g.stroke(); g.restore(); } }
   }
 }
@@ -34,6 +35,7 @@ export function quakeAmp(list, t) {
   let a = 0; for (const f of list) {
     if (f.type === 'quake') { if (t >= f.t && t < f.t + f.dur) a = Math.max(a, (f.amp || 0.05) * Math.min(1, (t - f.t) / 0.2) * Math.min(1, (f.t + f.dur - t) / 0.4)); }
     else if (f.type === 'boulder') { const d = t - (f.t + f.T); if (d > 0 && d < 1.2) a += 0.14 * Math.exp(-d * 7); }
+    else if (f.type === 'burst') { const d = t - f.t; if (d > 0 && d < 1.2) a += 0.09 * (f.scale || 1) * Math.exp(-d * 5); }
     else if (f.type === 'impact' || f.type === 'shockwave') { const d = t - f.t; if (d > 0 && d < 1.2) a += 0.1 * (f.scale || 1) * Math.exp(-d * 6); }
   } return a;
 }

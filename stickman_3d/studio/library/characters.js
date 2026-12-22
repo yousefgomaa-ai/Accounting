@@ -14,6 +14,8 @@ export const LOOKS = {
   rival_red:    { name: 'Rival – Red', pal: P([70, 8, 14], [170, 30, 40], [255, 120, 120], [230, 120, 120], [90, 14, 22], '#1a0206'), acc: ['scarf'], scarfColor: [20, 20, 28] },
   ghost_grey:   { name: 'Quitter – Grey', pal: P([66, 68, 78], [112, 115, 128], [168, 172, 186], [150, 154, 168], [70, 72, 84], '#0a0a10') },
   robot_steel:  { name: 'Robot – Steel', pal: P([70, 78, 92], [150, 162, 182], [225, 235, 250], [190, 200, 216], [76, 84, 100], '#06080c'), acc: ['glasses'] },
+  crowd_shadow: { name: 'Crowd – Shadow + Red Headband', pal: P([22, 24, 34], [48, 52, 72], [92, 98, 128], [58, 62, 84], [14, 16, 26], '#020207'), acc: ['headband'], hatColor: [210, 30, 40] },
+  crowd_white:  { name: 'Crowd – Grey + Headband', pal: P([96, 100, 118], [170, 174, 190], [225, 228, 240], [190, 194, 208], [96, 100, 118]), acc: ['headband'], hatColor: [60, 90, 200] },
   student:      { name: 'Student – Cap', pal: P([40, 70, 120], [80, 130, 200], [170, 205, 245], [244, 224, 190], [140, 116, 86], '#050810'), acc: ['cap'], hatColor: [220, 70, 50] },
   geek:         { name: 'Geek – Glasses', pal: P([60, 90, 60], [110, 160, 110], [190, 230, 190], [244, 224, 190], [140, 116, 86], '#050a05'), acc: ['glasses'] },
 };

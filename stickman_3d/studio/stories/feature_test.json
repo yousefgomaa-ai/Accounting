@@ -1,0 +1,166 @@
+{
+ "title": "feature_test",
+ "handle": "@Two_PathsStories",
+ "fps": 60,
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  },
+  "doubt": {
+   "look": "rival_red"
+  },
+  "crowd": {
+   "look": "crowd_shadow"
+  }
+ },
+ "scenes": [
+  {
+   "id": "crowd",
+   "duration": 6,
+   "decor": "dark_stage",
+   "camera": {
+    "follow": "hero",
+    "lead": 0.9,
+    "y": 1.35,
+    "zoom": 210
+   },
+   "actors": [
+    {
+     "id": "hero",
+     "char": "hero",
+     "x": -2,
+     "rim": {
+      "color": [
+       255,
+       255,
+       255
+      ],
+      "a": 0.5
+     },
+     "tag": {
+      "text": "ONE",
+      "color": "#ffffff"
+     },
+     "steps": [
+      {
+       "act": "walk",
+       "to": 10,
+       "speed": 1.5
+      }
+     ]
+    },
+    {
+     "id": "crowd",
+     "char": "crowd",
+     "x": 9,
+     "face": -1,
+     "crowd": 28,
+     "spacing": 0.75,
+     "steps": [
+      {
+       "act": "walk",
+       "to": -30,
+       "speed": 1.7
+      }
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "t": 0.3,
+     "dur": 2.5,
+     "text": "DON'T FOLLOW",
+     "color": "#ffc85a"
+    }
+   ]
+  },
+  {
+   "id": "stairs",
+   "duration": 6.5,
+   "decor": "dark_stage",
+   "camera": {
+    "follow": "hero",
+    "lead": 0.8,
+    "y": 1.7,
+    "zoom": 190
+   },
+   "props": [
+    {
+     "type": "stairs",
+     "x0": 0,
+     "x1": 14,
+     "y0": 0,
+     "y1": 7,
+     "n": 28
+    }
+   ],
+   "actors": [
+    {
+     "id": "hero",
+     "char": "hero",
+     "x": -1,
+     "rim": {
+      "color": [
+       190,
+       170,
+       255
+      ],
+      "a": 0.6
+     },
+     "tag": {
+      "text": "DISCIPLINE",
+      "color": "#ffffff"
+     },
+     "steps": [
+      {
+       "act": "run",
+       "to": 13.6,
+       "speed": 2.7
+      },
+      {
+       "act": "celebrate",
+       "dur": 2
+      }
+     ]
+    },
+    {
+     "id": "doubt",
+     "char": "doubt",
+     "x": -5,
+     "tag": {
+      "text": "DOUBT",
+      "color": "#ff5a6a"
+     },
+     "steps": [
+      {
+       "act": "run",
+       "to": 11,
+       "speed": 2.4
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "burst",
+     "t": 5.2,
+     "x": 13.9,
+     "y": 7.1,
+     "scale": 1.3,
+     "dur": 1.2
+    },
+    {
+     "type": "speed",
+     "t": 0.3,
+     "dur": 4.5
+    },
+    {
+     "type": "quake",
+     "t": 5.2,
+     "dur": 0.6,
+     "amp": 0.05
+    }
+   ]
+  }
+ ]
+}

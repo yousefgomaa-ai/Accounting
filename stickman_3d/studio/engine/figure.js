@@ -23,6 +23,7 @@ export function drawFig(P, o) {
   const arms = P.hands.map(h => ik2(sh[0], sh[1], X(h[0]), Y(h[1]), 0.32 * k, 0.31 * k, -fc)), legs = P.feet.map((f, i) => ik2(hip[0] + fc * (i ? 0.02 : -0.02) * k, hip[1], X(f[0]), Y(f[1]), 0.43 * k, 0.43 * k, fc));
   const shoe = look.shoe ? { ...SHOE, ...look.shoe } : SHOE;
   const foot = (e, dm) => { const ax = e.end[0] - fc * 0.02 * k, ay = e.end[1] + 0.005 * k; tube([ax, ay], [ax + fc * 0.17 * k, ay - 0.012 * k], 0.085 * k * Math.max(th, 0.8), { ...shoe }, ex, dm); };
+  if (o.rim) { const rc = o.rim.color || [255, 255, 255], ra = o.rim.a ?? 0.5; C.glow(chest[0], chest[1] - 0.2 * k, 1.5 * k, rc, ra * 0.55); C.glow(head[0], head[1], 0.6 * k, rc, ra * 0.8); }
   if (acc.includes('cape')) { const st = clamp((o.speed || 0) / 3.2), L = (0.32 + 0.55 * st) * k, w = Math.sin((o.t || 0) * 9) * 0.05 * k * (0.4 + st), cc = look.capeColor || [200, 30, 45]; C.poly([[sh[0], sh[1] + 0.04 * k], [sh[0] - fc * L, sh[1] - 0.25 * k + w], [hip[0] - fc * (L * 0.8), hip[1] - 0.2 * k - w], [hip[0], hip[1] + 0.1 * k]], rgb(cc.map(q => q * 0.9))); g.strokeStyle = pal.o; g.lineWidth = ex; g.lineJoin = 'round'; g.stroke(); }
   tube(hip, legs[1].mid, 0.115 * k * th, pal, ex, 0.78 * fg); tube(legs[1].mid, legs[1].end, 0.1 * k * th, pal, ex, 0.78 * fg); foot(legs[1], 0.78 * fg);
   tube(sh, arms[1].mid, 0.095 * k * th, pal, ex, 0.78 * fg); tube(arms[1].mid, arms[1].end, 0.085 * k * th, pal, ex, 0.78 * fg);
@@ -37,6 +38,7 @@ export function drawFig(P, o) {
   if (acc.includes('glasses')) { const p = at(0.02, 0.11); C.circ(p[0], p[1], 0.05 * k, '#0a0a10'); C.lin(p[0], p[1], at(0.03, -0.12)[0], at(0.03, -0.12)[1], 0.018 * k, '#0a0a10'); C.circ(p[0] - fw[0] * 0.012 * k + hd[0] * 0.015 * k, p[1] + 0.015 * k, 0.018 * k, 'rgba(255,255,255,.6)'); }
   if (acc.includes('tophat')) { const hc = look.hatColor || [20, 20, 28], c0 = at(0.135, 0), q = (u, v) => at(0.135 + u, v); C.poly([q(0, -0.2), q(0, 0.2), q(0.03, 0.2), q(0.03, -0.2)], rgb(hc)); C.poly([q(0.03, -0.12), q(0.03, 0.12), q(0.27, 0.11), q(0.27, -0.11)], rgb(hc)); C.poly([q(0.04, -0.12), q(0.04, 0.12), q(0.075, 0.12), q(0.075, -0.12)], rgb(look.hatBand || [200, 40, 50])); void c0; }
   if (acc.includes('crown')) { const q = (u, v) => at(0.13 + u, v); C.poly([q(0, -0.1), q(0, 0.1), q(0.1, 0.11), q(0.06, 0.05), q(0.12, 0.0), q(0.06, -0.05), q(0.1, -0.11)], 'rgb(255,205,80)'); g.strokeStyle = '#6a4a10'; g.lineWidth = ex * 0.6; g.stroke(); }
+  if (acc.includes('headband')) { const hc = look.hatColor || [210, 30, 40], q = (u, v) => at(0.03 + u, v), w = Math.sin((o.t || 0) * 9 + (o.x || 0)) * 0.03 * k * (0.5 + clamp((o.speed || 0) / 3)); C.poly([q(0, -0.158), q(0, 0.158), q(0.05, 0.158), q(0.05, -0.158)], rgb(hc)); C.poly([q(0.0, -0.15), q(-0.05, -0.3 - w / k), q(0.05, -0.27 - w / k), q(0.05, -0.15)], rgb(hc)); }
   if (acc.includes('cap')) { const hc = look.hatColor || [200, 40, 50], q = (u, v) => at(0.1 + u, v); C.poly([q(0, -0.16), q(0.07, -0.16), q(0.12, 0), q(0.1, 0.15), q(0.0, 0.2)], rgb(hc)); C.poly([q(0.02, 0.1), q(0.03, 0.27), q(0.0, 0.27)], rgb(hc.map(q2 => q2 * 0.7))); }
   return { head, chest, hip, sh, arms, legs };
 }
