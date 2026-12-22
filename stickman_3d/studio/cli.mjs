@@ -5,9 +5,12 @@
 //   stills <story.json> t1 t2..  PNG stills + contact sheet in out/<name>/stills  (ALWAYS do this before rendering)
 //   render <story.json>          full render (parallel), ffprobe verify, QA sheet, ZIP + README  -> out/<name>/
 //   gallery                      render PNG thumbnails of every decor and look -> out/catalog/
-import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { spawn, spawnSync } from 'child_process'; import os from 'os';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
-const here = path.dirname(new URL(import.meta.url).pathname), assets = path.join(here, '..', 'assets');
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { spawn, spawnSync } from 'child_process'; import os from 'os'; import { fileURLToPath } from 'url';
+const self = fileURLToPath(import.meta.url), here = path.dirname(self);
+let _pw; function pw() { if (_pw) return _pw; for (const b of [import.meta.url, 'file:///opt/node22/lib/node_modules/x.js']) { try { return (_pw = createRequire(b)('playwright')); } catch { } } console.error('Playwright مش متسطّب. شغّل في مجلد studio:  npm install  ثم  npx playwright install chromium'); process.exit(5); }
+const chromium = { launch: o => pw().chromium.launch(o) };
+const PY = process.platform === 'win32' ? 'python' : 'python3';
+const assets = path.join(here, '..', 'assets');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.png': 'image/png' };
 async function serve() {
   const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); const f = u.startsWith('/assets/') ? path.join(assets, u.slice(8)) : path.join(here, u); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream' }); r.end(d); } }); });
@@ -39,7 +42,7 @@ ims=[Image.open(f['p']).convert('RGB').resize((w,h)) for f in fs]; rows=(len(ims
 s=Image.new('RGB',(w*cols,h*rows))
 for i,im in enumerate(ims):
     ImageDraw.Draw(im).text((8,44),fs[i]['l'],fill=(255,200,90)); s.paste(im,((i%cols)*w,(i//cols)*h))
-s.save(out)`; const r = spawnSync('python3', ['-c', py, JSON.stringify(files), out, String(cols), String(w)]); if (r.status) console.error(String(r.stderr)); }
+s.save(out)`; const r = spawnSync(PY, ['-c', py, JSON.stringify(files), out, String(cols), String(w)]); if (r.status || r.error) console.error('(contact sheet skipped: needs python + pillow)'); }
 
 if (cmd === 'catalog') {
   const { LOOKS } = await import('./library/characters.js'), { DECORS } = await import('./library/decors.js'), { PROPS } = await import('./library/props.js'), { FX_INFO } = await import('./library/fx.js');
@@ -56,14 +59,14 @@ if (cmd === 'catalog') {
   const f = path.resolve(args[0]), nm = nameOf(f), dir = path.join(here, 'out', nm), N = Math.max(1, Math.min(os.cpus().length, +(process.env.JOBS || 4))); fs.mkdirSync(path.join(dir, 'seg'), { recursive: true });
   let nf; await withStory(f, async port => { const [b, p] = await openPage(port, 'player.html', storyUrl(f)); nf = await p.evaluate(() => window.NFRAMES); await b.close(); });
   const per = Math.ceil(nf / N), jobs = []; console.log(`${nm}: ${nf} frames (${(nf / 60).toFixed(1)}s) in ${N} jobs`);
-  for (let i = 0; i < N; i++) { const a = i * per, z = Math.min(nf, a + per); if (a >= z) break; const o = path.join(dir, 'seg', `s${i}.mp4`); jobs.push(new Promise(res => { const c = spawn('node', [new URL(import.meta.url).pathname, '_seg', f, o, String(a), String(z)], { stdio: 'inherit' }); c.on('close', code => res([code, o])); })); }
+  for (let i = 0; i < N; i++) { const a = i * per, z = Math.min(nf, a + per); if (a >= z) break; const o = path.join(dir, 'seg', `s${i}.mp4`); jobs.push(new Promise(res => { const c = spawn('node', [self, '_seg', f, o, String(a), String(z)], { stdio: 'inherit' }); c.on('close', code => res([code, o])); })); }
   const done = await Promise.all(jobs); if (done.some(d => d[0])) { console.error('a segment failed'); process.exit(3); }
   fs.writeFileSync(path.join(dir, 'seg', 'list.txt'), done.map(d => `file '${d[1]}'`).join('\n')); const mp4 = path.join(dir, nm + '_1080x1920_60fps.mp4');
   const cc = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(dir, 'seg', 'list.txt'), '-an', '-c:v', 'copy', mp4]); if (cc.status) { console.error(String(cc.stderr)); process.exit(4); }
   const pr = JSON.parse(String(spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_frames:format=duration', '-of', 'json', mp4]).stdout)); console.log('ffprobe:', JSON.stringify({ ...pr.streams[0], duration: pr.format.duration }));
   const qa = path.join(dir, 'qa_sheet.png'); spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp4, '-vf', `fps=${Math.min(1, 20 / (nf / 60))},scale=216:-1,tile=10x2`, '-frames:v', '1', qa]);
   fs.writeFileSync(path.join(dir, 'README.txt'), `${nm}\n\nVideo : ${path.basename(mp4)} (1080x1920, 60 fps, H.264 yuv420p, CRF 18, silent)\nStory : ${path.basename(f)} (re-render: node studio/cli.mjs render ${path.basename(f)})\nQA    : qa_sheet.png (20 evenly spaced frames of the final file). Frame-by-frame foot/hand QA NOT performed.\nEngine: Stickman Studio — locked character body, 2D canvas.\n`);
-  fs.copyFileSync(f, path.join(dir, path.basename(f))); const zip = path.join(dir, nm + '_package.zip'); spawnSync('zip', ['-j', '-q', zip, mp4, qa, path.join(dir, 'README.txt'), f]); console.log('MP4 :', mp4, '\nQA  :', qa, '\nZIP :', zip);
+  fs.copyFileSync(f, path.join(dir, path.basename(f))); const zip = path.join(dir, nm + '_package.zip'); { const fl = [mp4, qa, path.join(dir, 'README.txt'), f]; const z = spawnSync('zip', ['-j', '-q', zip, ...fl]); if (z.error || z.status) spawnSync('tar', ['-a', '-c', '-f', zip, ...fl.flatMap(x => ['-C', path.dirname(x), path.basename(x)])]); } console.log('MP4 :', mp4, '\nQA  :', qa, '\nZIP :', zip);
 } else if (cmd === 'gallery') {
   const { LOOKS } = await import('./library/characters.js'), { DECORS } = await import('./library/decors.js'); const dir = path.join(here, 'out', 'catalog'); fs.mkdirSync(dir, { recursive: true });
   const dec = Object.keys(DECORS), looks = Object.keys(LOOKS);
@@ -87,7 +90,7 @@ if (cmd === 'catalog') {
         const sf = path.join(storiesDir, nm + '.json');
         if (kind === 'story' && q.method === 'GET') return fs.existsSync(sf) ? (r.writeHead(200, { 'content-type': 'application/json' }), r.end(fs.readFileSync(sf))) : send(r, 404, { error: 'not found' });
         if (kind === 'story' && q.method === 'POST') { const j = JSON.parse(await body(q)); if (!Array.isArray(j.scenes)) return send(r, 400, { error: 'no scenes' }); fs.writeFileSync(sf, JSON.stringify(j, null, 1)); return send(r, 200, { ok: true }); }
-        if (kind === 'render' && q.method === 'POST') { if (!fs.existsSync(sf)) return send(r, 404, { error: 'save first' }); if (jobs[nm]?.state === 'running') return send(r, 409, { error: 'already running' }); const log = []; const c = spawn('node', [new URL(import.meta.url).pathname, 'render', sf]); jobs[nm] = { state: 'running', log }; c.stdout.on('data', d => log.push(String(d))); c.stderr.on('data', d => log.push(String(d))); c.on('close', code => { jobs[nm].state = code ? 'failed' : 'done'; }); return send(r, 200, { ok: true }); }
+        if (kind === 'render' && q.method === 'POST') { if (!fs.existsSync(sf)) return send(r, 404, { error: 'save first' }); if (jobs[nm]?.state === 'running') return send(r, 409, { error: 'already running' }); const log = []; const c = spawn('node', [self, 'render', sf]); jobs[nm] = { state: 'running', log }; c.stdout.on('data', d => log.push(String(d))); c.stderr.on('data', d => log.push(String(d))); c.on('close', code => { jobs[nm].state = code ? 'failed' : 'done'; }); return send(r, 200, { ok: true }); }
         if (kind === 'render' && q.method === 'GET') { const j = jobs[nm] || { state: 'idle', log: [] }, dir = path.join(here, 'out', nm), mp4 = path.join(dir, nm + '_1080x1920_60fps.mp4'); const last = j.log.join('').split('\n').filter(Boolean).slice(-4); const frac = (() => { const t = j.log.join('').match(/seg (\d+) frame (\d+)\/(\d+)/g); return t ? t.length : 0; })(); return send(r, 200, { state: j.state, tail: last, ticks: frac, mp4: j.state === 'done' && fs.existsSync(mp4) ? `/out/${nm}/${nm}_1080x1920_60fps.mp4` : null, zip: j.state === 'done' ? `/out/${nm}/${nm}_package.zip` : null }); }
         return send(r, 405, { error: 'method' });
       }
@@ -96,4 +99,4 @@ if (cmd === 'catalog') {
     } catch (e) { send(r, 500, { error: String(e.message || e) }); }
   }).listen(port, () => console.log(`Stickman Studio app: http://localhost:${port}/app.html`));
   await new Promise(() => {});
-} else console.log(fs.readFileSync(new URL(import.meta.url).pathname, 'utf8').split('\n').slice(1, 9).join('\n'));
+} else console.log(fs.readFileSync(self, 'utf8').split('\n').slice(1, 9).join('\n'));

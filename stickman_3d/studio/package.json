@@ -1,1 +1,5 @@
-{"type":"module","private":true}
+{
+ "name":"stickman-studio","type":"module","private":true,
+ "scripts":{"serve":"node cli.mjs serve","catalog":"node cli.mjs catalog"},
+ "dependencies":{"playwright":"^1.49.0"}
+}
