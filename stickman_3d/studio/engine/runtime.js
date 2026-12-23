@@ -134,7 +134,7 @@ export function createRenderer(story, canvas) {
     worldFx(sc.fxl, ct); if (D.fg) D.fg(ct, sc.decorParams || {});
     screenFx(sc.fxl, ct);
     // labels (screen space)
-    for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) { const a = clamp(d / 0.25) * clamp((L.dur - d) / 0.3); C.stxt(L.text, C.VIEW.cx, L.y ?? 330, L.size ?? (C.VIEW.cx < 540 ? 64 : 96), L.color ?? '#F5F6FA', a); } }
+    for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) { const a = clamp(d / 0.25) * clamp((L.dur - d) / 0.3); if (L.bubble) { const g = C.g, sz = L.size ?? 44, lines = String(L.text).split('|'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = sz + 'px Anton'; const w = Math.max(...lines.map(s => g.measureText(s).width)) + 56, h = lines.length * sz * 1.18 + 34, x = L.x ?? C.VIEW.cx, y = L.y ?? 330; g.globalAlpha = a; g.fillStyle = 'rgba(8,8,12,.92)'; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 20); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = L.color ?? '#fff'; lines.forEach((s, i) => g.fillText(s, x, y - h / 2 + 17 + sz * 0.62 + i * sz * 1.18)); g.restore(); } else C.stxt(L.text, C.VIEW.cx, L.y ?? 330, L.size ?? (C.VIEW.cx < 540 ? 64 : 96), L.color ?? '#F5F6FA', a); } }
   }
   function drawScene(t) {
     C.bindG(g); let sc = scenes.find(s => t >= s.start && t < s.start + s.dur) || scenes[scenes.length - 1]; const lt = clamp(t - sc.start, 0, sc.dur), ct = content(sc, lt);

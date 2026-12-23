@@ -1,8 +1,10 @@
 // PROPS: things standing in the action plane. Each: (p, t, D) where D = decor.pal colours. y is the TOP surface / base.
 import { g, R, circ, rrect, lin, poly, glow, txt, rgb, rnd, eIO, rm, clamp, GOLD, RED, keys } from '../engine/core.js';
+import { flame } from './fire.js';
 const shade = (c, f) => `rgb(${c.map(v => Math.round(Math.min(255, v * f))).join(',')})`;
 function hazard(x, y, w, h) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); R(x, y, w, h, '#1b1612'); g.fillStyle = '#e0a21c'; for (let i = -10; i < w * 8 + h * 8; i++) { const sx = x + i * 0.09; if (i % 2) continue; poly([[sx, y], [sx + 0.045, y], [sx + 0.045 - h, y + h], [sx - h, y + h]], '#e0a21c'); } g.restore(); }
 export const PROPS = {
+  flame: { name: 'Flame', args: 'x,y,s?,from?,to?', draw(p, t) { const f = p.from != null ? clamp((t - p.from) / 0.6) : 1, o = p.to != null ? clamp((p.to - t) / 0.6) : 1, s = (p.s || 1) * Math.min(f, o); if (s > 0.02) flame(p.x, p.y, s, t, p.x * 1.3 + p.y); } },
   platform: { name: 'Platform / block', args: 'x0,x1,y,depth?', solid: p => ({ x0: p.x0, x1: p.x1, y0: p.y, y1: p.y }),
     draw(p, t, D) { const d = p.depth || 6; g.fillStyle = D.face; g.fillRect(p.x0, p.y - d, p.x1 - p.x0, d); const gr = g.createLinearGradient(0, p.y, 0, p.y - d); gr.addColorStop(0, rgb(D.faceRGB, 1)); gr.addColorStop(1, rgb(D.faceRGB.map(v => v * 0.35), 1)); g.fillStyle = gr; g.fillRect(p.x0, p.y - d, p.x1 - p.x0, d); R(p.x0, p.y - 0.06, p.x1 - p.x0, 0.06, D.top); R(p.x0, p.y - 0.01, p.x1 - p.x0, 0.012, 'rgba(255,255,255,.35)'); } },
   column: { name: 'Round pillar', args: 'c,r,y', solid: p => ({ x0: p.c - p.r, x1: p.c + p.r, y0: p.y, y1: p.y }),
