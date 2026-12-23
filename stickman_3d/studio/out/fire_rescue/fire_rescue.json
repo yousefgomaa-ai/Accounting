@@ -1,0 +1,1292 @@
+{
+ "title": "Fire Rescue",
+ "handle": "@Two_PathsStories",
+ "fps": 60,
+ "characters": {
+  "dad": {
+   "look": "dad_suit",
+   "scale": 1.12
+  },
+  "kid": {
+   "look": "kid_blue",
+   "scale": 0.62
+  },
+  "kid2": {
+   "look": "kid_helmet",
+   "scale": 0.62
+  },
+  "fm": {
+   "look": "fireman",
+   "scale": 1.12
+  }
+ },
+ "scenes": [
+  {
+   "id": "street",
+   "duration": 8.2,
+   "decor": "fire_street",
+   "decorParams": {
+    "truck": true
+   },
+   "groundH": 0,
+   "camera": {
+    "x": [
+     [
+      0,
+      -3.2
+     ],
+     [
+      3,
+      -1.5
+     ],
+     [
+      8.2,
+      -1.0
+     ]
+    ],
+    "y": [
+     [
+      0,
+      2.3
+     ],
+     [
+      8.2,
+      1.8
+     ]
+    ],
+    "zoom": [
+     [
+      0,
+      185
+     ],
+     [
+      3,
+      215
+     ],
+     [
+      8.2,
+      250
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "streetlamp",
+     "x": -0.2,
+     "y": 0,
+     "dir": -1
+    },
+    {
+     "type": "streetlamp",
+     "x": 3.4,
+     "y": 0,
+     "dir": -1,
+     "cone": 0.6
+    }
+   ],
+   "actors": [
+    {
+     "id": "dad",
+     "char": "dad",
+     "x": -2.2,
+     "face": 1,
+     "steps": [
+      {
+       "act": "walk",
+       "to": -1.4,
+       "speed": 1.4
+      },
+      {
+       "act": "idle",
+       "dur": 3.4
+      },
+      {
+       "act": "walk",
+       "to": -0.1,
+       "dur": 0.8
+      },
+      {
+       "act": "pull",
+       "dur": 0.6
+      },
+      {
+       "act": "walk",
+       "to": -1.5,
+       "dur": 0.9,
+       "face": -1
+      },
+      {
+       "act": "point",
+       "dur": 1.5,
+       "face": 1
+      },
+      {
+       "act": "idle",
+       "dur": 2
+      }
+     ]
+    },
+    {
+     "id": "kid",
+     "char": "kid",
+     "x": -1.2,
+     "face": 1,
+     "swap": [
+      {
+       "t": 3.0,
+       "look": "kid2"
+      }
+     ],
+     "steps": [
+      {
+       "act": "walk",
+       "to": -0.5,
+       "speed": 1.3
+      },
+      {
+       "act": "run",
+       "to": 0.7,
+       "dur": 1.0
+      },
+      {
+       "act": "idle",
+       "dur": 0.6
+      },
+      {
+       "act": "hold",
+       "dur": 1.6
+      },
+      {
+       "act": "walk",
+       "to": -1.1,
+       "dur": 0.9,
+       "face": -1
+      },
+      {
+       "act": "idle",
+       "dur": 3
+      }
+     ]
+    },
+    {
+     "id": "fm",
+     "char": "fm",
+     "x": -5.2,
+     "face": 1,
+     "steps": [
+      {
+       "act": "walk",
+       "to": 1.3,
+       "speed": 3.0
+      },
+      {
+       "act": "kneel",
+       "dur": 3.0
+      },
+      {
+       "act": "idle",
+       "dur": 1.0
+      },
+      {
+       "act": "hold",
+       "dur": 2.4
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "labels": [
+    {
+     "t": 5.1,
+     "dur": 2.9,
+     "text": "STUDY HARD, OR YOU'LL|END UP LIKE HIM.",
+     "bubble": true,
+     "size": 42,
+     "x": 380,
+     "y": 560
+    }
+   ]
+  },
+  {
+   "id": "tower",
+   "duration": 3.2,
+   "decor": "burning_tower",
+   "decorParams": {
+    "floors": 14,
+    "top": 9,
+    "fire": [
+     [
+      0,
+      1.0
+     ],
+     [
+      1.4,
+      2.6
+     ],
+     [
+      3.2,
+      4.2
+     ]
+    ]
+   },
+   "groundH": 0,
+   "transition": "cut",
+   "camera": {
+    "x": 0,
+    "y": [
+     [
+      0,
+      9
+     ],
+     [
+      3.2,
+      20
+     ]
+    ],
+    "zoom": [
+     [
+      0,
+      62
+     ],
+     [
+      3.2,
+      62
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "ghost",
+     "x0": -2.3,
+     "x1": 2.3,
+     "y": 30.05
+    }
+   ],
+   "actors": [
+    {
+     "id": "kid",
+     "char": "kid2",
+     "x": -0.2,
+     "face": 1,
+     "steps": [
+      {
+       "act": "walk",
+       "to": 0.6,
+       "dur": 1.4
+      },
+      {
+       "act": "crouch",
+       "dur": 1.0
+      },
+      {
+       "act": "walk",
+       "to": -0.8,
+       "dur": 1.0
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "quake",
+     "t": 0.5,
+     "dur": 2.5,
+     "amp": 0.03
+    },
+    {
+     "type": "embers",
+     "t": 0,
+     "dur": 3.2
+    },
+    {
+     "type": "debris",
+     "t": 1.0,
+     "x": 0.2,
+     "n": 10,
+     "scale": 0.8
+    },
+    {
+     "type": "flash",
+     "t": 1.0,
+     "color": "rgba(255,160,60,.35)"
+    }
+   ],
+   "labels": []
+  },
+  {
+   "id": "climb",
+   "duration": 18,
+   "decor": "tower_interior",
+   "decorParams": {
+    "floors": 5
+   },
+   "groundH": 0,
+   "transition": "cut",
+   "camera": {
+    "follow": "fm",
+    "lead": 0.45,
+    "y": 1.5,
+    "yFollow": 0.95,
+    "zoom": [
+     [
+      0,
+      205
+     ],
+     [
+      18,
+      215
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "platform",
+     "x0": -8,
+     "x1": 9,
+     "y": 0,
+     "depth": 0.3
+    },
+    {
+     "type": "platform",
+     "x0": -8,
+     "x1": 3,
+     "y": 3.2,
+     "depth": 0.25
+    },
+    {
+     "type": "platform",
+     "x0": -3,
+     "x1": 9,
+     "y": 6.4,
+     "depth": 0.25
+    },
+    {
+     "type": "platform",
+     "x0": -8,
+     "x1": 3,
+     "y": 9.600000000000001,
+     "depth": 0.25
+    },
+    {
+     "type": "platform",
+     "x0": -3,
+     "x1": 9,
+     "y": 12.8,
+     "depth": 0.25
+    },
+    {
+     "type": "platform",
+     "x0": 6.0625,
+     "x1": 6.5,
+     "y": 0.4,
+     "depth": 0.4
+    },
+    {
+     "type": "platform",
+     "x0": 5.625,
+     "x1": 6.0625,
+     "y": 0.8,
+     "depth": 0.8
+    },
+    {
+     "type": "platform",
+     "x0": 5.1875,
+     "x1": 5.625,
+     "y": 1.2000000000000002,
+     "depth": 1.2000000000000002
+    },
+    {
+     "type": "platform",
+     "x0": 4.75,
+     "x1": 5.1875,
+     "y": 1.6,
+     "depth": 1.6
+    },
+    {
+     "type": "platform",
+     "x0": 4.3125,
+     "x1": 4.75,
+     "y": 2.0,
+     "depth": 2.0
+    },
+    {
+     "type": "platform",
+     "x0": 3.875,
+     "x1": 4.3125,
+     "y": 2.4000000000000004,
+     "depth": 2.4000000000000004
+    },
+    {
+     "type": "platform",
+     "x0": 3.4375,
+     "x1": 3.875,
+     "y": 2.8000000000000003,
+     "depth": 2.8000000000000003
+    },
+    {
+     "type": "platform",
+     "x0": 3.0,
+     "x1": 3.4375,
+     "y": 3.2,
+     "depth": 3.2
+    },
+    {
+     "type": "platform",
+     "x0": -6.5,
+     "x1": -6.0625,
+     "y": 3.6,
+     "depth": 0.4
+    },
+    {
+     "type": "platform",
+     "x0": -6.0625,
+     "x1": -5.625,
+     "y": 4.0,
+     "depth": 0.8
+    },
+    {
+     "type": "platform",
+     "x0": -5.625,
+     "x1": -5.1875,
+     "y": 4.4,
+     "depth": 1.2000000000000002
+    },
+    {
+     "type": "platform",
+     "x0": -5.1875,
+     "x1": -4.75,
+     "y": 4.800000000000001,
+     "depth": 1.6
+    },
+    {
+     "type": "platform",
+     "x0": -4.75,
+     "x1": -4.3125,
+     "y": 5.2,
+     "depth": 2.0
+    },
+    {
+     "type": "platform",
+     "x0": -4.3125,
+     "x1": -3.875,
+     "y": 5.6000000000000005,
+     "depth": 2.4000000000000004
+    },
+    {
+     "type": "platform",
+     "x0": -3.875,
+     "x1": -3.4375,
+     "y": 6.0,
+     "depth": 2.8000000000000003
+    },
+    {
+     "type": "platform",
+     "x0": -3.4375,
+     "x1": -3.0,
+     "y": 6.4,
+     "depth": 3.2
+    },
+    {
+     "type": "platform",
+     "x0": 6.0625,
+     "x1": 6.5,
+     "y": 6.800000000000001,
+     "depth": 0.4
+    },
+    {
+     "type": "platform",
+     "x0": 5.625,
+     "x1": 6.0625,
+     "y": 7.2,
+     "depth": 0.8
+    },
+    {
+     "type": "platform",
+     "x0": 5.1875,
+     "x1": 5.625,
+     "y": 7.6000000000000005,
+     "depth": 1.2000000000000002
+    },
+    {
+     "type": "platform",
+     "x0": 4.75,
+     "x1": 5.1875,
+     "y": 8.0,
+     "depth": 1.6
+    },
+    {
+     "type": "platform",
+     "x0": 4.3125,
+     "x1": 4.75,
+     "y": 8.4,
+     "depth": 2.0
+    },
+    {
+     "type": "platform",
+     "x0": 3.875,
+     "x1": 4.3125,
+     "y": 8.8,
+     "depth": 2.4000000000000004
+    },
+    {
+     "type": "platform",
+     "x0": 3.4375,
+     "x1": 3.875,
+     "y": 9.200000000000001,
+     "depth": 2.8000000000000003
+    },
+    {
+     "type": "platform",
+     "x0": 3.0,
+     "x1": 3.4375,
+     "y": 9.600000000000001,
+     "depth": 3.2
+    },
+    {
+     "type": "platform",
+     "x0": -6.5,
+     "x1": -6.0625,
+     "y": 10.000000000000002,
+     "depth": 0.4
+    },
+    {
+     "type": "platform",
+     "x0": -6.0625,
+     "x1": -5.625,
+     "y": 10.400000000000002,
+     "depth": 0.8
+    },
+    {
+     "type": "platform",
+     "x0": -5.625,
+     "x1": -5.1875,
+     "y": 10.8,
+     "depth": 1.2000000000000002
+    },
+    {
+     "type": "platform",
+     "x0": -5.1875,
+     "x1": -4.75,
+     "y": 11.200000000000001,
+     "depth": 1.6
+    },
+    {
+     "type": "platform",
+     "x0": -4.75,
+     "x1": -4.3125,
+     "y": 11.600000000000001,
+     "depth": 2.0
+    },
+    {
+     "type": "platform",
+     "x0": -4.3125,
+     "x1": -3.875,
+     "y": 12.000000000000002,
+     "depth": 2.4000000000000004
+    },
+    {
+     "type": "platform",
+     "x0": -3.875,
+     "x1": -3.4375,
+     "y": 12.400000000000002,
+     "depth": 2.8000000000000003
+    },
+    {
+     "type": "platform",
+     "x0": -3.4375,
+     "x1": -3.0,
+     "y": 12.8,
+     "depth": 3.2
+    },
+    {
+     "type": "flame",
+     "x": -4.8,
+     "y": 0,
+     "s": 1.6
+    },
+    {
+     "type": "flame",
+     "x": -0.2,
+     "y": 0,
+     "s": 1.6
+    },
+    {
+     "type": "flame",
+     "x": 3.8,
+     "y": 0,
+     "s": 1.6
+    },
+    {
+     "type": "flame",
+     "x": 1.0,
+     "y": 3.2,
+     "s": 1.6
+    },
+    {
+     "type": "flame",
+     "x": -4.0,
+     "y": 6.4,
+     "s": 1.6
+    },
+    {
+     "type": "flame",
+     "x": 1.5,
+     "y": 9.600000000000001,
+     "s": 1.6
+    },
+    {
+     "type": "flame",
+     "x": -6.0,
+     "y": 0,
+     "s": 0.9
+    },
+    {
+     "type": "flame",
+     "x": -2.0,
+     "y": 0,
+     "s": 0.9
+    },
+    {
+     "type": "flame",
+     "x": 2.5,
+     "y": 0,
+     "s": 0.9
+    },
+    {
+     "type": "flame",
+     "x": 5.8,
+     "y": 0,
+     "s": 0.9
+    },
+    {
+     "type": "flame",
+     "x": -1.0,
+     "y": 3.2,
+     "s": 1.0
+    },
+    {
+     "type": "flame",
+     "x": 4.0,
+     "y": 3.2,
+     "s": 1.0
+    },
+    {
+     "type": "flame",
+     "x": -6.5,
+     "y": 6.4,
+     "s": 1.0
+    },
+    {
+     "type": "flame",
+     "x": 2.5,
+     "y": 6.4,
+     "s": 1.0
+    },
+    {
+     "type": "flame",
+     "x": 6.0,
+     "y": 6.4,
+     "s": 1.0
+    },
+    {
+     "type": "flame",
+     "x": -5.5,
+     "y": 9.600000000000001,
+     "s": 1.0
+    },
+    {
+     "type": "flame",
+     "x": -2.0,
+     "y": 9.600000000000001,
+     "s": 1.0
+    },
+    {
+     "type": "flame",
+     "x": 4.5,
+     "y": 9.600000000000001,
+     "s": 1.0
+    }
+   ],
+   "actors": [
+    {
+     "id": "fm",
+     "char": "fm",
+     "x": -8.2,
+     "face": 1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 0.15
+      },
+      {
+       "act": "run",
+       "to": -5.6,
+       "speed": 4.6
+      },
+      {
+       "act": "jump",
+       "to": -4.0,
+       "dur": 0.7,
+       "h": 1.25
+      },
+      {
+       "act": "run",
+       "to": -1.2,
+       "speed": 4.6
+      },
+      {
+       "act": "jump",
+       "to": 0.5,
+       "dur": 0.7,
+       "h": 1.25
+      },
+      {
+       "act": "run",
+       "to": 3.0,
+       "speed": 4.6
+      },
+      {
+       "act": "jump",
+       "to": 4.7,
+       "dur": 0.7,
+       "h": 1.25
+      },
+      {
+       "act": "run",
+       "to": 6.4,
+       "speed": 4.6
+      },
+      {
+       "act": "run",
+       "to": 3.0,
+       "dur": 1.0,
+       "face": -1
+      },
+      {
+       "act": "run",
+       "to": 0.2,
+       "speed": 4.6
+      },
+      {
+       "act": "jump",
+       "to": -1.6,
+       "dur": 0.7,
+       "h": 1.25
+      },
+      {
+       "act": "run",
+       "to": -6.4,
+       "speed": 4.6
+      },
+      {
+       "act": "run",
+       "to": -3.0,
+       "dur": 1.0,
+       "face": 1
+      },
+      {
+       "act": "run",
+       "to": 0.4,
+       "speed": 4.6,
+       "face": 1
+      },
+      {
+       "act": "run",
+       "to": 6.4,
+       "speed": 4.6
+      },
+      {
+       "act": "run",
+       "to": 3.0,
+       "dur": 1.0,
+       "face": -1
+      },
+      {
+       "act": "run",
+       "to": -4.8,
+       "speed": 4.6
+      },
+      {
+       "act": "run",
+       "to": -6.4,
+       "speed": 4.6
+      },
+      {
+       "act": "run",
+       "to": -3.0,
+       "dur": 1.0,
+       "face": 1
+      },
+      {
+       "act": "run",
+       "to": -1.0,
+       "speed": 4.6
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "embers",
+     "t": 0,
+     "dur": 18
+    },
+    {
+     "type": "quake",
+     "t": 6.0,
+     "dur": 0.8,
+     "amp": 0.06
+    },
+    {
+     "type": "flash",
+     "t": 6.0,
+     "color": "rgba(255,170,70,.45)"
+    },
+    {
+     "type": "debris",
+     "t": 6.0,
+     "x": 0,
+     "n": 10,
+     "scale": 0.8
+    },
+    {
+     "type": "quake",
+     "t": 12.5,
+     "dur": 0.8,
+     "amp": 0.07
+    },
+    {
+     "type": "flash",
+     "t": 12.5,
+     "color": "rgba(255,170,70,.45)"
+    }
+   ],
+   "labels": []
+  },
+  {
+   "id": "room",
+   "duration": 4.6,
+   "decor": "kid_room",
+   "decorParams": {
+    "glow": [
+     [
+      0,
+      0.5
+     ],
+     [
+      2.0,
+      1.0
+     ]
+    ]
+   },
+   "groundH": 0,
+   "transition": "cut",
+   "camera": {
+    "x": [
+     [
+      0,
+      1.0
+     ],
+     [
+      4.6,
+      1.8
+     ]
+    ],
+    "y": [
+     [
+      0,
+      1.7
+     ],
+     [
+      4.6,
+      1.6
+     ]
+    ],
+    "zoom": [
+     [
+      0,
+      240
+     ],
+     [
+      2.0,
+      280
+     ],
+     [
+      4.6,
+      250
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "ghost",
+     "x0": 1.0,
+     "x1": 2.9,
+     "y": 0.95
+    },
+    {
+     "type": "flame",
+     "x": -5.2,
+     "y": 0,
+     "s": 2.2
+    },
+    {
+     "type": "flame",
+     "x": -3.0,
+     "y": 0,
+     "s": 1.4
+    },
+    {
+     "type": "flame",
+     "x": -1.2,
+     "y": 0,
+     "s": 0.8
+    }
+   ],
+   "actors": [
+    {
+     "id": "kid",
+     "char": "kid2",
+     "x": 2.2,
+     "face": -1,
+     "steps": [
+      {
+       "act": "crouch",
+       "dur": 2.3
+      },
+      {
+       "act": "run",
+       "to": 3.2,
+       "dur": 1.0,
+       "face": 1
+      },
+      {
+       "act": "jump",
+       "to": 3.9,
+       "dur": 0.45,
+       "h": 0.4
+      }
+     ]
+    },
+    {
+     "id": "fm",
+     "char": "fm",
+     "x": -3.8,
+     "face": 1,
+     "steps": [
+      {
+       "act": "run",
+       "to": 1.2,
+       "dur": 1.4
+      },
+      {
+       "act": "kneel",
+       "dur": 1.0
+      },
+      {
+       "act": "run",
+       "to": 3.0,
+       "dur": 0.9
+      },
+      {
+       "act": "jump",
+       "to": 3.7,
+       "dur": 0.45,
+       "h": 0.6
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "embers",
+     "t": 0,
+     "dur": 4.6
+    },
+    {
+     "type": "quake",
+     "t": 0.3,
+     "dur": 1.2,
+     "amp": 0.04
+    },
+    {
+     "type": "debris",
+     "t": 3.9,
+     "x": 3.9,
+     "n": 16,
+     "scale": 1.0
+    },
+    {
+     "type": "flash",
+     "t": 3.9,
+     "color": "rgba(255,255,255,.6)"
+    }
+   ],
+   "labels": []
+  },
+  {
+   "id": "leap",
+   "duration": 2.6,
+   "decor": "burning_tower",
+   "decorParams": {
+    "floors": 14,
+    "top": -1,
+    "fire": [
+     [
+      0,
+      5.5
+     ],
+     [
+      2.6,
+      6
+     ]
+    ]
+   },
+   "groundH": 0,
+   "transition": "cut",
+   "camera": {
+    "x": [
+     [
+      0,
+      0.8
+     ],
+     [
+      2.6,
+      2.0
+     ]
+    ],
+    "y": [
+     [
+      0,
+      5.2
+     ],
+     [
+      2.6,
+      2.4
+     ]
+    ],
+    "zoom": [
+     [
+      0,
+      115
+     ],
+     [
+      2.6,
+      140
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "ghost",
+     "x0": 2.2,
+     "x1": 3.4,
+     "y": 6.4
+    }
+   ],
+   "actors": [
+    {
+     "id": "fm",
+     "char": "fm",
+     "x": 2.6,
+     "face": 1,
+     "steps": [
+      {
+       "act": "jump",
+       "to": 5.0,
+       "dur": 1.3,
+       "h": 0.5
+      },
+      {
+       "act": "land",
+       "dur": 0.8
+      },
+      {
+       "act": "idle",
+       "dur": 1
+      }
+     ]
+    },
+    {
+     "id": "kid",
+     "char": "kid2",
+     "x": 3.0,
+     "face": 1,
+     "steps": [
+      {
+       "act": "jump",
+       "to": 5.8,
+       "dur": 1.3,
+       "h": 0.5
+      },
+      {
+       "act": "land",
+       "dur": 0.8
+      },
+      {
+       "act": "idle",
+       "dur": 1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "debris",
+     "t": 0.0,
+     "x": 3.0,
+     "n": 16,
+     "scale": 1.2
+    },
+    {
+     "type": "impact",
+     "t": 1.35,
+     "x": 5.0,
+     "y": 0,
+     "scale": 1.0
+    },
+    {
+     "type": "embers",
+     "t": 0,
+     "dur": 2.6
+    }
+   ],
+   "labels": []
+  },
+  {
+   "id": "end",
+   "duration": 8.6,
+   "decor": "fire_street",
+   "decorParams": {
+    "truck": true,
+    "siren": true,
+    "glow": [
+     [
+      0,
+      1.0
+     ]
+    ],
+    "burn": true
+   },
+   "groundH": 0,
+   "transition": "cut",
+   "camera": {
+    "x": [
+     [
+      0,
+      0.2
+     ],
+     [
+      8.6,
+      0.5
+     ]
+    ],
+    "y": 1.7,
+    "zoom": [
+     [
+      0,
+      185
+     ],
+     [
+      8.6,
+      215
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "streetlamp",
+     "x": -2.3,
+     "y": 0,
+     "dir": 1
+    }
+   ],
+   "actors": [
+    {
+     "id": "dad",
+     "char": "dad",
+     "x": -1.9,
+     "face": 1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 0.6
+      },
+      {
+       "act": "kneel",
+       "dur": 3.4
+      },
+      {
+       "act": "idle",
+       "dur": 0.6
+      },
+      {
+       "act": "hold",
+       "dur": 4
+      }
+     ]
+    },
+    {
+     "id": "kid",
+     "char": "kid2",
+     "x": -1.1,
+     "face": -1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 8.6
+      }
+     ]
+    },
+    {
+     "id": "fm",
+     "char": "fm",
+     "x": 1.0,
+     "face": -1,
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 8.6
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "embers",
+     "t": 0,
+     "dur": 8.6
+    }
+   ],
+   "labels": [
+    {
+     "t": 0.9,
+     "dur": 1.9,
+     "text": "IT'S YOU...",
+     "bubble": true,
+     "size": 42,
+     "x": 320,
+     "y": 640
+    },
+    {
+     "t": 3.0,
+     "dur": 2.8,
+     "text": "DAD, I WANT TO|END UP LIKE HIM.",
+     "bubble": true,
+     "size": 42,
+     "x": 540,
+     "y": 700
+    },
+    {
+     "t": 6.1,
+     "dur": 2.3,
+     "text": "I HOPE YOU DO.",
+     "bubble": true,
+     "size": 42,
+     "x": 380,
+     "y": 600
+    }
+   ]
+  }
+ ]
+}
