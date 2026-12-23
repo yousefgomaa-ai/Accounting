@@ -1,7 +1,11 @@
 // CHARACTER LOOKS. Body is locked (engine/figure.js) – a look only changes palette + accessories.
 // In a story:  "characters": { "hero": { "look": "hero_white", "acc": ["cape"], "scale": 1.05 } }
 const P = (base, mid, hi, h0, h1, o = '#04040a') => ({ base, mid, hi, head: [h0, h1], o });
+const PG = (base, mid, hi, h0, h1, o = 'rgba(8,16,44,.55)', rimc) => ({ base, mid, hi, head: [h0, h1], o, gloss: true, rimc });
 export const LOOKS = {
+  glossy_white: { name: 'Glossy White 3D (AI-matched)', pal: PG([168, 176, 202], [236, 240, 250], [255, 255, 255], [255, 255, 255], [150, 158, 186]), thin: 1.9, headK: 1.35 },
+  glossy_phone: { name: 'Glossy White + phone', pal: PG([168, 176, 202], [236, 240, 250], [255, 255, 255], [255, 255, 255], [150, 158, 186]), acc: ['phone'], thin: 1.9, headK: 1.35 },
+  glossy_demon: { name: 'Glossy Black Demon', pal: { ...PG([4, 4, 8], [34, 36, 50], [175, 185, 220], [70, 72, 90], [3, 3, 6], 'rgba(0,0,0,.6)', 'rgb(110,150,255)'), hiA: 0.5 }, thin: 2.25, headK: 1.45, belly: 1.0, acc: ['demon'], scale: 1.0, hiA: 0.5 },
   hero_white:   { name: 'Hero – Glossy White (reference body)', pal: P([150, 156, 176], [226, 229, 238], [255, 255, 255], [255, 255, 255], [143, 149, 168]) },
   hero_gold:    { name: 'Hero – Gold', pal: P([150, 105, 30], [255, 205, 90], [255, 246, 205], [255, 238, 175], [165, 115, 38]) },
   hero_crimson: { name: 'Hero – Crimson', pal: P([105, 14, 26], [232, 56, 70], [255, 175, 180], [255, 205, 205], [145, 38, 50]) },

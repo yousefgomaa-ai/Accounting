@@ -5,37 +5,49 @@ import * as C from './core.js';
 const { clamp, lerp, rgb, mixa, eIO, rm } = C;
 const LV = [-0.5, 0.85];
 export function ik2(rx, ry, tx, ty, l1, l2, bend) { const dx = tx - rx, dy = ty - ry, dd = Math.hypot(dx, dy) || 1e-6, ux = dx / dd, uy = dy / dd, dc = clamp(dd, Math.abs(l1 - l2) + 1e-3, l1 + l2 - 1e-3), a = (l1 * l1 - l2 * l2 + dc * dc) / (2 * dc), h = Math.sqrt(Math.max(l1 * l1 - a * a, 0)); return { mid: [rx + ux * a - uy * h * bend, ry + uy * a + ux * h * bend], end: [rx + ux * dc, ry + uy * dc] }; }
+function tubeG(a, b, w, pal, dm, c) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-6, ux = dx / L, uy = dy / L; let px = -uy, py = ux; if (px * LV[0] + py * LV[1] < 0) { px = -px; py = -py; }
+  C.lin(a[0], a[1], b[0], b[1], w * 1.06, pal.o); C.lin(a[0], a[1], b[0], b[1], w, c(pal.base));
+  const o1 = w * 0.14; C.lin(a[0] + px * o1, a[1] + py * o1, b[0] + px * o1, b[1] + py * o1, w * 0.7, c(pal.mid));
+  const sh = Math.min(0.14 * L, 0.035), a2 = [a[0] + ux * sh, a[1] + uy * sh], b2 = [b[0] - ux * sh, b[1] - uy * sh]; { const g0 = C.g; g0.save(); g0.globalAlpha = pal.hiA ?? 1; C.lin(a2[0] + px * w * 0.25, a2[1] + py * w * 0.25, b2[0] + px * w * 0.25, b2[1] + py * w * 0.25, w * 0.11, c(pal.hi)); g0.restore(); }
+  
+}
 function tube(a, b, w, pal, ex, dm) {
-  const c = v => rgb(v.map(q => q * dm)), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-6, ux = dx / L, uy = dy / L; let px = -uy, py = ux; if (px * LV[0] + py * LV[1] < 0) { px = -px; py = -py; }
+  const c = v => rgb(v.map(q => q * dm)); if (pal.gloss) return tubeG(a, b, w, pal, dm, c);
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-6, ux = dx / L, uy = dy / L; let px = -uy, py = ux; if (px * LV[0] + py * LV[1] < 0) { px = -px; py = -py; }
   C.lin(a[0], a[1], b[0], b[1], w + ex, pal.o); C.lin(a[0], a[1], b[0], b[1], w, c(pal.base));
   const o1 = w * 0.18; C.lin(a[0] + px * o1 * 0.8, a[1] + py * o1 * 0.8, b[0] + px * o1 * 0.8, b[1] + py * o1 * 0.8, w * 0.62, c(pal.mid));
   const sh = Math.min(0.18 * L, 0.04), a2 = [a[0] + ux * sh, a[1] + uy * sh], b2 = [b[0] - ux * sh, b[1] - uy * sh]; C.lin(a2[0] + px * w * 0.27, a2[1] + py * w * 0.27, b2[0] + px * w * 0.27, b2[1] + py * w * 0.27, w * 0.2, c(pal.hi));
 }
-function ball(x, y, r, pal, ex, dm) { const g = C.g; C.circ(x, y, r + ex / 2, pal.o); const gr = g.createRadialGradient(x - r * 0.35, y + r * 0.38, r * 0.05, x, y, r); gr.addColorStop(0, rgb(pal.head[0].map(q => q * Math.min(1, dm + 0.15)))); gr.addColorStop(1, rgb(pal.head[1].map(q => q * dm))); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+function ball(x, y, r, pal, ex, dm) { const g = C.g; if (pal.gloss) { C.circ(x, y, r * 1.03, pal.o); const gr = g.createRadialGradient(x - r * 0.35, y + r * 0.38, r * 0.05, x, y, r); gr.addColorStop(0, rgb(pal.head[0].map(q => q * Math.min(1, dm + 0.1)))); gr.addColorStop(1, rgb(pal.head[1].map(q => q * dm))); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.save(); g.globalAlpha = 0.85 * Math.min(1, dm); g.fillStyle = pal.hi ? rgb(pal.hi) : '#fff'; g.beginPath(); g.ellipse(x - r * 0.38, y + r * 0.42, r * 0.2, r * 0.12, 0.7, 0, 7); g.fill(); g.restore(); return; } C.circ(x, y, r + ex / 2, pal.o); const gr = g.createRadialGradient(x - r * 0.35, y + r * 0.38, r * 0.05, x, y, r); gr.addColorStop(0, rgb(pal.head[0].map(q => q * Math.min(1, dm + 0.15)))); gr.addColorStop(1, rgb(pal.head[1].map(q => q * dm))); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 const SHOE = { base: [150, 156, 176], mid: [226, 229, 238], hi: [255, 255, 255], o: '#04040a' };
 
 // o: {x,y (feet world pos), k scale, face ±1, look, thin, fog, speed, t}
 export function drawFig(P, o) {
-  const g = C.g, look = o.look, pal = look.pal, k = (o.k || 1) * (look.scale || 1), fc = o.face || 1, th = (o.thin || 1) * (look.thin || 1), ex = 0.05 * k, fg = o.fog || 1, acc = look.acc || [];
+  const g = C.g, look = o.look, pal = look.pal, k = (o.k || 1) * (look.scale || 1), fc = o.face || 1, th = (o.thin || 1) * (look.thin || 1), ex = (look.pal && look.pal.gloss ? 0.012 : 0.05) * k, fg = o.fog || 1, acc = look.acc || [];
   const X = lx => o.x + fc * lx * k, Y = ly => o.y + ly * k;
   const hip = [X(P.hip[0]), Y(P.hip[1])], a = P.lean || 0, sd = [Math.sin(a) * fc, Math.cos(a)], b = a + (P.tilt || 0), hd = [Math.sin(b) * fc, Math.cos(b)], fw = [Math.cos(b) * fc, -Math.sin(b)];
-  const chest = [hip[0] + sd[0] * 0.47 * k, hip[1] + sd[1] * 0.47 * k], neck = [chest[0] + hd[0] * 0.06 * k, chest[1] + hd[1] * 0.06 * k], head = [neck[0] + hd[0] * 0.17 * k, neck[1] + hd[1] * 0.17 * k], sh = [chest[0] - sd[0] * 0.04 * k, chest[1] - sd[1] * 0.05 * k];
+  const chest = [hip[0] + sd[0] * 0.47 * k, hip[1] + sd[1] * 0.47 * k], neck = [chest[0] + hd[0] * 0.06 * k, chest[1] + hd[1] * 0.06 * k], head = [neck[0] + hd[0] * (0.17 + 0.155 * ((look.headK || 1) - 1)) * k, neck[1] + hd[1] * (0.17 + 0.155 * ((look.headK || 1) - 1)) * k], sh = [chest[0] - sd[0] * 0.04 * k, chest[1] - sd[1] * 0.05 * k];
   const arms = P.hands.map(h => ik2(sh[0], sh[1], X(h[0]), Y(h[1]), 0.32 * k, 0.31 * k, -fc)), legs = P.feet.map((f, i) => ik2(hip[0] + fc * (i ? 0.02 : -0.02) * k, hip[1], X(f[0]), Y(f[1]), 0.43 * k, 0.43 * k, fc));
-  const shoe = look.shoe ? { ...SHOE, ...look.shoe } : SHOE;
+  const shoe = look.shoe ? { ...SHOE, ...look.shoe } : (pal.gloss ? { base: pal.base, mid: pal.mid, hi: pal.hi, o: pal.o, gloss: true, rimc: pal.rimc } : SHOE);
   const foot = (e, dm) => { const ax = e.end[0] - fc * 0.02 * k, ay = e.end[1] + 0.005 * k; tube([ax, ay], [ax + fc * 0.17 * k, ay - 0.012 * k], 0.085 * k * Math.max(th, 0.8), { ...shoe }, ex, dm); };
   if (o.rim) { const rc = o.rim.color || [255, 255, 255], ra = o.rim.a ?? 0.5; C.glow(chest[0], chest[1] - 0.2 * k, 1.5 * k, rc, ra * 0.55); C.glow(head[0], head[1], 0.6 * k, rc, ra * 0.8); }
   if (acc.includes('cape')) { const st = clamp((o.speed || 0) / 3.2), L = (0.32 + 0.55 * st) * k, w = Math.sin((o.t || 0) * 9) * 0.05 * k * (0.4 + st), cc = look.capeColor || [200, 30, 45]; C.poly([[sh[0], sh[1] + 0.04 * k], [sh[0] - fc * L, sh[1] - 0.25 * k + w], [hip[0] - fc * (L * 0.8), hip[1] - 0.2 * k - w], [hip[0], hip[1] + 0.1 * k]], rgb(cc.map(q => q * 0.9))); g.strokeStyle = pal.o; g.lineWidth = ex; g.lineJoin = 'round'; g.stroke(); }
   tube(hip, legs[1].mid, 0.115 * k * th, pal, ex, 0.78 * fg); tube(legs[1].mid, legs[1].end, 0.1 * k * th, pal, ex, 0.78 * fg); foot(legs[1], 0.78 * fg);
-  tube(sh, arms[1].mid, 0.095 * k * th, pal, ex, 0.78 * fg); tube(arms[1].mid, arms[1].end, 0.085 * k * th, pal, ex, 0.78 * fg);
+  tube(sh, arms[1].mid, 0.095 * k * th, pal, ex, 0.78 * fg); tube(arms[1].mid, arms[1].end, 0.085 * k * th, pal, ex, 0.78 * fg); if (pal.gloss) ball(arms[1].end[0], arms[1].end[1], 0.075 * k * Math.max(th, 0.95), pal, ex, 0.78 * fg);
   tube(hip, chest, 0.155 * k * Math.max(th, 0.78), pal, ex, fg); tube(chest, neck, 0.07 * k * th, pal, ex, fg);
+  if (look.belly) { const bc = [hip[0] + sd[0] * 0.24 * k, hip[1] + sd[1] * 0.24 * k]; ball(bc[0], bc[1], 0.27 * k * look.belly, pal, ex, fg); }
   if (look.shirt) { g.fillStyle = '#e9ebf2'; g.beginPath(); g.moveTo(chest[0] + fc * 0.02 * k, chest[1] + 0.03 * k); g.lineTo(chest[0] + fc * 0.075 * k, chest[1]); g.lineTo(chest[0] + fc * 0.05 * k, chest[1] - 0.24 * k); g.closePath(); g.fill(); }
   if (look.tie) { g.fillStyle = rgb(look.tie); g.beginPath(); g.moveTo(chest[0] + fc * 0.05 * k, chest[1] - 0.02 * k); g.lineTo(chest[0] + fc * 0.085 * k, chest[1] - 0.2 * k); g.lineTo(chest[0] + fc * 0.035 * k, chest[1] - 0.2 * k); g.closePath(); g.fill(); }
   tube(hip, legs[0].mid, 0.115 * k * th, pal, ex, fg); tube(legs[0].mid, legs[0].end, 0.1 * k * th, pal, ex, fg); foot(legs[0], fg);
-  tube(sh, arms[0].mid, 0.095 * k * th, pal, ex, fg); tube(arms[0].mid, arms[0].end, 0.085 * k * th, pal, ex, fg);
+  tube(sh, arms[0].mid, 0.095 * k * th, pal, ex, fg); tube(arms[0].mid, arms[0].end, 0.085 * k * th, pal, ex, fg); if (pal.gloss) ball(arms[0].end[0], arms[0].end[1], 0.075 * k * Math.max(th, 0.95), pal, ex, fg);
   if (acc.includes('phone')) { const pe = arms[0].end, pc = look.phoneColor || [90, 200, 255]; C.glow(pe[0], pe[1] + 0.05 * k, 0.55 * k, pc, 0.75); C.glow(head[0] + fc * 0.1 * k, head[1] - 0.02 * k, 0.45 * k, pc, 0.35); g.save(); g.translate(pe[0], pe[1] + 0.04 * k); g.rotate(-fc * 0.35); C.rrect(-0.045 * k, -0.01 * k, 0.09 * k, 0.17 * k, 0.015 * k, '#0b1018'); C.rrect(-0.036 * k, 0.0, 0.072 * k, 0.15 * k, 0.01 * k, rgb(pc)); g.restore(); }
   if (acc.includes('scarf')) { const cc = look.scarfColor || [220, 60, 50]; tube(chest, neck, 0.1 * k, { ...pal, base: cc, mid: cc.map(q => Math.min(255, q * 1.25)), hi: cc.map(q => Math.min(255, q * 1.6)) }, ex, fg); C.poly([[neck[0], neck[1] - 0.03 * k], [neck[0] - fc * (0.3 + 0.25 * clamp((o.speed || 0) / 3)) * k, neck[1] - 0.1 * k + Math.sin((o.t || 0) * 8) * 0.04 * k], [neck[0] - fc * 0.05 * k, neck[1] - 0.1 * k]], rgb(cc)); }
-  ball(head[0], head[1], 0.155 * k, pal, ex, fg);
+  const hk = look.headK || 1; ball(head[0], head[1], 0.155 * k * hk, pal, ex, fg);
   const at = (u, v) => [head[0] + hd[0] * u * k + fw[0] * v * k, head[1] + hd[1] * u * k + fw[1] * v * k];
+  if (acc.includes('demon')) { const q = (u, v) => at(u * hk, v * hk), hc = [235, 235, 245]; C.poly([q(0.1, -0.11), q(0.12, -0.03), q(0.17, -0.07), q(0.26, -0.03), q(0.2, 0.0)], 'rgb(235,235,245)'); C.poly([q(0.1, 0.04), q(0.12, 0.12), q(0.17, 0.1), q(0.26, 0.13), q(0.19, 0.15)], 'rgb(235,235,245)');
+    for (const [u, v] of [[0.045, 0.1], [0.04, 0.025]]) { const e = q(u, v); C.glow(e[0], e[1], 0.11 * k * hk, [255, 40, 40], 0.7); C.circ(e[0], e[1], 0.034 * k * hk, 'rgb(255,48,40)'); C.circ(e[0] + fw[0] * 0.006 * k + hd[0] * 0.01 * k, e[1] + 0.008 * k, 0.01 * k, 'rgb(255,200,190)'); }
+    C.poly([q(-0.01, 0.06), q(-0.01, 0.2), q(-0.13, 0.19), q(-0.14, 0.05)], 'rgb(8,6,10)'); const z = []; for (let i = 0; i < 8; i++) z.push(q(-0.01 + (i % 2 ? -0.035 : 0), 0.06 + i * 0.02)); z.push(q(-0.01, 0.2), q(-0.01, 0.06)); C.poly(z, rgb(hc)); const z2 = []; for (let i = 0; i < 8; i++) z2.push(q(-0.14 + (i % 2 ? 0.035 : 0), 0.05 + i * 0.02)); z2.push(q(-0.14, 0.19), q(-0.14, 0.05)); C.poly(z2, rgb(hc)); }
   if (acc.includes('glasses')) { const p = at(0.02, 0.11); C.circ(p[0], p[1], 0.05 * k, '#0a0a10'); C.lin(p[0], p[1], at(0.03, -0.12)[0], at(0.03, -0.12)[1], 0.018 * k, '#0a0a10'); C.circ(p[0] - fw[0] * 0.012 * k + hd[0] * 0.015 * k, p[1] + 0.015 * k, 0.018 * k, 'rgba(255,255,255,.6)'); }
   if (acc.includes('tophat')) { const hc = look.hatColor || [20, 20, 28], c0 = at(0.135, 0), q = (u, v) => at(0.135 + u, v); C.poly([q(0, -0.2), q(0, 0.2), q(0.03, 0.2), q(0.03, -0.2)], rgb(hc)); C.poly([q(0.03, -0.12), q(0.03, 0.12), q(0.27, 0.11), q(0.27, -0.11)], rgb(hc)); C.poly([q(0.04, -0.12), q(0.04, 0.12), q(0.075, 0.12), q(0.075, -0.12)], rgb(look.hatBand || [200, 40, 50])); void c0; }
   if (acc.includes('crown')) { const q = (u, v) => at(0.13 + u, v); C.poly([q(0, -0.1), q(0, 0.1), q(0.1, 0.11), q(0.06, 0.05), q(0.12, 0.0), q(0.06, -0.05), q(0.1, -0.11)], 'rgb(255,205,80)'); g.strokeStyle = '#6a4a10'; g.lineWidth = ex * 0.6; g.stroke(); }
@@ -73,5 +85,6 @@ export const POSE = {
   kick: { hip: [-0.1, 0.9], lean: -0.25, tilt: 0.1, feet: [[0.95, 0.95], [-0.25, 0]], hands: [[-0.35, 1.35], [0.45, 1.25]] },
   guard: { hip: [0, 0.8], lean: 0.12, tilt: 0.0, feet: [[0.28, 0], [-0.3, 0]], hands: [[0.4, 1.38], [0.32, 1.28]] },
   cast: { hip: [0, 0.82], lean: 0.05, tilt: 0.0, feet: [[0.3, 0], [-0.32, 0]], hands: [[0.78, 1.32], [0.72, 1.22]] },
+  lie: { hip: [-0.5, 0.17], lean: -1.5, tilt: 0.12, feet: [[0.55, 0.1], [0.62, 0.08]], hands: [[-0.2, 0.27], [-0.14, 0.28]] },
   hold: { hip: [0, 0.86], lean: 0.03, tilt: 0.0, feet: [[-0.1, 0], [0.12, 0]], hands: [[0.3, 1.0], [0.2, 0.98]] },
 };

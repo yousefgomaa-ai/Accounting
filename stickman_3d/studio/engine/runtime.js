@@ -8,7 +8,7 @@ import { drawCrowd, drawEdge, drawBeacon } from '../library/crowd.js';
 import { worldFx, screenFx, quakeAmp } from '../library/fx.js';
 import { drawSprites, spriteSrcs } from '../library/sprites.js';
 const { W, H, CAM, clamp, lerp, rm, eIO, bump, keys } = C;
-const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6, punch: 0.5, shove: 0.5, kick: 0.5, guard: 0.5, cast: 0.5, brawl: 2, hang: 2, pull: 1.5 };
+const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6, punch: 0.5, shove: 0.5, kick: 0.5, guard: 0.5, cast: 0.5, lie: 1, brawl: 2, hang: 2, pull: 1.5 };
 
 function expandCrowd(actors) {
   const out = []; for (const a of actors) {
@@ -30,7 +30,7 @@ function compileActor(a, chars, scene) {
   const spec = chars[a.char] || a.char || a.look; if (!spec) throw new Error(`actor "${a.id}" has no char`);
   return { swaps: (a.swap || []).map(s => ({ t: s.t, look: resolveLook(chars[s.look] || { look: s.look }) })), id: a.id, tag: a.tag, rim: a.rim, crowdMember: a.crowdMember, aura: a.aura, fade: a.fade, look: resolveLook(typeof spec === 'string' && !chars[spec] ? { look: spec } : spec), x0: a.x ?? 0, face0: a.face ?? 1, segs, k: a.scale || 1, thin: a.thin, z: a.z ?? 0, fog: a.fog, visibleFrom: a.from, visibleTo: a.until };
 }
-const ACTS = new Set(['scrollwalk', 'idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold', 'punch', 'shove', 'brawl', 'hang', 'pull', 'kick', 'guard', 'cast']);
+const ACTS = new Set(['scrollwalk', 'idle', 'walk', 'run', 'jump', 'land', 'kneel', 'crouch', 'sit', 'slip', 'celebrate', 'wave', 'point', 'think', 'hold', 'punch', 'shove', 'brawl', 'hang', 'pull', 'kick', 'guard', 'cast', 'lie']);
 
 let FA = null, FB = null;
 function litFig(gm, P, o, light, sc) {
