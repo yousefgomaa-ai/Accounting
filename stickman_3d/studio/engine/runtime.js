@@ -7,6 +7,13 @@ import { PROPS } from '../library/props.js';
 import { drawCrowd, drawEdge, drawBeacon } from '../library/crowd.js';
 import { worldFx, screenFx, quakeAmp } from '../library/fx.js';
 import { drawSprites, spriteSrcs } from '../library/sprites.js';
+import { setTheme } from '../library/decors2.js';
+import { MG, drawMG, theme } from '../library/mg.js';
+import { review } from './check.js';
+import { buildWorld } from './world.js';
+import { camera2, drawObject, bubbles } from './stage.js';
+export const TRANSITIONS = { dip: 'سواد', cut: 'قطع', flash: 'فلاش أبيض', fade: 'ذوبان', slide: 'زقّة جانبية', push_up: 'زقّة لفوق', wipe: 'مسحة', iris: 'دايرة', zoom: 'زووم', whip: 'لفّة سريعة' };
+const TDUR = { fade: 0.5, slide: 0.5, push_up: 0.5, wipe: 0.55, iris: 0.6, zoom: 0.45, whip: 0.36 };
 const { W, H, CAM, clamp, lerp, rm, eIO, bump, keys } = C;
 const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6, punch: 0.5, shove: 0.5, kick: 0.5, guard: 0.5, cast: 0.5, lie: 1, brawl: 2, hang: 2, pull: 1.5 };
 
@@ -52,21 +59,30 @@ function litFig(gm, P, o, light, sc) {
 }
 export function createRenderer(story, canvas) {
   const FPS = story.fps || 60, chars = story.characters || {}, ctx = canvas.getContext('2d'), off = document.createElement('canvas'); off.width = W; off.height = H; const g = off.getContext('2d');
+  const TT = theme(story.theme || 'gold');
   function prep(sc) {
-    const o = { ...sc };
+    const o = { ...sc }; o.v2 = (sc.engine ?? story.engine ?? 1) >= 2; if (o.v2) o.decor = sc.decor ||= 'mg_soft';
     if (!DECORS[sc.decor]) throw new Error(`scene "${sc.id}": unknown decor "${sc.decor}" (known: ${Object.keys(DECORS).join(', ')})`);
     for (const p of sc.props || []) if (!PROPS[p.type]) throw new Error(`scene "${sc.id}": unknown prop "${p.type}" (known: ${Object.keys(PROPS).join(', ')})`);
-    o.props = sc.props || []; o.fxl = sc.fx || []; o.slow = o.fxl.filter(f => f.type === 'slowmo'); o.actors = expandCrowd(sc.actors || []).map(a => compileActor(a, chars, sc));
-    o.solids = o.props.filter(p => PROPS[p.type].solid).map(p => ({ ...PROPS[p.type].solid(p), p })); return o;
+    o.props = sc.props || []; o.fxl = sc.fx || []; o.slow = o.fxl.filter(f => f.type === 'slowmo'); o.solids = o.props.filter(p => PROPS[p.type].solid).map(p => ({ ...PROPS[p.type].solid(p), p }));
+    if (sc.transition && !TRANSITIONS[sc.transition]) throw new Error(`scene "${sc.id}": unknown transition "${sc.transition}" (known: ${Object.keys(TRANSITIONS).join(', ')})`);
+    for (const m of sc.mg || []) if (!MG[m.type]) throw new Error(`scene "${sc.id}": unknown motion-graphics item "${m.type}" (known: ${Object.keys(MG).join(', ')})`);
+    if (!o.v2) { o.actors = expandCrowd(sc.actors || []).map(a => compileActor(a, chars, sc)); return o; }
+    const list = expandCrowd((sc.actors || []).map(a => typeof a === 'string' ? { id: a } : a)); const ids = new Set(); for (const a of list) { if (ids.has(a.id)) throw new Error(`scene "${sc.id}": two actors have the same id "${a.id}"`); ids.add(a.id); }
+    const lookOf = a => { const spec = chars[a.char] || chars[a.id] || a.char || a.look; if (!spec) throw new Error(`scene "${sc.id}": actor "${a.id}" has no character`); return resolveLook(typeof spec === 'string' ? { look: spec } : spec); };
+    o.world = buildWorld({ ...sc, actors: list }, { look: lookOf, solids: o.solids, floor0: sc.groundH ?? (sc.decor === 'void_night' && o.solids.length ? -999 : 0) });
+    o.actors = o.world.A.map(a => ({ ...a, crowdMember: !!a.crowdMember, visibleFrom: a.from, visibleTo: a.until, swaps: (a.swap || []).map(s => ({ t: s.t, look: resolveLook(chars[s.look] || { look: s.look }) })) })); o.cam2 = !sc.camera || !(sc.camera.keys || sc.camera.follow || Array.isArray(sc.camera.zoom) || Array.isArray(sc.camera.x) || Array.isArray(sc.camera.y)) ? camera2(o.world, sc) : null;
+    const cue = { ...o.world.cue }; if (sc.mg) o.mg = sc.mg.map(m => { const q = { ...m }; if (m.after) { if (cue[m.after] == null) throw new Error(`scene "${sc.id}": motion item waits for unknown "${m.after}"`); q.t = cue[m.after] + (m.t || 0); } if (m.id) cue[m.id] = (q.t || 0) + (q.dur ?? MG[q.type].dur); return q; });
+    const mgEnd = Math.max(0, ...(o.mg || []).map(m => (m.t || 0) + (m.dur ?? MG[m.type].dur))); o.autoDur = Math.round((Math.max(o.world.end + (o.world.A.length ? 0.6 : 0), mgEnd) || 2) * 20) / 20; return o;
   }
   let acc = 0; const scenes = story.scenes.map(sc => {
     let o; if (sc.panels) { if (sc.panels.length !== 2) throw new Error(`scene "${sc.id}": split-screen needs exactly 2 panels`); o = { ...sc, slow: (sc.fx || []).filter(f => f.type === 'slowmo'), fxl: sc.fx || [], props: [], actors: [], panels: sc.panels.map(p => prep({ id: sc.id, ...p })) }; } else o = prep(sc);
-    o.start = acc; o.dur = sc.duration; acc += sc.duration; return o;
+    o.start = acc; o.dur = sc.duration ?? o.autoDur; if (!(o.dur > 0)) throw new Error(`scene "${sc.id}": missing duration`); acc += o.dur; return o;
   });
   const PC = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = 540; c.height = H; return c; }), PG = PC.map(c => c.getContext('2d'));
   const TC = document.createElement('canvas'); TC.width = W; TC.height = H; const TG = TC.getContext('2d');
   const PHC = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }), PH = PHC.map(c => c.getContext('2d'));
-  const total = acc, NFRAMES = Math.round(total * FPS);
+  const raw = acc, SP = story.speed || (story.fit && raw > story.fit ? raw / story.fit : 1), total = raw / SP, NFRAMES = Math.round(total * FPS);
   const content = (sc, lt) => { let c = lt; for (const s of sc.slow) c -= clamp(lt - s.t, 0, s.dur) * (1 - (s.speed ?? 0.3)); return c; };
   const heightAt = (sc, x, t) => { let h = sc.groundH ?? (DECORS[sc.decor].ground ? 0 : -999); for (const s of sc.solids) { if (s.p.fall != null && t >= s.p.fall + 0.05) continue; if ((s.p.t0 != null && t < s.p.t0) || (s.p.t1 != null && t >= s.p.t1)) continue; if (x < s.x0 || x > s.x1) continue; let y = s.y1; if (s.steps) { const i = Math.min(s.steps, Math.floor((x - s.x0) / (s.x1 - s.x0) * s.steps) + 1); y = s.y0 + (s.y1 - s.y0) * i / s.steps; } if (y > h) h = y; } return h; };
   function poseOf(sc, A, seg, tl, t) {
@@ -93,19 +109,18 @@ export function createRenderer(story, canvas) {
     for (const f of sc.fxl || []) if (f.type === 'hit') { const d = ct - f.t; if (d > 0 && d < 0.4) { const e = Math.exp(-d * 11), sg = (Math.floor(f.t * 10) % 2) ? 1 : -1, k = (f.scale || 1) * (c.kick ?? 1); CAM.s *= 1 + 0.045 * k * e; CAM.roll += sg * 0.022 * k * e; CAM.x += sg * 0.05 * k * e; } }
   }
   function camBase(sc, ct, st) {
-    const c = sc.camera || {};
+    const c = sc.camera || {}; if (sc.cam2) { const q = sc.cam2(ct); CAM.x = q.x; CAM.y = q.y; CAM.s = q.s; return; }
     if (c.keys) { const [x, y, s] = keys(c.keys, ct); CAM.x = x; CAM.y = y; CAM.s = s; return; }
     CAM.s = Array.isArray(c.zoom) ? keys(c.zoom, ct)[0] : (c.zoom || 260); const tg = c.follow && st[c.follow];
     if (tg) { CAM.x = tg.x + (Array.isArray(c.lead) ? keys(c.lead, ct)[0] : (c.lead || 0)) * tg.face; CAM.y = (Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3)) + (c.yFollow ?? 0.35) * Math.max(0, tg.y - (c.floor ?? 0)); } else { CAM.x = Array.isArray(c.x) ? C.keys(c.x, ct)[0] : (c.x || 0); CAM.y = Array.isArray(c.y) ? keys(c.y, ct)[0] : (c.y ?? 1.3); }
   }
   function paint(sc, ct) {
-    const g = C.g, D = DECORS[sc.decor], st = {};
-    for (const A of sc.actors) { const q = st[A.id] = actorAt(sc, A, ct); if (sc.crowd && sc.crowd.edge != null && q.x < sc.crowd.edge) { const dt = (sc.crowd.edge - q.x) / Math.max(1.3, q.speed || 1.3); q.y = -9 * dt * dt; q.P = POSE.jump; q.ang = dt * 1.6; } }
+    const g = C.g, D = DECORS[sc.decor]; let st = {}, ws = null; if (sc.v2) { ws = sc.world.state(ct); st = ws.st; } else for (const A of sc.actors) { const q = st[A.id] = actorAt(sc, A, ct); if (sc.crowd && sc.crowd.edge != null && q.x < sc.crowd.edge) { const dt = (sc.crowd.edge - q.x) / Math.max(1.3, q.speed || 1.3); q.y = -9 * dt * dt; q.P = POSE.jump; q.ang = dt * 1.6; } }
     camSet(sc, ct, st);
     const q = quakeAmp(sc.fxl, ct); CAM.x += q * (Math.sin(ct * 21) + 0.6 * Math.sin(ct * 33 + 1)); CAM.y += q * 0.8 * (Math.sin(ct * 25 + 2) + 0.6 * Math.sin(ct * 37));
     if (sc.handheld) { const hh = sc.handheld; CAM.x += hh * 0.02 * (Math.sin(ct * 1.3) + 0.5 * Math.sin(ct * 2.9 + 1)); CAM.y += hh * 0.015 * (Math.sin(ct * 1.7 + 2) + 0.5 * Math.sin(ct * 3.3)); }
     CAM.hor = sc.crowd ? (Array.isArray(sc.crowd.hor) ? keys(sc.crowd.hor, ct)[0] : (sc.crowd.hor ?? 3)) : 3;
-    D.bg(ct, sc.decorParams || {});
+    setTheme(sc.theme || TT); D.bg(ct, sc.decorParams || {});
     if (sc.beacon) drawBeacon(sc.beacon, ct);
     if (sc.crowd && sc.crowd.edge != null) drawEdge(sc.crowd);
     if (D.ground) { C.setLayer(1, 1); let [a, b] = C.visX(1); if (sc.crowd && sc.crowd.edge != null) a = Math.max(a, sc.crowd.edge); const gr = g.createLinearGradient(0, 0, 0, -6); gr.addColorStop(0, C.rgb(D.ground.fill.map(v => Math.min(255, v * 1.5)))); gr.addColorStop(1, C.rgb(D.ground.fill.map(v => v * 0.5))); g.fillStyle = gr; g.fillRect(a, -30, b - a, 30); C.R(a, -0.012, b - a, 0.024, D.ground.line); }
@@ -117,28 +132,46 @@ export function createRenderer(story, canvas) {
     }
     if (sc.crowd) drawCrowd(sc.crowd, ct);
     C.setLayer(1, 1); drawSprites(sc.sprites, ct, 'back'); C.setLayer(1, 1);
-    for (const A of [...sc.actors].sort((a, b) => a.z - b.z)) {
+    if (ws) for (const o of Object.values(ws.obj)) if (!o.holder) { if (o.y > -5 && !o.flat) { const fy = sc.world.floor(o.x, ct, o.y + 0.1), sh = clamp(1 - (o.y - fy) / 2.5); g.save(); g.translate(o.x, fy); g.scale(1, 0.18); const q = g.createRadialGradient(0, 0, 0, 0, 0, 0.32); q.addColorStop(0, `rgba(0,0,0,${0.45 * sh})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 0.32, 0, 7); g.fill(); g.restore(); } drawObject(o, ct); }
+    const order = [...sc.actors].sort((a, b) => a.z - b.z); if (ws) order.sort((a, b) => (st[a.id].carried ? 1 : 0) - (st[b.id].carried ? 1 : 0));
+    for (const A of order) {
       if (Math.abs(st[A.id].x - CAM.x) > C.VIEW.cx / CAM.s + 2.2) continue;
       if ((A.visibleFrom != null && ct < A.visibleFrom) || (A.visibleTo != null && ct >= A.visibleTo)) continue; const r = st[A.id]; if (r.y < -20) continue; C.glow(r.x, r.y + 1.0, 1.3, [255, 255, 255], 0.07);
       g.save(); if (r.ang) { g.translate(r.x, r.y + 0.9 * A.k); g.rotate(-r.ang * r.face); g.translate(-r.x, -(r.y + 0.9 * A.k)); }
       let fa = 1; if (A.fade && ct >= A.fade.t) { const u = clamp((ct - A.fade.t) / (A.fade.dur ?? 1)); if (u >= 1) { g.restore(); continue; } fa = 1 - u * u; g.globalAlpha = fa; g.translate(0, u * u * (A.fade.rise ?? 3)); }
       if (A.aura) { const q = A.aura; C.glow(r.x, r.y + 1.0, (q.r ?? 2.2) * (1 + 0.1 * Math.sin(ct * 7)), q.color || [255, 255, 255], (q.a ?? 0.4) * fa); }
-      const hg = heightAt(sc, r.x, ct), lk = (A.swaps || []).reduce((q, s) => ct >= s.t ? s.look : q, A.look);
-      if (!A.crowdMember && !r.nosh && sc.shadow !== false) { g.save(); g.translate(r.x, hg); g.scale(1, 0.16); const sg = g.createRadialGradient(0, 0, 0, 0, 0, 0.6 * A.k); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, 0.6 * A.k, 0, 7); g.fill(); g.restore(); }
+      const hg = ws ? sc.world.floor(r.x, ct, r.y + 0.05) : heightAt(sc, r.x, ct), lk = (A.swaps || []).reduce((q, s) => ct >= s.t ? s.look : q, A.look);
+      if (!A.crowdMember && !r.nosh && !r.carried && sc.shadow !== false) { g.save(); g.translate(r.x, hg); g.scale(1, 0.16); const sg = g.createRadialGradient(0, 0, 0, 0, 0, 0.6 * A.k); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, 0.6 * A.k, 0, 7); g.fill(); g.restore(); }
       if (sc.reflect && !A.crowdMember && !r.nosh) { g.save(); g.translate(0, 2 * hg); g.scale(1, -1); g.globalAlpha = sc.reflect === true ? 0.14 : sc.reflect; drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct }); g.restore(); }
-      const fo = { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct, rim: A.rim };
+      const mine = ws && [...Object.values(ws.obj), ...ws.extra].filter(o => o.holder === A.id);
+      const fo = { mid: mine && mine.length ? () => mine.forEach(o => drawObject(o, ct)) : null, hf: ws ? Math.cos(r.turn || 0) : 1, x: r.x, y: r.y, k: A.k, face: ws ? r.fc : r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct, rim: A.rim };
       if (sc.light && !A.crowdMember) litFig(g, r.P, fo, sc.light, sc); else drawFig(r.P, fo); g.restore();
-      if (A.lift) r.y += C.keys(A.lift, ct)[0];
-      if (A.say) for (const S of A.say) { const d = ct - S.t; if (d >= 0 && d < S.dur) { const al = clamp(d / 0.12) * clamp((S.dur - d) / 0.2), px = S.size ?? 40, u = 1 / C.CAM.s, ls = String(S.text).split('|'); g.save(); g.globalAlpha = al; g.translate(r.x + (S.dx || 0), r.y + 1.95 * A.k * (A.look.scale || 1) + 0.28); g.scale(u, -u); g.font = px + 'px Anton'; const w = Math.max(...ls.map(s => g.measureText(s).width)) + 40, h = ls.length * px * 1.2 + 24; g.fillStyle = 'rgba(8,8,12,.93)'; g.beginPath(); g.roundRect(-w / 2, -h - 16, w, h, 18); g.fill(); g.beginPath(); g.moveTo(-10, -17); g.lineTo(10, -17); g.lineTo(0, 0); g.closePath(); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = S.color || '#fff'; ls.forEach((s, i) => { g.save(); g.translate(0, -h - 16 + 12 + px * 0.62 + i * px * 1.2); g.scale(1, -1); g.scale(1, -1); g.restore(); g.fillText(s, 0, -h - 16 + 12 + px * 0.62 + i * px * 1.2); }); g.restore(); } }
-      if (A.tag) { const T = typeof A.tag === 'string' ? { text: A.tag } : A.tag, a0 = clamp((ct - (T.from ?? 0)) / 0.3); if (a0 > 0 && !(T.until != null && ct > T.until)) { const sz = T.size ?? 0.3, ty = r.y + 1.95 * A.k * (A.look.scale || 1) + 0.12 + (r.y - heightAt(sc, r.x, ct)) * 0; g.save(); g.globalAlpha = a0; g.translate(r.x, ty); g.scale(sz / 100, -sz / 100); g.font = '100px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#000'; g.shadowColor = T.glow || 'rgba(0,0,0,.8)'; g.shadowBlur = 40; g.strokeText(T.text, 0, 0); g.shadowBlur = 0; g.fillStyle = T.color || '#F5F6FA'; g.fillText(T.text, 0, 0); g.restore(); } }
+      if (!ws && A.lift) r.y += C.keys(A.lift, ct)[0];
+      if (!ws && A.say) for (const S of A.say) { const d = ct - S.t; if (d >= 0 && d < S.dur) { const al = clamp(d / 0.12) * clamp((S.dur - d) / 0.2), px = S.size ?? 40, u = 1 / C.CAM.s, ls = String(S.text).split('|'); g.save(); g.globalAlpha = al; g.translate(r.x + (S.dx || 0), r.y + 1.95 * A.k * (A.look.scale || 1) + 0.28); g.scale(u, -u); g.font = px + 'px Anton'; const w = Math.max(...ls.map(s => g.measureText(s).width)) + 40, h = ls.length * px * 1.2 + 24; g.fillStyle = 'rgba(8,8,12,.93)'; g.beginPath(); g.roundRect(-w / 2, -h - 16, w, h, 18); g.fill(); g.beginPath(); g.moveTo(-10, -17); g.lineTo(10, -17); g.lineTo(0, 0); g.closePath(); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = S.color || '#fff'; ls.forEach((s, i) => { g.save(); g.translate(0, -h - 16 + 12 + px * 0.62 + i * px * 1.2); g.scale(1, -1); g.scale(1, -1); g.restore(); g.fillText(s, 0, -h - 16 + 12 + px * 0.62 + i * px * 1.2); }); g.restore(); } }
+      if (A.tag) { const T = typeof A.tag === 'string' ? { text: A.tag } : A.tag, a0 = clamp((ct - (T.from ?? 0)) / 0.3); if (a0 > 0 && !(T.until != null && ct > T.until)) { const sz = T.size ?? 0.3, ty = r.y + 1.95 * A.k * (A.look.scale || 1) + 0.12 + (r.y - heightAt(sc, r.x, ct)) * 0; g.save(); g.globalAlpha = a0; g.translate(r.x, ty); g.scale(sz / 100, -sz / 100); g.font = '100px Anton, Lalezar'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#000'; g.shadowColor = T.glow || 'rgba(0,0,0,.8)'; g.shadowBlur = 40; g.strokeText(T.text, 0, 0); g.shadowBlur = 0; g.fillStyle = T.color || '#F5F6FA'; g.fillText(T.text, 0, 0); g.restore(); } }
     }
     C.setLayer(1, 1); drawSprites(sc.sprites, ct, 'front'); C.setLayer(1, 1);
     worldFx(sc.fxl, ct); if (D.fg) D.fg(ct, sc.decorParams || {});
     screenFx(sc.fxl, ct);
+    if (sc.mg) drawMG(sc.mg, ct, sc.theme ? theme(sc.theme) : TT, sc.dur ?? sc.duration ?? 99);
+    if (ws) { const cx = C.VIEW.cx; bubbles(sc.world, ws, ct, (x, y) => [cx + (x - CAM.x) * CAM.s, 960 - (y - CAM.y) * CAM.s], { style: story.bubbles || 'dark', accent: TT.accent }); }
     // labels (screen space)
     for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) { const a = clamp(d / 0.25) * clamp((L.dur - d) / 0.3); if (L.bubble) { const g = C.g, sz = L.size ?? 44, lines = String(L.text).split('|'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = sz + 'px Anton'; const w = Math.max(...lines.map(s => g.measureText(s).width)) + 56, h = lines.length * sz * 1.18 + 34, x = L.x ?? C.VIEW.cx, y = L.y ?? 330; g.globalAlpha = a; g.fillStyle = 'rgba(8,8,12,.92)'; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 20); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = L.color ?? '#fff'; lines.forEach((s, i) => g.fillText(s, x, y - h / 2 + 17 + sz * 0.62 + i * sz * 1.18)); g.restore(); } else C.stxt(L.text, C.VIEW.cx, L.y ?? 330, L.size ?? (C.VIEW.cx < 540 ? 64 : 96), L.color ?? '#F5F6FA', a); } }
   }
+  const VC = document.createElement('canvas'); VC.width = W; VC.height = H; const VG = VC.getContext('2d');
   function drawScene(t) {
+    const sc = scenes.find(s => t >= s.start && t < s.start + s.dur) || scenes[scenes.length - 1], i = scenes.indexOf(sc), k = sc.transition, td = TDUR[k], lt = t - sc.start;
+    if (!i || !td || lt >= td) return drawOne(t);
+    drawOne(sc.start - 0.001); VG.setTransform(1, 0, 0, 1, 0, 0); VG.globalAlpha = 1; VG.drawImage(off, 0, 0); drawOne(t); TG.setTransform(1, 0, 0, 1, 0, 0); TG.globalAlpha = 1; TG.drawImage(off, 0, 0);
+    const u = clamp(lt / td), e = eIO(u), A = VC, B = TC; C.bindG(g); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (k === 'fade') { g.drawImage(A, 0, 0); g.globalAlpha = e; g.drawImage(B, 0, 0); g.globalAlpha = 1; }
+    else if (k === 'slide' || k === 'whip') { const x = Math.round(-W * e); if (k === 'whip') g.filter = `blur(${Math.round(26 * Math.sin(Math.PI * u))}px)`; g.drawImage(A, x, 0); g.drawImage(B, x + W, 0); g.filter = 'none'; }
+    else if (k === 'push_up') { const y = Math.round(-H * e); g.drawImage(A, 0, y); g.drawImage(B, 0, y + H); }
+    else if (k === 'zoom') { const z = 1 + 1.6 * e; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.save(); g.translate(540, 960); g.scale(0.8 + 0.2 * e, 0.8 + 0.2 * e); g.drawImage(B, -540, -960); g.restore(); g.save(); g.globalAlpha = 1 - e; g.translate(540, 960); g.scale(z, z); g.drawImage(A, -540, -960); g.restore(); }
+    else { g.drawImage(A, 0, 0); g.save(); g.beginPath(); if (k === 'iris') g.arc(540, 960, 1110 * e, 0, 7); else { const x = (W + 420) * e; g.moveTo(0, 0); g.lineTo(x, 0); g.lineTo(x - 420, H); g.lineTo(0, H); } g.clip(); g.drawImage(B, 0, 0); g.restore(); if (k === 'wipe' && u < 1) { const x = (W + 420) * e; g.fillStyle = TT.accent; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 46, 0); g.lineTo(x - 374, H); g.lineTo(x - 420, H); g.fill(); } }
+    return sc;
+  }
+  function drawOne(t) {
     C.bindG(g); let sc = scenes.find(s => t >= s.start && t < s.start + s.dur) || scenes[scenes.length - 1]; const lt = clamp(t - sc.start, 0, sc.dur), ct = content(sc, lt);
     if (sc.panels) {
       const horiz = sc.split !== 'v';
@@ -154,7 +187,7 @@ export function createRenderer(story, canvas) {
       for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) C.stxt(L.text, L.x ?? 540, L.y ?? 330, L.size ?? 80, L.color ?? '#F5F6FA', clamp(d / 0.25) * clamp((L.dur - d) / 0.3)); }
     } else { C.bindG(TG); TG.setTransform(1, 0, 0, 1, 0, 0); paint(sc, ct); const rl = CAM.roll || 0; C.bindG(g); g.setTransform(1, 0, 0, 1, 0, 0); if (Math.abs(rl) > 0.0005) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.save(); g.translate(540, 960); g.rotate(rl); const kz = 1 + Math.abs(rl) * 2.1; g.scale(kz, kz); g.translate(-540, -960); g.drawImage(TC, 0, 0); g.restore(); } else g.drawImage(TC, 0, 0); }
     // vignette
-    C.screen(); const vg = g.createRadialGradient(540, 920, 560, 540, 920, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    C.screen(); const vg = g.createRadialGradient(540, 920, 560, 540, 920, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, sc.v2 && DECORS[sc.decor].mg ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.6)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
     // transitions
     const nx = scenes[scenes.indexOf(sc) + 1], tin = sc.transition || 'dip', first = sc === scenes[0], last = sc === scenes[scenes.length - 1];
     let black = 0, white = 0; if (!first && tin === 'dip') black = Math.max(black, 1 - lt / 0.3); if (!first && tin === 'flash') white = Math.max(white, 1 - lt / 0.35); if (first) black = Math.max(black, 1 - lt / 0.4);
@@ -163,18 +196,21 @@ export function createRenderer(story, canvas) {
     return sc;
   }
   function frame(n) {
-    const sc0 = scenes.find(s => n / FPS >= s.start && n / FPS < s.start + s.dur) || scenes[scenes.length - 1], K = sc0.blur ?? story.motionBlur ?? 3, step = K >= 5 ? 0.22 : 0.25; ctx.setTransform(1, 0, 0, 1, 0, 0);
-    for (let k = 0; k < K; k++) { drawScene(Math.min(total - 0.001, Math.max(0, (n + (k - (K - 1) / 2) * step) / FPS))); g.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 / (k + 1); ctx.drawImage(off, 0, 0); } ctx.globalAlpha = 1;
+    const sc0 = scenes.find(s => n / FPS * SP >= s.start && n / FPS * SP < s.start + s.dur) || scenes[scenes.length - 1], K = sc0.blur ?? story.motionBlur ?? 3, step = K >= 5 ? 0.22 : 0.25; ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (let k = 0; k < K; k++) { drawScene(Math.min(raw - 0.001, Math.max(0, (n + (k - (K - 1) / 2) * step) / FPS * SP))); g.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 / (k + 1); ctx.drawImage(off, 0, 0); } ctx.globalAlpha = 1;
   }
-  return { frame, NFRAMES, FPS, total, scenes: scenes.map(s => ({ id: s.id, t0: s.start, t1: s.start + s.dur })) };
+  return { frame, NFRAMES, FPS, total, compiled: scenes, speed: SP, scenes: scenes.map(s => ({ id: s.id, t0: s.start / SP, t1: (s.start + s.dur) / SP })) };
 }
 
+// channel handle, baked into the picture (browser export); the player page shows the same pill as HTML
+export function drawHandle(c, text) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.font = "700 30px 'Barlow Condensed'"; if ('letterSpacing' in c) c.letterSpacing = '4px'; const w = c.measureText(text).width + 48; c.beginPath(); c.roundRect(540 - w / 2, 22, w, 42, 21); c.fillStyle = 'rgba(14,12,36,.7)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,200,110,.5)'; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 542, 44); c.restore(); }
+export const loadFonts = () => Promise.all([document.fonts.load('40px Anton'), document.fonts.load('40px Lalezar', 'ع'), document.fonts.load("700 30px 'Barlow Condensed'")]);
 export async function boot() {
   const q = new URLSearchParams(location.search), url = q.get('story'); if (!url) throw new Error('missing ?story=');
   const story = await (await fetch(url)).json();
   await C.loadImages(story.scenes.flatMap(spriteSrcs));
-  await document.fonts.load('40px Anton');
+  await loadFonts();
   const wm = document.getElementById('wm'); if (wm) wm.querySelector('span').textContent = story.handle || '@Two_PathsStories';
   const R = createRenderer(story, document.getElementById('c'));
-  window.NFRAMES = R.NFRAMES; window.EVENTS = { scenes: R.scenes, total: R.total }; window.setFrame = R.frame; R.frame(0); window.READY = true;
+  window.review = () => review(window.STUDIO.story, window.STUDIO.R); window.STUDIO = { R, story }; window.loadStory = async st => { await C.loadImages(st.scenes.flatMap(spriteSrcs)); const r = createRenderer(st, document.getElementById('c')); window.STUDIO = { R: r, story: st }; window.setFrame = r.frame; return { n: r.NFRAMES, total: r.total }; }; window.NFRAMES = R.NFRAMES; window.EVENTS = { scenes: R.scenes, total: R.total }; window.setFrame = R.frame; R.frame(0); window.READY = true;
 }
