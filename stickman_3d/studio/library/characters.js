@@ -26,6 +26,8 @@ export const LOOKS = {
   crowd_white:  { name: 'Crowd – Grey + Headband', pal: P([96, 100, 118], [170, 174, 190], [225, 228, 240], [190, 194, 208], [96, 100, 118]), acc: ['headband'], hatColor: [60, 90, 200] },
   fireman:      { name: 'Fireman – Red Turnout Gear + White Helmet', pal: P([70, 12, 20], [168, 34, 44], [236, 110, 100], [255, 255, 255], [196, 202, 222], '#0a0406'), acc: ['firehelmet'], hatColor: [238, 240, 246], trim: [232, 182, 62], lamp: true },
   fireman_bare: { name: 'Fireman – Red Gear, no helmet', pal: P([70, 12, 20], [168, 34, 44], [236, 110, 100], [255, 255, 255], [196, 202, 222], '#0a0406') },
+  dad_home:     { name: 'Dad – Home Sweater + phone', pal: P([40, 30, 22], [150, 96, 52], [220, 168, 110], [255, 255, 255], [196, 202, 222], '#0a0608'), acc: ['phone', 'hair'], hairColor: [60, 44, 32] },
+  dad_old:      { name: 'Dad – Older, grey hair', pal: P([40, 30, 22], [150, 96, 52], [220, 168, 110], [255, 255, 255], [196, 202, 222], '#0a0608'), acc: ['hair'], hairColor: [196, 198, 204] },
   dad_suit:     { name: 'Dad – Charcoal Suit', pal: P([26, 28, 36], [62, 66, 82], [128, 134, 156], [255, 255, 255], [196, 202, 222], '#05060a'), shirt: true, tie: [70, 190, 170] },
   kid_blue:     { name: 'Kid – Teal', pal: P([14, 84, 72], [36, 160, 136], [120, 222, 200], [255, 255, 255], [196, 202, 222], '#03080a'), acc: ['hair'] },
   kid_helmet:   { name: 'Kid – Teal + Fire Helmet', pal: P([14, 84, 72], [36, 160, 136], [120, 222, 200], [255, 255, 255], [196, 202, 222], '#03080a'), acc: ['hair', 'firehelmet'], hatColor: [238, 240, 246], trim: [232, 182, 62] },

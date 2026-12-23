@@ -213,3 +213,25 @@ DECORS.kid_room = { name: 'Kid Room (procedural)', desc: 'Blue child bedroom: be
     const fgr = g.createLinearGradient(0, 0, 0, -9); fgr.addColorStop(0, '#2a2038'); fgr.addColorStop(1, '#100c1a'); g.fillStyle = fgr; g.fillRect(-14, -9, 28, 9); g.fillStyle = '#4a3a5c'; g.fillRect(-14, -0.08, 28, 0.08);
     const gl = P.glow == null ? 0.6 : Array.isArray(P.glow) ? keys(P.glow, t)[0] : P.glow; screen(); const rg = g.createRadialGradient(0, H * 0.8, 40, 0, H * 0.8, W * 1.3); rg.addColorStop(0, `rgba(255,110,30,${0.55 * gl})`); rg.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
   } };
+
+// Living room, side view. decorParams {tone:'day'|'dusk'|'night'|'grey', frames:n, doorOpen:t}
+DECORS.living_room = { name: 'Living Room (procedural)', desc: 'Home living room: sofa, window, lamp, wall frames, exit door on the right. decorParams {tone:day|dusk|night|grey, frames:n, doorOpen:t}.', pal: DECORS.plaza_night.pal, ground: null,
+  bg(t, P) {
+    const T = { day: ['#d9bf93', '#c8a974', '#8ec9f0', '#a8794a', '#7a4a2e', 0], dusk: ['#c98a5a', '#a86f48', '#f0a060', '#8a5a38', '#5a3220', 0.12], night: ['#2a2f4a', '#20243c', '#0c1230', '#4a3a58', '#241a30', 0.35], grey: ['#6c7078', '#585c64', '#8a929c', '#555660', '#34343c', 0.2] }[P.tone || 'day'], dim = T[5];
+    screen(); g.fillStyle = T[0]; g.fillRect(0, 0, W, H); setLayer(1, 3);
+    g.fillStyle = T[0]; g.fillRect(-14, 0, 28, 7); g.fillStyle = T[1]; g.fillRect(-14, 0, 28, 0.55); g.fillStyle = T[4]; g.fillRect(-14, 0.55, 28, 0.06);
+    // window
+    g.fillStyle = '#e8e2d2'; g.fillRect(1.6, 1.2, 1.7, 1.9); g.fillStyle = T[2]; g.fillRect(1.7, 1.3, 1.5, 1.7); if ((P.tone || 'day') === 'night') circ(2.7, 2.6, 0.22, '#eef0f6'); g.fillStyle = '#e8e2d2'; g.fillRect(2.43, 1.3, 0.08, 1.7); g.fillRect(1.7, 2.1, 1.5, 0.08);
+    // frames on the wall
+    const nf = P.frames == null ? 3 : P.frames; for (let i = 0; i < nf; i++) { const fx = -3.4 + i * 0.85, fy = 2.2 + (i % 2) * 0.35; g.fillStyle = T[4]; g.fillRect(fx, fy, 0.62, 0.78); g.fillStyle = ['#e6c9a0', '#9fc0d8', '#d8a0a0'][i % 3]; g.fillRect(fx + 0.06, fy + 0.06, 0.5, 0.66); circ(fx + 0.31, fy + 0.5, 0.1, '#6a4a3a'); g.fillRect(fx + 0.2, fy + 0.2, 0.22, 0.2); }
+    // sofa
+    g.fillStyle = T[3]; g.beginPath(); g.roundRect(-2.5, 0.0, 2.3, 0.5, 0.12); g.fill(); g.fillStyle = T[4]; g.beginPath(); g.roundRect(-2.55, 0.35, 0.35, 0.95, 0.12); g.fill(); g.beginPath(); g.roundRect(-2.5, 0.5, 0.5, 1.15, 0.14); g.fill(); g.fillStyle = T[3]; g.beginPath(); g.roundRect(-0.32, 0.0, 0.35, 0.7, 0.1); g.fill(); g.fillRect(-2.4, 0.0, 0.08, 0.1); g.fillRect(-0.4, 0.0, 0.08, 0.1);
+    // lamp
+    g.fillStyle = '#2a2018'; g.fillRect(-3.15, 0.0, 0.06, 1.7); g.fillStyle = '#efe0b0'; g.beginPath(); g.moveTo(-3.4, 1.7); g.lineTo(-2.85, 1.7); g.lineTo(-2.95, 2.1); g.lineTo(-3.3, 2.1); g.fill(); if (dim > 0.1) glow(-3.12, 1.9, 2.2, [255, 200, 120], 0.5);
+    // exit door (right)
+    const dO = P.doorOpen != null && t >= P.doorOpen; g.fillStyle = '#e8e2d2'; g.fillRect(3.75, 0, 1.15, 2.35); g.fillStyle = dO ? '#fbe9b0' : T[3]; g.fillRect(3.85, 0, 0.95, 2.25); if (dO) { g.fillStyle = T[4]; g.beginPath(); g.moveTo(3.85, 0); g.lineTo(4.3, 0.1); g.lineTo(4.3, 2.15); g.lineTo(3.85, 2.25); g.fill(); } else circ(4.65, 1.1, 0.06, '#d6b15a');
+    // floor
+    const fgr = g.createLinearGradient(0, 0, 0, -9); fgr.addColorStop(0, T[3]); fgr.addColorStop(1, T[4]); g.fillStyle = fgr; g.fillRect(-14, -9, 28, 9); g.fillStyle = T[4]; g.fillRect(-14, -0.06, 28, 0.06);
+    g.fillStyle = (P.tone === 'grey' ? '#464a52' : '#9a3a3a'); g.beginPath(); g.roundRect(-1.2, -0.7, 3.8, 0.45, 0.1); g.fill();
+    if (dim) { screen(); g.fillStyle = `rgba(6,8,24,${dim})`; g.fillRect(0, 0, W, H); }
+  } };
