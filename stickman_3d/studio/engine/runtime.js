@@ -203,7 +203,7 @@ export function createRenderer(story, canvas) {
 }
 
 // channel handle, baked into the picture (browser export); the player page shows the same pill as HTML
-export function drawHandle(c, text) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.font = "700 30px 'Barlow Condensed'"; if ('letterSpacing' in c) c.letterSpacing = '4px'; const w = c.measureText(text).width + 48; c.beginPath(); c.roundRect(540 - w / 2, 22, w, 42, 21); c.fillStyle = 'rgba(14,12,36,.7)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,200,110,.5)'; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 542, 44); c.restore(); }
+export function drawHandle(c, text) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.font = "700 30px 'Barlow Condensed'"; if ('letterSpacing' in c) c.letterSpacing = '4px'; const w = c.measureText(text).width + 48; c.beginPath(); c.roundRect(540 - w / 2, 22, w, 42, 21); c.fillStyle = 'rgba(14,12,36,.7)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,200,110,.5)'; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr'; c.fillText(text, 542, 44); c.restore(); }
 export const loadFonts = () => Promise.all([document.fonts.load('40px Anton'), document.fonts.load('40px Lalezar', 'ع'), document.fonts.load("700 30px 'Barlow Condensed'")]);
 export async function boot() {
   const q = new URLSearchParams(location.search), url = q.get('story'); if (!url) throw new Error('missing ?story=');

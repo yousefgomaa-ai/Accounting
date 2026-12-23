@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // STICKMAN STUDIO CLI  –  node studio/cli.mjs <command> ...
-//   catalog                      list decors / looks / props / fx / acts   (JSON with --json)
-//   validate <story.json>        static + runtime check (loads every scene)
+//   serve [port]                 web app -> http://localhost:4173/app.html
+//   new [template] [name] k=v..  story from a ready template (no arguments = list them)
+//   script <file.txt> <name>     plain-text screenplay (Arabic/English) -> stories/<name>.json
+//   catalog [--json]             list looks / decors / props / objects / acts / motion graphics / transitions / fx
+//   gallery [set]                pictures of everything -> out/catalog/<set>.png   (decors looks acts objects mg props)
+//   check <story.json>           compile + automatic review (length, reading time, off-frame speakers, overlaps, cut actions)
 //   stills <story.json> t1 t2..  PNG stills + contact sheet in out/<name>/stills  (ALWAYS do this before rendering)
 //   render <story.json>          full render (parallel), ffprobe verify, QA sheet, ZIP + README  -> out/<name>/
-//   gallery                      render PNG thumbnails of every decor and look -> out/catalog/
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { spawn, spawnSync } from 'child_process'; import os from 'os'; import { fileURLToPath } from 'url';
 const self = fileURLToPath(import.meta.url), here = path.dirname(self);
 let _pw; function pw() { if (_pw) return _pw; for (const b of [import.meta.url, 'file:///opt/node22/lib/node_modules/x.js']) { try { return (_pw = createRequire(b)('playwright')); } catch { } } console.error('Playwright مش متسطّب. شغّل في مجلد studio:  npm install  ثم  npx playwright install chromium'); process.exit(5); }
@@ -45,9 +48,10 @@ for i,im in enumerate(ims):
 s.save(out)`; const r = spawnSync(PY, ['-c', py, JSON.stringify(files), out, String(cols), String(w)]); if (r.status || r.error) console.error('(contact sheet skipped: needs python + pillow)'); }
 
 if (cmd === 'catalog') {
-  const { LOOKS } = await import('./library/characters.js'), { DECORS } = await import('./library/decors.js'), { PROPS } = await import('./library/props.js'), { FX_INFO } = await import('./library/fx.js');
-  const data = { looks: Object.fromEntries(Object.entries(LOOKS).map(([k, v]) => [k, v.name])), decors: Object.fromEntries(Object.entries(DECORS).map(([k, v]) => [k, v.name + ' — ' + v.desc])), props: Object.fromEntries(Object.entries(PROPS).map(([k, v]) => [k, v.name + '  (' + v.args + ')'])), fx: FX_INFO, acts: { walk: 'to,speed|dur', run: 'to,speed|dur', jump: 'to,dur,h,flip', land: 'to,dur  (super-hero landing)', kneel: 'dur', crouch: 'dur', sit: 'dur', slip: 'dur', celebrate: 'dur', wave: 'dur', point: 'dur', think: 'dur', hold: 'dur', idle: 'dur' }, accessories: ['cape', 'crown', 'tophat', 'cap', 'glasses', 'scarf', 'headband'], actorOptions: { tag: '"NAME" or {text,color,size,from,until} – label floating above the head', crowd: 'N identical followers (+ spacing); same steps, offset behind', rim: '{color:[r,g,b],a} – backlight halo around the hero', scale: 'size multiplier' } };
-  if (args.includes('--json')) console.log(JSON.stringify(data, null, 1)); else for (const [k, v] of Object.entries(data)) { console.log('\n== ' + k.toUpperCase()); if (Array.isArray(v)) console.log('  ' + v.join(', ')); else for (const [a, b] of Object.entries(v)) console.log('  ' + a.padEnd(14) + b); }
+  const { LOOKS } = await import('./library/characters.js'); await import('./library/decors2.js');
+  const { DECORS } = await import('./library/decors.js'), { PROPS } = await import('./library/props.js'), { FX_INFO } = await import('./library/fx.js'), { OBJECTS } = await import('./library/objects.js'), { ACTS2, MOODS, CATS } = await import('./engine/acts.js'), { MG, THEMES } = await import('./library/mg.js'), { TRANSITIONS } = await import('./engine/runtime.js'), { SHOTS } = await import('./engine/stage.js'), { TEMPLATES } = await import('./library/templates.js');
+  const m = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)])), data = { templates: m(TEMPLATES, v => `${v.ar} (${v.fields.map(q => q.k).join(', ')})`), looks: m(LOOKS, v => v.name), decors: m(DECORS, v => v.ar || v.name), props: m(PROPS, v => `${v.ar || v.name}  (${v.args || 'x'})`), objects: m(OBJECTS, v => v.ar), acts: m(ACTS2, v => `${v.ar}  [${CATS[v.cat] || v.cat}]`), moods: m(MOODS, v => v.ar), mg: m(MG, v => `${v.ar}  (${Object.keys(v.f).join(', ')})`), themes: m(THEMES, v => v.ar), shots: m(SHOTS, v => v.ar), transitions: TRANSITIONS, fx: FX_INFO };
+  if (args.includes('--json')) console.log(JSON.stringify(data, null, 1)); else for (const [k, v] of Object.entries(data)) { console.log(`\n== ${k.toUpperCase()} (${Object.keys(v).length})`); for (const [a, b] of Object.entries(v)) console.log('  ' + a.padEnd(16) + b); }
 } else if (cmd === 'validate' || cmd === 'check') {
   const f = args[0]; JSON.parse(fs.readFileSync(f, 'utf8')); await withStory(f, async port => { const [b, p] = await openPage(port, 'player.html', storyUrl(f)); const ev = await p.evaluate(() => ({ n: window.NFRAMES, e: window.EVENTS, r: window.review(), sp: window.STUDIO.R.speed })); console.log('OK', nameOf(f), '|', ev.e.total.toFixed(2) + 's', '|', ev.n + ' frames | speed x' + ev.sp.toFixed(2) + ' |', ev.e.scenes.map(s => `${s.id}@${s.t0.toFixed(1)}`).join(' ')); for (const r of ev.r) console.log(`  [${r.level}] ${r.scene} ${r.t}s  ${r.msg}`); if (ev.r.some(r => r.level === 'error')) process.exitCode = 1; await b.close(); });
 } else if (cmd === 'new') {

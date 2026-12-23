@@ -43,3 +43,8 @@ yarn-error.log*
 # OS metadata
 .DS_Store
 stickman_3d/node_modules/
+# Stickman Studio: throw-away test stills and single gallery tiles
+stickman_3d/studio/out/T_*/
+stickman_3d/studio/out/e2a/
+stickman_3d/studio/out/reg_*/
+stickman_3d/studio/out/catalog/*_*.png
