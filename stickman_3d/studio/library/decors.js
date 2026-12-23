@@ -82,3 +82,53 @@ DECORS.phone_img = { name: 'Phone POV (image hands)', desc: 'Image of hands+phon
     g.restore();
     const vg = g.createRadialGradient(540, 960, 500, 540, 960, 1200); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,10,.5)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   } };
+
+// ---- Procedural attic bedroom (pure canvas). decorParams {dim:[[t,v]], lampOn}
+DECORS.attic_night = { name: 'Attic Bedroom at Night (procedural)', desc: 'Moonlit attic bedroom: gable roof beams, arched window with moon beam, bed, nightstand, rug, plank floor. Use groundH:0. decorParams {dim}.', pal: DECORS.plaza_night.pal, ground: null,
+  bg(t, P) {
+    screen(); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#060a18'); gr.addColorStop(0.55, '#0f1a38'); gr.addColorStop(1, '#0a1226'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    setLayer(1, 3);
+    // back wall
+    const wg = g.createLinearGradient(0, 0, 0, 5); wg.addColorStop(0, '#12214a'); wg.addColorStop(1, '#1a2f64'); g.fillStyle = wg; g.fillRect(-14, 0, 28, 3.7);
+    // gable roof (two slopes) with plank lines
+    for (const s of [-1, 1]) { g.fillStyle = s < 0 ? '#0b1430' : '#0e1838'; g.beginPath(); g.moveTo(0, 6.8); g.lineTo(s * 14, 3.7); g.lineTo(s * 14, 12); g.lineTo(0, 12); g.closePath(); g.fill(); g.beginPath(); g.moveTo(0, 6.8); g.lineTo(s * 14, 3.7); g.lineTo(s * 14, 0.0); g.lineTo(0, 0.0); g.closePath(); }
+    g.fillStyle = '#16264f'; g.beginPath(); g.moveTo(-14, 3.7); g.lineTo(0, 6.8); g.lineTo(14, 3.7); g.lineTo(14, 3.6); g.lineTo(0, 6.6); g.lineTo(-14, 3.6); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(70,100,170,.35)'; g.lineWidth = 0.035; for (let i = 0; i < 26; i++) { const x = -13 + i; g.beginPath(); g.moveTo(x, 3.7 + (1 - Math.abs(x) / 14) * 3.1); g.lineTo(x, 3.7 + (1 - Math.abs(x) / 14) * 3.1 - 2.6); g.stroke(); }
+    // beams
+    g.fillStyle = '#0a1230'; for (const [x0, x1, y] of [[-6.5, 6.5, 4.5], [-3.2, 3.2, 5.7]]) g.fillRect(x0, y, x1 - x0, 0.22); g.fillRect(-0.11, 3.8, 0.22, 3.0);
+    // window with moon
+    const wx = 0.2, wy = 2.2, ww = 1.5, wh = 2.1; g.save(); g.beginPath(); g.moveTo(wx - ww / 2, wy); g.lineTo(wx - ww / 2, wy + wh); g.arc(wx, wy + wh, ww / 2, Math.PI, 0, true); g.lineTo(wx + ww / 2, wy); g.closePath(); g.clip();
+    const sg = g.createLinearGradient(0, wy + wh + 0.8, 0, wy); sg.addColorStop(0, '#324c8a'); sg.addColorStop(1, '#101c40'); g.fillStyle = sg; g.fillRect(wx - 1, wy, 2, 3.4); circ(wx + 0.2, wy + wh + 0.05, 0.42, '#f2efe6'); glow(wx + 0.2, wy + wh + 0.05, 1.6, [180, 205, 255], 0.5);
+    g.restore(); g.strokeStyle = '#8fa6d8'; g.lineWidth = 0.09; g.beginPath(); g.moveTo(wx - ww / 2, wy); g.lineTo(wx - ww / 2, wy + wh); g.arc(wx, wy + wh, ww / 2, Math.PI, 0, true); g.lineTo(wx + ww / 2, wy); g.closePath(); g.stroke(); g.lineWidth = 0.05; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx, wy + wh + ww / 2); g.moveTo(wx - ww / 2, wy + 1.0); g.lineTo(wx + ww / 2, wy + 1.0); g.stroke();
+    // sill
+    g.fillStyle = '#9fb4e0'; g.fillRect(wx - ww / 2 - 0.12, wy - 0.12, ww + 0.24, 0.12);
+    // bed (right) + nightstand
+    g.fillStyle = '#2a1c26'; g.fillRect(1.3, 0.55, 3.6, 0.2); g.fillRect(1.3, 0.0, 0.14, 0.75); g.fillRect(4.72, 0.0, 0.14, 1.5); g.fillStyle = '#34202c'; g.fillRect(4.6, 0.55, 0.3, 1.2);
+    g.fillStyle = '#233a7a'; g.beginPath(); g.roundRect(1.4, 0.7, 3.4, 0.6, 0.12); g.fill(); g.fillStyle = '#35519a'; g.beginPath(); g.roundRect(3.7, 1.05, 1.0, 0.32, 0.14); g.fill(); g.fillStyle = '#1c2f68'; g.fillRect(1.4, 0.7, 2.2, 0.6);
+    g.fillStyle = '#3a2430'; g.fillRect(-1.6, 0.0, 0.85, 0.95); g.fillRect(-1.65, 0.9, 0.95, 0.08); g.fillStyle = 'rgba(190,215,255,.5)'; g.fillRect(-1.4, 0.98, 0.18, 0.3);
+    // moon beam
+    const bm = g.createLinearGradient(0.2, 4.2, -1.3, -0.2); bm.addColorStop(0, 'rgba(170,200,255,.30)'); bm.addColorStop(1, 'rgba(170,200,255,0)'); g.fillStyle = bm; g.beginPath(); g.moveTo(-0.55, 4.2); g.lineTo(0.95, 4.2); g.lineTo(2.3, -2.6); g.lineTo(-2.6, -2.6); g.closePath(); g.fill();
+    // floor planks (below y=0)
+    const fg2 = g.createLinearGradient(0, 0, 0, -9); fg2.addColorStop(0, '#142046'); fg2.addColorStop(1, '#222f60'); g.fillStyle = fg2; g.fillRect(-14, -9, 28, 9);
+    g.strokeStyle = 'rgba(8,12,34,.8)'; g.lineWidth = 0.03; for (let i = -16; i <= 16; i++) { g.beginPath(); g.moveTo(i * 0.55, 0); g.lineTo(i * 1.5, -9); g.stroke(); } for (let j = 1; j < 9; j++) { g.beginPath(); g.moveTo(-14, -j * j * 0.12); g.lineTo(14, -j * j * 0.12); g.stroke(); }
+    // rug
+    g.save(); g.translate(-0.3, -0.75); g.scale(1, 0.2); const rg = g.createRadialGradient(0, 0, 0.2, 0, 0, 3.0); rg.addColorStop(0, '#27386f'); rg.addColorStop(1, '#16224a'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 3.0, 0, 7); g.fill(); g.strokeStyle = 'rgba(120,150,220,.3)'; g.lineWidth = 0.06; for (const r of [1.0, 1.8, 2.5]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); } g.restore();
+    const dim = P.dim == null ? 0 : Array.isArray(P.dim) ? keys(P.dim, t)[0] : P.dim; if (dim > 0.002) { screen(); g.fillStyle = 'rgba(0,2,10,' + dim + ')'; g.fillRect(0, 0, W, H); }
+  },
+  fg(t) { screen(); for (let i = 0; i < 46; i++) { const x = ((rnd(i) * 1200 - t * 8 * (0.3 + rnd(i + 2)) - CAM.x * 20) % 1200 + 1200) % 1200 - 60, y = ((rnd(i + 5) * 2100 - t * 18 * (0.4 + rnd(i + 8))) % 2100 + 2100) % 2100; g.fillStyle = `rgba(190,215,255,${0.1 + 0.2 * rnd(i + 1)})`; g.beginPath(); g.arc(x, y, 1.5 + 2 * rnd(i + 3), 0, 7); g.fill(); } } };
+// ---- Procedural stormy rooftop with huge moon (pure canvas). decorParams {sky:true (no roof), moonX, moonY, rain}
+DECORS.roof_storm = { name: 'Stormy Rooftop + Huge Moon (procedural)', desc: 'Roof ledge in rain under a huge moon, layered clouds, distant hill lights, chimney + antenna silhouettes. decorParams {sky:true hides roof, moonX, moonY}.', pal: DECORS.plaza_night.pal, ground: null,
+  bg(t, P) {
+    screen(); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#04060f'); gr.addColorStop(0.5, '#0c1530'); gr.addColorStop(1, '#16224a'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    setLayer(P.sky ? 1 : 0.25, 3); const mx = P.moonX ?? -1.5, my = P.moonY ?? 7; glow(mx, my, 9, [150, 180, 255], 0.35); glow(mx, my, 4.5, [220, 232, 255], 0.5); circ(mx, my, 2.4, '#eef0f6'); g.fillStyle = 'rgba(150,160,190,.35)'; for (const [dx, dy, r] of [[-0.6, 0.5, 0.45], [0.7, -0.4, 0.55], [0.1, 1.0, 0.25], [-0.9, -0.7, 0.3]]) { g.beginPath(); g.arc(mx + dx, my + dy, r, 0, 7); g.fill(); }
+    for (const [f, y0, a, col] of [[0.3, 4.2, 0.9, 'rgba(14,22,50,.9)'], [0.5, 3.0, 1.1, 'rgba(8,14,34,.95)']]) { setLayer(f, 3); const [x0, x1] = visX(f); g.fillStyle = col; g.beginPath(); g.moveTo(x0, 0); for (let x = Math.floor(x0); x <= x1 + 1; x += 0.4) g.lineTo(x, y0 + a * (0.6 * Math.sin(x * 0.7 + t * 0.15 * f + f * 9) + 0.4 * Math.sin(x * 1.9 + f * 3))); g.lineTo(x1 + 1, 0); g.closePath(); g.fill(); }
+    if (!P.sky) {
+      setLayer(0.7, 3); const [a, b] = visX(0.7); g.fillStyle = '#060a1a'; g.fillRect(a, -8, b - a, 8.5); g.fillRect(-3.5, 0.4, 0.55, 1.6); g.fillRect(-3.65, 2.0, 0.85, 0.14); g.fillRect(5.2, 0.4, 0.9, 1.1); g.strokeStyle = '#060a1a'; g.lineWidth = 0.06; g.beginPath(); g.moveTo(3.1, 0.4); g.lineTo(3.1, 3.4); g.moveTo(2.5, 2.9); g.lineTo(3.7, 2.9); g.moveTo(2.7, 2.4); g.lineTo(3.5, 2.4); g.stroke();
+      for (let i = 0; i < 60; i++) { const x = a + rnd(i) * (b - a), y = 0.1 + rnd(i + 4) * 0.8; if (rnd(i + 9) < 0.5) { g.fillStyle = `rgba(255,${190 + (rnd(i) * 50) | 0},110,${0.35 + 0.4 * rnd(i + 1)})`; g.fillRect(x, y, 0.06, 0.06); } }
+      setLayer(1, 3); g.fillStyle = '#1a2650'; g.fillRect(-16, -0.5, 32, 0.5); g.fillStyle = '#2a3a78'; g.fillRect(-16, -0.12, 32, 0.12); const fg3 = g.createLinearGradient(0, -0.5, 0, -9); fg3.addColorStop(0, '#2a1218'); fg3.addColorStop(1, '#0c0608'); g.fillStyle = fg3; g.fillRect(-16, -9, 32, 8.5); g.strokeStyle = 'rgba(90,40,50,.5)'; g.lineWidth = 0.04; for (let j = 1; j < 14; j++) { g.beginPath(); g.moveTo(-16, -0.5 - j * 0.45); g.lineTo(16, -0.5 - j * 0.45); g.stroke(); }
+      g.fillStyle = 'rgba(120,150,230,.25)'; g.fillRect(-16, -0.5, 32, 0.06);
+    }
+    const cl = (f, y, al) => { setLayer(f, 3); const [x0, x1] = visX(f); g.fillStyle = `rgba(8,12,30,${al})`; for (let x = Math.floor(x0 / 2.2) * 2.2 - 2; x < x1 + 3; x += 2.2) { const yy = y + 0.5 * Math.sin(x * 1.3 + f * 7), xx = x + ((t * 0.25 * f) % 2.2); g.beginPath(); g.ellipse(xx, yy, 1.8, 0.45 + 0.2 * Math.sin(x * 0.9), 0, 0, 7); g.fill(); } };
+    cl(0.4, 5.2, 0.55); cl(0.8, 3.6, 0.45);
+  },
+  fg(t, P) { screen(); g.save(); g.strokeStyle = 'rgba(170,200,255,.3)'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 150; i++) { const sp = 1700 + 900 * rnd(i + 3), x = ((rnd(i) * (W + 400) - 200 + t * 330) % (W + 400)), y = ((rnd(i + 7) * H + t * sp) % (H + 200)) - 100, L = 40 + 50 * rnd(i + 5); g.moveTo(x, y); g.lineTo(x - L * 0.2, y + L); } g.stroke(); g.restore(); } };
