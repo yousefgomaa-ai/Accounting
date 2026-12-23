@@ -24,10 +24,10 @@ export const LOOKS = {
   crowd_phone:  { name: 'Crowd – Shadow, holding phone', pal: P([22, 24, 34], [48, 52, 72], [92, 98, 128], [58, 62, 84], [14, 16, 26], '#020207'), acc: ['phone'] },
   crowd_shadow: { name: 'Crowd – Shadow + Red Headband', pal: P([22, 24, 34], [48, 52, 72], [92, 98, 128], [58, 62, 84], [14, 16, 26], '#020207'), acc: ['headband'], hatColor: [210, 30, 40] },
   crowd_white:  { name: 'Crowd – Grey + Headband', pal: P([96, 100, 118], [170, 174, 190], [225, 228, 240], [190, 194, 208], [96, 100, 118]), acc: ['headband'], hatColor: [60, 90, 200] },
-  fireman:      { name: 'Fireman – Ochre Gear + Yellow Helmet', pal: P([92, 66, 30], [176, 130, 58], [236, 196, 112], [255, 255, 255], [196, 202, 222], '#0a0604'), acc: ['cap'], hatColor: [255, 190, 40] },
+  fireman:      { name: 'Fireman – Ochre Gear + Yellow Helmet', pal: P([92, 66, 30], [176, 130, 58], [236, 196, 112], [255, 255, 255], [196, 202, 222], '#0a0604'), acc: ['cap'], hatColor: [255, 190, 40], lamp: true },
   dad_suit:     { name: 'Dad – Navy Suit', pal: P([16, 20, 36], [44, 54, 88], [96, 110, 150], [255, 255, 255], [196, 202, 222], '#04060c'), shirt: true, tie: [190, 40, 50] },
-  kid_blue:     { name: 'Kid – Blue', pal: P([30, 80, 150], [70, 150, 235], [150, 205, 255], [255, 255, 255], [196, 202, 222], '#04060c') },
-  kid_helmet:   { name: 'Kid – Blue + Yellow Helmet', pal: P([30, 80, 150], [70, 150, 235], [150, 205, 255], [255, 255, 255], [196, 202, 222], '#04060c'), acc: ['cap'], hatColor: [255, 190, 40] },
+  kid_blue:     { name: 'Kid – Blue', pal: P([30, 80, 150], [70, 150, 235], [150, 205, 255], [255, 255, 255], [196, 202, 222], '#04060c'), acc: ['hair'] },
+  kid_helmet:   { name: 'Kid – Blue + Yellow Helmet', pal: P([30, 80, 150], [70, 150, 235], [150, 205, 255], [255, 255, 255], [196, 202, 222], '#04060c'), acc: ['hair', 'cap'], hatColor: [255, 190, 40] },
   student:      { name: 'Student – Cap', pal: P([40, 70, 120], [80, 130, 200], [170, 205, 245], [244, 224, 190], [140, 116, 86], '#050810'), acc: ['cap'], hatColor: [220, 70, 50] },
   geek:         { name: 'Geek – Glasses', pal: P([60, 90, 60], [110, 160, 110], [190, 230, 190], [244, 224, 190], [140, 116, 86], '#050a05'), acc: ['glasses'] },
 };
