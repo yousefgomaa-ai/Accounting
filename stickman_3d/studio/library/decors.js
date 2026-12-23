@@ -170,14 +170,36 @@ DECORS.burning_tower = { name: 'Burning Tower Facade (procedural)', desc: 'Tall 
     for (let i = 0; i < 6; i++) { const k = ((t * 0.5 + rnd(i)) % 1), sx = -1.6 + i * 0.6 + Math.sin(t + i) * 0.3, sy = fl * fh + 1 + k * 9; g.fillStyle = `rgba(30,30,40,${0.5 * (1 - k) * clamp(fl)})`; g.beginPath(); g.arc(sx, sy, 0.6 + k * 1.2, 0, 7); g.fill(); }
   } };
 // Cross-section of a burning building: floors every 3.2 m (slabs are platform props). decorParams {floors:n, glow}
-DECORS.tower_interior = { name: 'Burning Building Cross-Section (procedural)', desc: 'Room-by-room cutaway: warm walls, lamps, frames, fire glow. Floors = platform props every 3.2 m (use gen script).', pal: mk([60, 52, 68], '#d6a65a'), ground: null,
+DECORS.tower_interior = { name: 'Burning Building Cross-Section (procedural)', desc: 'Room-by-room cutaway; each floor has its own look (warm/low = more fire, cool/high = dark), floor numbers, street below. decorParams {floors:n, glow}.', pal: mk([60, 52, 68], '#d6a65a'), ground: null,
   bg(t, P) {
-    screen(); g.fillStyle = '#07070c'; g.fillRect(0, 0, W, H); setLayer(1, 3); const nf = P.floors || 5, fh = 3.2, X0 = -8, X1 = 9;
-    for (let f = 0; f < nf; f++) { const y0 = f * fh; const wg = g.createLinearGradient(0, y0, 0, y0 + fh); wg.addColorStop(0, '#2a2030'); wg.addColorStop(1, '#171320'); g.fillStyle = wg; g.fillRect(X0, y0, X1 - X0, fh); g.fillStyle = 'rgba(255,170,90,.06)'; g.fillRect(X0, y0, X1 - X0, fh);
-      for (let k = 0; k < 7; k++) { const lx = X0 + 1.5 + k * 2.4 + rnd(f * 9 + k) * 0.6; g.fillStyle = '#e6c27a'; g.fillRect(lx, y0 + 2.0, 0.22, 0.28); glow(lx + 0.11, y0 + 2.1, 1.6, [255, 190, 100], 0.45); }
-      for (let k = 0; k < 6; k++) { const fx = X0 + 0.8 + k * 2.9 + rnd(f * 4 + k + 3) * 1.2; if (rnd(f * 13 + k) > 0.4) { g.fillStyle = '#463a52'; g.fillRect(fx, y0 + 1.5, 0.7, 0.55); g.fillStyle = '#1e1826'; g.fillRect(fx + 0.06, y0 + 1.56, 0.58, 0.43); } else { g.fillStyle = '#120e1a'; g.fillRect(fx, y0 + 0.0, 0.9, 2.1); } }
-      g.fillStyle = '#0d0a14'; g.fillRect(X0, y0, X1 - X0, 0.18); g.fillStyle = 'rgba(255,150,70,.14)'; g.fillRect(X0, y0 + 0.18, X1 - X0, 0.08); }
-    const gl = P.glow == null ? 1 : Array.isArray(P.glow) ? keys(P.glow, t)[0] : P.glow; screen(); const rg = g.createRadialGradient(W * 0.5, H * 0.95, 60, W * 0.5, H * 0.95, H * 0.9); rg.addColorStop(0, `rgba(255,110,30,${0.32 * gl})`); rg.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    screen(); g.fillStyle = '#05060b'; g.fillRect(0, 0, W, H); setLayer(1, 3); const nf = P.floors || 5, fh = 3.2, X0 = -8, X1 = 9;
+    // outside: street below and skyline left/right
+    g.fillStyle = '#080b16'; g.fillRect(-30, -12, 60, 12 + nf * fh + 6); g.fillStyle = '#0c1226'; for (let i = -20; i < 20; i++) { const bx = i * 1.7 + rnd(i + 40) * 0.5, bh = 3 + 12 * rnd(i + 3); if (bx < X0 - 0.3 || bx > X1) g.fillRect(bx, 0, 1.4, bh + nf * fh * 0.3); }
+    const lerpC = (a1, b1, u) => a1.map((v, i) => Math.round(v + (b1[i] - v) * u));
+    for (let f = 0; f < nf; f++) {
+      const y0 = f * fh, u = nf > 1 ? f / (nf - 1) : 0, c0 = lerpC([48, 30, 34], [22, 28, 52], u), c1 = lerpC([30, 20, 28], [12, 16, 32], u);
+      const wg = g.createLinearGradient(0, y0, 0, y0 + fh); wg.addColorStop(0, rgb(c0)); wg.addColorStop(1, rgb(c1)); g.fillStyle = wg; g.fillRect(X0, y0, X1 - X0, fh);
+      const kind = f % 4;
+      // wallpaper stripes (different per floor)
+      g.fillStyle = `rgba(${kind === 0 ? '255,150,80' : kind === 1 ? '120,150,230' : kind === 2 ? '255,200,120' : '150,120,220'},.05)`; for (let s = X0; s < X1; s += kind === 1 ? 0.8 : 1.5) g.fillRect(s, y0 + 0.2, kind === 1 ? 0.3 : 0.6, fh - 0.3);
+      // lamps
+      const nl = 5 + (f % 3); for (let k = 0; k < nl; k++) { const lx = X0 + 1.2 + k * ((X1 - X0 - 2.4) / (nl - 1)) + rnd(f * 9 + k) * 0.3; g.fillStyle = '#e6c27a'; g.fillRect(lx, y0 + 2.0, 0.22, 0.28); glow(lx + 0.11, y0 + 2.1, 1.5, [255, 190, 100], 0.4 - 0.18 * u); }
+      // furniture variants
+      for (let k = 0; k < 4; k++) { const fx = X0 + 1.0 + k * 4.2 + rnd(f * 7 + k) * 1.2, r = rnd(f * 13 + k + 5); if (r < 0.25) { g.fillStyle = '#120e1a'; g.fillRect(fx, y0, 0.95, 2.15); g.fillStyle = '#d8b45a'; g.fillRect(fx + 0.75, y0 + 1.0, 0.07, 0.07); }
+        else if (r < 0.5) { g.fillStyle = '#463a52'; g.fillRect(fx, y0 + 1.5, 0.8, 0.6); g.fillStyle = '#1e1826'; g.fillRect(fx + 0.06, y0 + 1.56, 0.68, 0.48); }
+        else if (r < 0.7) { g.fillStyle = '#2a1c14'; g.fillRect(fx, y0, 1.1, 1.7); for (let q = 0; q < 4; q++) { g.fillStyle = ['#8a3a3a', '#3a5a8a', '#8a7a3a', '#3a7a5a'][(q + f) % 4]; g.fillRect(fx + 0.1 + (q % 2) * 0.5, y0 + 0.15 + ((q / 2) | 0) * 0.8 + 0.15, 0.4, 0.5); } }
+        else if (r < 0.88) { g.fillStyle = '#3a2438'; g.beginPath(); g.roundRect(fx, y0, 1.6, 0.55, 0.15); g.fill(); g.fillRect(fx + 0.1, y0 + 0.5, 1.4, 0.4); }
+        else { g.fillStyle = '#16264f'; g.beginPath(); g.moveTo(fx, y0 + 0.9); g.lineTo(fx, y0 + 2.0); g.arc(fx + 0.45, y0 + 2.0, 0.45, Math.PI, 0, true); g.lineTo(fx + 0.9, y0 + 0.9); g.fill(); circ(fx + 0.55, y0 + 2.1, 0.12, 'rgba(240,240,250,.8)'); } }
+      // floor number plate
+      sgn('F' + (f + 1), X0 + 0.6, y0 + 2.6, 34, 'rgba(255,210,150,' + (0.5 - 0.2 * u) + ')');
+      // cracks
+      g.strokeStyle = 'rgba(255,120,40,' + (0.3 - 0.2 * u) + ')'; g.lineWidth = 0.025; for (let k = 0; k < 3; k++) { const cx = X0 + 2 + rnd(f * 5 + k) * 14; g.beginPath(); g.moveTo(cx, y0 + 2.9); g.lineTo(cx + 0.15, y0 + 2.4); g.lineTo(cx - 0.05, y0 + 2.0); g.lineTo(cx + 0.1, y0 + 1.6); g.stroke(); }
+      g.fillStyle = '#0d0a14'; g.fillRect(X0, y0, X1 - X0, 0.18); g.fillStyle = 'rgba(255,150,70,' + (0.2 - 0.12 * u) + ')'; g.fillRect(X0, y0 + 0.18, X1 - X0, 0.08);
+    }
+    // outer pillars + street
+    g.fillStyle = '#10121e'; g.fillRect(X0 - 0.5, -0.2, 0.5, nf * fh + 0.4); g.fillRect(X1, -0.2, 0.5, nf * fh + 0.4); g.fillStyle = '#0a0c16'; g.fillRect(X0 - 0.5, nf * fh, X1 - X0 + 1, 0.4);
+    const sg2 = g.createLinearGradient(0, 0, 0, -9); sg2.addColorStop(0, '#1d2236'); sg2.addColorStop(1, '#0c0f1a'); g.fillStyle = sg2; g.fillRect(-30, -9, 60, 9); g.fillStyle = '#2d3550'; g.fillRect(-30, -0.12, 60, 0.12);
+    const gl = P.glow == null ? 1 : Array.isArray(P.glow) ? keys(P.glow, t)[0] : P.glow; screen(); const rg = g.createRadialGradient(W * 0.5, H * 1.0, 60, W * 0.5, H * 1.0, H * 0.95); rg.addColorStop(0, `rgba(255,110,30,${0.34 * gl})`); rg.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
   },
   fg(t) { screen(); for (let i = 0; i < 50; i++) { const x = ((rnd(i) * 1200 + Math.sin(t * 0.6 + i) * 30 - CAM.x * 24) % 1200 + 1200) % 1200 - 60, y = H - (((rnd(i + 5) * 2000 + t * 120 * (0.4 + rnd(i + 8))) % 2000)); g.fillStyle = `rgba(255,${130 + (rnd(i) * 80) | 0},50,${0.15 + 0.4 * rnd(i + 1)})`; g.beginPath(); g.arc(x, y, 1.5 + 2 * rnd(i + 3), 0, 7); g.fill(); } } };
 // Kid room seen from inside; window on the right, poster of a fire-truck. decorParams {glow}

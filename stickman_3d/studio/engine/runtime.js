@@ -68,7 +68,7 @@ export function createRenderer(story, canvas) {
   const PHC = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }), PH = PHC.map(c => c.getContext('2d'));
   const total = acc, NFRAMES = Math.round(total * FPS);
   const content = (sc, lt) => { let c = lt; for (const s of sc.slow) c -= clamp(lt - s.t, 0, s.dur) * (1 - (s.speed ?? 0.3)); return c; };
-  const heightAt = (sc, x, t) => { let h = sc.groundH ?? (DECORS[sc.decor].ground ? 0 : -999); for (const s of sc.solids) { if (s.p.fall != null && t >= s.p.fall + 0.05) continue; if (x < s.x0 || x > s.x1) continue; let y = s.y1; if (s.steps) { const i = Math.min(s.steps, Math.floor((x - s.x0) / (s.x1 - s.x0) * s.steps) + 1); y = s.y0 + (s.y1 - s.y0) * i / s.steps; } if (y > h) h = y; } return h; };
+  const heightAt = (sc, x, t) => { let h = sc.groundH ?? (DECORS[sc.decor].ground ? 0 : -999); for (const s of sc.solids) { if (s.p.fall != null && t >= s.p.fall + 0.05) continue; if ((s.p.t0 != null && t < s.p.t0) || (s.p.t1 != null && t >= s.p.t1)) continue; if (x < s.x0 || x > s.x1) continue; let y = s.y1; if (s.steps) { const i = Math.min(s.steps, Math.floor((x - s.x0) / (s.x1 - s.x0) * s.steps) + 1); y = s.y0 + (s.y1 - s.y0) * i / s.steps; } if (y > h) h = y; } return h; };
   function poseOf(sc, A, seg, tl, t) {
     const dur = seg.b - seg.a, u = clamp(tl / dur), st = seg.st || {}, x = lerp(seg.x0, seg.x1, u), fc = seg.face; let y = heightAt(sc, x, t), P, ang = 0, speed = 0;
     switch (seg.act) {
