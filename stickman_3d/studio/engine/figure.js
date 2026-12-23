@@ -53,6 +53,14 @@ export function drawFig(P, o) {
   if (acc.includes('crown')) { const q = (u, v) => at(0.13 + u, v); C.poly([q(0, -0.1), q(0, 0.1), q(0.1, 0.11), q(0.06, 0.05), q(0.12, 0.0), q(0.06, -0.05), q(0.1, -0.11)], 'rgb(255,205,80)'); g.strokeStyle = '#6a4a10'; g.lineWidth = ex * 0.6; g.stroke(); }
   if (acc.includes('headband')) { const hc = look.hatColor || [210, 30, 40], q = (u, v) => at(0.03 + u, v), w = Math.sin((o.t || 0) * 9 + (o.x || 0)) * 0.03 * k * (0.5 + clamp((o.speed || 0) / 3)); C.poly([q(0, -0.158), q(0, 0.158), q(0.05, 0.158), q(0.05, -0.158)], rgb(hc)); C.poly([q(0.0, -0.15), q(-0.05, -0.3 - w / k), q(0.05, -0.27 - w / k), q(0.05, -0.15)], rgb(hc)); }
   if (acc.includes('hair')) { const hc = look.hairColor || [92, 54, 30], q = (u, v) => at(0.06 + u, v); C.poly([q(0, -0.2), q(0.07, -0.2), q(0.13, -0.08), q(0.12, 0.06), q(0.14, 0.18), q(0.06, 0.2), q(-0.02, 0.15), q(-0.04, 0)], rgb(hc)); C.poly([q(0.1, 0.14), q(0.16, 0.12), q(0.13, 0.22)], rgb(hc.map(v => v * 0.75))); }
+  if (acc.includes('firehelmet')) { const hc = look.hatColor || [236, 238, 244], tr = look.trim || [232, 182, 62], q = (u, v) => at(0.1 + u, v), dk = rgb(hc.map(v => v * 0.74)), P = (u, v) => q(u, v);
+    C.poly([q(-0.01, -0.2), q(-0.1, -0.22), q(-0.22, -0.24), q(-0.26, -0.17), q(-0.13, -0.09), q(-0.02, -0.08)], dk);
+    g.fillStyle = rgb(hc); g.beginPath(); let s0 = P(-0.02, -0.21); g.moveTo(s0[0], s0[1]); const c1 = P(0.2, -0.2), c2 = P(0.25, 0.12), e1 = P(0.0, 0.21); g.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e1[0], e1[1]); g.closePath(); g.fill();
+    C.poly([q(-0.02, 0.2), q(-0.005, 0.33), q(-0.05, 0.32), q(-0.07, 0.19)], dk);
+    C.poly([q(0.13, -0.12), q(0.175, -0.1), q(0.18, 0.08), q(0.13, 0.11)], rgb(hc.map(v => v * 0.86)));
+    C.poly([q(-0.02, -0.215), q(0.02, -0.205), q(0.025, 0.205), q(-0.02, 0.205)], rgb(tr));
+    C.poly([q(0.08, 0.15), q(0.14, 0.16), q(0.15, 0.1), q(0.11, 0.06), q(0.07, 0.1)], rgb(tr.map(v => v * 0.88)));
+    if (look.lamp) { const lp = q(0.09, 0.21); C.glow(lp[0], lp[1], 0.2 * k, [255, 240, 190], 0.6); C.circ(lp[0], lp[1], 0.02 * k, '#fff6d0'); } }
   if (acc.includes('cap') && look.lamp) { const lp = at(0.15, 0.19); C.glow(lp[0], lp[1], 0.2 * k, [255, 240, 190], 0.6); C.circ(lp[0], lp[1], 0.02 * k, '#fff6d0'); }
   if (acc.includes('cap')) { const hc = look.hatColor || [200, 40, 50], q = (u, v) => at(0.1 + u, v); C.poly([q(0, -0.16), q(0.07, -0.16), q(0.12, 0), q(0.1, 0.15), q(0.0, 0.2)], rgb(hc)); C.poly([q(0.02, 0.1), q(0.03, 0.27), q(0.0, 0.27)], rgb(hc.map(q2 => q2 * 0.7))); }
   return { head, chest, hip, sh, arms, legs };
