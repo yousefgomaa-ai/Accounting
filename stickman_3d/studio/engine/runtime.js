@@ -8,6 +8,7 @@ import { drawCrowd, drawEdge, drawBeacon } from '../library/crowd.js';
 import { worldFx, screenFx, quakeAmp } from '../library/fx.js';
 import { drawSprites, spriteSrcs } from '../library/sprites.js';
 import { setTheme } from '../library/decors2.js';
+import '../library/life.js';
 import { MG, drawMG, theme } from '../library/mg.js';
 import { review } from './check.js';
 import { buildWorld } from './world.js';
@@ -143,7 +144,7 @@ export function createRenderer(story, canvas) {
       const hg = ws ? sc.world.floor(r.x, ct, r.y + 0.05) : heightAt(sc, r.x, ct), lk = (A.swaps || []).reduce((q, s) => ct >= s.t ? s.look : q, A.look);
       if (!A.crowdMember && !r.nosh && !r.carried && sc.shadow !== false) { g.save(); g.translate(r.x, hg); g.scale(1, 0.16); const sg = g.createRadialGradient(0, 0, 0, 0, 0, 0.6 * A.k); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, 0.6 * A.k, 0, 7); g.fill(); g.restore(); }
       if (sc.reflect && !A.crowdMember && !r.nosh) { g.save(); g.translate(0, 2 * hg); g.scale(1, -1); g.globalAlpha = sc.reflect === true ? 0.14 : sc.reflect; drawFig(r.P, { x: r.x, y: r.y, k: A.k, face: r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct }); g.restore(); }
-      const mine = ws && [...Object.values(ws.obj), ...ws.extra].filter(o => o.holder === A.id);
+      const mine = ws && [...Object.entries(ws.obj).filter(([id]) => ct < (sc.objects?.[id]?.until ?? 1e9)).map(e => e[1]), ...ws.extra].filter(o => o.holder === A.id);
       const fo = { mid: mine && mine.length ? () => mine.forEach(o => drawObject(o, ct)) : null, hf: ws ? Math.cos(r.turn || 0) : 1, x: r.x, y: r.y, k: A.k, face: ws ? r.fc : r.face, look: lk, thin: A.thin, fog: A.fog, speed: r.speed, t: ct, rim: A.rim };
       if (sc.light && !A.crowdMember) litFig(g, r.P, fo, sc.light, sc); else drawFig(r.P, fo); g.restore();
       if (!ws && A.lift) r.y += C.keys(A.lift, ct)[0];

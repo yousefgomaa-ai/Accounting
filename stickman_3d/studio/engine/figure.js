@@ -23,6 +23,7 @@ function ball(x, y, r, pal, ex, dm) { const g = C.g; if (pal.gloss) { C.circ(x, 
 const SHOE = { base: [150, 156, 176], mid: [226, 229, 238], hi: [255, 255, 255], o: '#04040a' };
 
 // o: {x,y (feet world pos), k scale, face ±1, look, thin, fog, speed, t}
+const lerpP = (a, b, t) => a + (b - a) * t;
 export function drawFig(P, o) {
   const g = C.g, look = o.look, pal = look.pal, k = (o.k || 1) * (look.scale || 1), fc = o.face || 1, th = (o.thin || 1) * (look.thin || 1), ex = (look.pal && look.pal.gloss ? 0.012 : 0.05) * k, fg = o.fog || 1, acc = look.acc || [];
   const X = lx => o.x + fc * lx * k, Y = ly => o.y + ly * k;
@@ -40,6 +41,7 @@ export function drawFig(P, o) {
   if (look.shirt) { g.fillStyle = '#e9ebf2'; g.beginPath(); g.moveTo(chest[0] + fc * 0.02 * k, chest[1] + 0.03 * k); g.lineTo(chest[0] + fc * 0.075 * k, chest[1]); g.lineTo(chest[0] + fc * 0.05 * k, chest[1] - 0.24 * k); g.closePath(); g.fill(); }
   if (look.tie) { g.fillStyle = rgb(look.tie); g.beginPath(); g.moveTo(chest[0] + fc * 0.05 * k, chest[1] - 0.02 * k); g.lineTo(chest[0] + fc * 0.085 * k, chest[1] - 0.2 * k); g.lineTo(chest[0] + fc * 0.035 * k, chest[1] - 0.2 * k); g.closePath(); g.fill(); }
   tube(hip, legs[0].mid, 0.115 * k * th, pal, ex, fg); tube(legs[0].mid, legs[0].end, 0.1 * k * th, pal, ex, fg); foot(legs[0], fg);
+  if (acc.includes('apron')) { const ac = rgb((look.apronColor || [224, 138, 46]).map(v => v * fg)), q = (u, v) => [hip[0] + sd[0] * u * k + fw[0] * v * k, hip[1] + sd[1] * u * k + fw[1] * v * k], kn = legs[0].mid, kf = [lerpP(hip[0], kn[0], 0.85), lerpP(hip[1], kn[1], 0.85)]; C.poly([q(0.4, 0.03), q(0.4, 0.095), q(0.16, 0.115), q(0.02, 0.12), [kf[0] + fc * 0.12 * k, kf[1]], [kf[0] - fc * 0.09 * k, kf[1]], q(0.02, -0.06), q(0.16, -0.05)], ac); g.strokeStyle = pal.o; g.lineWidth = ex * 0.45; g.lineJoin = 'round'; g.stroke(); const b0 = q(0.13, -0.085), b1 = q(0.13, 0.11); C.lin(b0[0], b0[1], b1[0], b1[1], 0.025 * k, 'rgba(255,244,220,.9)'); }
   if (o.mid) o.mid();   // held object goes between the body and the near arm, so the hand really grips it
   tube(sh, arms[0].mid, 0.095 * k * th, pal, ex, fg); tube(arms[0].mid, arms[0].end, 0.085 * k * th, pal, ex, fg); if (pal.gloss) ball(arms[0].end[0], arms[0].end[1], 0.075 * k * Math.max(th, 0.95), pal, ex, fg);
   if (acc.includes('bag')) { const pe = arms[0].end, sw = Math.sin((o.t || 0) * 7) * Math.min(1, (o.speed || 0) / 1.5) * 0.06 * k, bc = look.bagColor || [196, 87, 42]; g.save(); g.translate(pe[0], pe[1]); g.rotate(sw * 4); C.lin(0, 0.01 * k, 0, -0.13 * k, 0.018 * k, '#2a1a10'); C.rrect(-0.15 * k, -0.43 * k, 0.3 * k, 0.32 * k, 0.045 * k, rgb(bc)); C.rrect(-0.11 * k, -0.33 * k, 0.22 * k, 0.1 * k, 0.02 * k, rgb(bc.map(v => v * 0.68))); g.restore(); }

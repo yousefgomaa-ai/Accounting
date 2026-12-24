@@ -34,13 +34,14 @@ export const LOOKS = {
   kid_draw: { name: 'Kid – Teal + drawing', pal: P([14, 84, 72], [36, 160, 136], [120, 222, 200], [255, 255, 255], [196, 202, 222], '#03080a'), acc: ['hair', 'drawing'] },
   kid_trophy: { name: 'Kid – Teal + trophy', pal: P([14, 84, 72], [36, 160, 136], [120, 222, 200], [255, 255, 255], [196, 202, 222], '#03080a'), acc: ['hair', 'trophy'] },
   kid_helmet:   { name: 'Kid – Teal + Fire Helmet', pal: P([14, 84, 72], [36, 160, 136], [120, 222, 200], [255, 255, 255], [196, 202, 222], '#03080a'), acc: ['hair', 'firehelmet'], hatColor: [238, 240, 246], trim: [232, 182, 62] },
+  barista:      { name: 'Barista – White + apron', pal: P([150, 156, 176], [226, 229, 238], [255, 255, 255], [255, 255, 255], [143, 149, 168]), acc: ['apron'], apronColor: [224, 138, 46] },
   student:      { name: 'Student – Cap', pal: P([40, 70, 120], [80, 130, 200], [170, 205, 245], [244, 224, 190], [140, 116, 86], '#050810'), acc: ['cap'], hatColor: [220, 70, 50] },
   geek:         { name: 'Geek – Glasses', pal: P([60, 90, 60], [110, 160, 110], [190, 230, 190], [244, 224, 190], [140, 116, 86], '#050a05'), acc: ['glasses'] },
 };
 export function resolveLook(spec) {
   const s = typeof spec === 'string' ? { look: spec } : spec; const base = LOOKS[s.look || 'hero_white']; if (!base) throw new Error('unknown look: ' + s.look);
   const l = { ...base, ...(s.look ? {} : {}) };
-  if (s.acc) l.acc = s.acc; if (s.scale) l.scale = s.scale; if (s.tie) l.tie = s.tie; if (s.capeColor) l.capeColor = s.capeColor; if (s.hatColor) l.hatColor = s.hatColor; if (s.scarfColor) l.scarfColor = s.scarfColor; if (s.thin) l.thin = s.thin;
+  if (s.acc) l.acc = s.acc; if (s.scale) l.scale = s.scale; if (s.tie) l.tie = s.tie; if (s.capeColor) l.capeColor = s.capeColor; if (s.apronColor) l.apronColor = s.apronColor; if (s.hatColor) l.hatColor = s.hatColor; if (s.scarfColor) l.scarfColor = s.scarfColor; if (s.thin) l.thin = s.thin;
   if (s.palette) l.pal = { ...l.pal, ...s.palette };
   return l;
 }
