@@ -12,6 +12,7 @@ import '../library/life.js';
 import '../library/race.js';
 import '../library/climb.js';
 import '../library/mom.js';
+import '../library/chains.js';
 import { MG, drawMG, theme } from '../library/mg.js';
 import { review } from './check.js';
 import { buildWorld } from './world.js';

@@ -1,0 +1,143 @@
+{
+ "title": "weak_link",
+ "engine": 2,
+ "fps": 60,
+ "handle": "@Two_PathsStories",
+ "theme": "gold",
+ "bubbles": "dark",
+ "fadeOut": false,
+ "fadeIn": false,
+ "characters": {
+  "hero": {
+   "look": "weak_link"
+  }
+ },
+ "scenes": [
+  {
+   "id": "drag",
+   "duration": 3.5,
+   "decor": "link_drag",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "weak",
+   "duration": 2.0,
+   "decor": "link_weak",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "nights",
+   "duration": 6.0,
+   "decor": "link_nights",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "break",
+   "duration": 3.0,
+   "decor": "link_break",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "escape",
+   "duration": 4.0,
+   "decor": "link_escape",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "self",
+   "duration": 6.5,
+   "decor": "link_self",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "end",
+   "duration": 4.9,
+   "decor": "link_end",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  }
+ ]
+}
