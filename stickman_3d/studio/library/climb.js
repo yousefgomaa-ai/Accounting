@@ -276,3 +276,4 @@ DECORS.summit_stone = { name: 'Summit stone: TOP 0 becomes 1', pal: pal([190, 15
   const r = body(HERO, t, { x: hx, y: hy + 0.05, face: -1, lean: lerp(0.12, -0.04, look), tilt: lerp(0.1, -0.12, look), hands: [hand, [hx + 0.05, hy - 0.1]], feet: [[fa[0], G2(fa[0]) + 0.07 * stp], [fb[0], G2(fb[0]) + 0.07 * stp2]], mid: () => { if (t > 0.6 && t < 1.6) lin(hand[0] - 0.02, hand[1] + 0.01, hand[0] - 0.085, hand[1] + 0.04, 0.034, '#fff'); } }); void r;
   for (let i = 0; i < 14; i++) { const u = (t * 0.35 + rnd(i)) % 1; if (wr > 0.5) glow(-0.45 + 1.1 * rnd(i * 3), 0.5 + 1.2 * u, 0.045, [255, 226, 140], 0.9 * sn(PI * u) * rm(1.05, 1.4, t)); } flakes(t, 20, 200, 120, 0.7); add(() => veil([255, 190, 110], 0.08)); veil([255, 240, 214], 1 - eOut(rm(0, 0.25, t)));
 } };
+export { kf, kv, cam, veil, add, label, popK, body, grip, shadow, puff, flakes };

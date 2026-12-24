@@ -1,0 +1,161 @@
+{
+ "title": "no_call",
+ "engine": 2,
+ "fps": 60,
+ "handle": "@Two_PathsStories",
+ "theme": "gold",
+ "bubbles": "dark",
+ "fadeOut": false,
+ "fadeIn": false,
+ "characters": {
+  "hero": {
+   "look": "son"
+  }
+ },
+ "scenes": [
+  {
+   "id": "decline",
+   "duration": 4.5,
+   "decor": "mom_decline",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "shop",
+   "duration": 4.0,
+   "decor": "mom_shop",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "call",
+   "duration": 4.0,
+   "decor": "mom_call",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "years",
+   "duration": 5.0,
+   "decor": "mom_years",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "drop",
+   "duration": 2.0,
+   "decor": "mom_drop",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "gone",
+   "duration": 4.5,
+   "decor": "mom_gone",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "room",
+   "duration": 2.5,
+   "decor": "mom_room",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "meal",
+   "duration": 3.4,
+   "decor": "mom_meal",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  }
+ ]
+}
