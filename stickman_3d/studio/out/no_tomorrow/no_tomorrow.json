@@ -1,0 +1,1283 @@
+{
+ "title": "no_tomorrow",
+ "engine": 2,
+ "fps": 60,
+ "fit": 29.5,
+ "handle": "@Two_PathsStories",
+ "theme": "gold",
+ "bubbles": "dark",
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  },
+  "barista": {
+   "look": "barista"
+  },
+  "seller": {
+   "look": "suit_black"
+  },
+  "cust": {
+   "look": "ghost_grey",
+   "palette": {
+    "base": [
+     57,
+     50,
+     59
+    ],
+    "mid": [
+     104,
+     92,
+     108
+    ],
+    "hi": [
+     150,
+     133,
+     156
+    ],
+    "head": [
+     [
+      140,
+      124,
+      145
+     ],
+     [
+      62,
+      55,
+      64
+     ]
+    ]
+   }
+  },
+  "g1": {
+   "look": "ghost_grey",
+   "palette": {
+    "base": [
+     52,
+     53,
+     63
+    ],
+    "mid": [
+     96,
+     98,
+     116
+    ],
+    "hi": [
+     139,
+     142,
+     168
+    ],
+    "head": [
+     [
+      129,
+      132,
+      156
+     ],
+     [
+      57,
+      58,
+      69
+     ]
+    ]
+   }
+  },
+  "g2": {
+   "look": "ghost_grey",
+   "palette": {
+    "base": [
+     57,
+     50,
+     59
+    ],
+    "mid": [
+     104,
+     92,
+     108
+    ],
+    "hi": [
+     150,
+     133,
+     156
+    ],
+    "head": [
+     [
+      140,
+      124,
+      145
+     ],
+     [
+      62,
+      55,
+      64
+     ]
+    ]
+   }
+  },
+  "g3": {
+   "look": "ghost_grey",
+   "palette": {
+    "base": [
+     47,
+     55,
+     61
+    ],
+    "mid": [
+     86,
+     100,
+     112
+    ],
+    "hi": [
+     124,
+     145,
+     162
+    ],
+    "head": [
+     [
+      116,
+      135,
+      151
+     ],
+     [
+      51,
+      60,
+      67
+     ]
+    ]
+   }
+  },
+  "g4": {
+   "look": "ghost_grey",
+   "palette": {
+    "base": [
+     59,
+     55,
+     52
+    ],
+    "mid": [
+     108,
+     100,
+     96
+    ],
+    "hi": [
+     156,
+     145,
+     139
+    ],
+    "head": [
+     [
+      145,
+      135,
+      129
+     ],
+     [
+      64,
+      60,
+      57
+     ]
+    ]
+   }
+  }
+ },
+ "scenes": [
+  {
+   "id": "office",
+   "duration": 1.9,
+   "decor": "office_night",
+   "decorParams": {
+    "focus": 0.3
+   },
+   "props": [
+    {
+     "type": "paper_bin",
+     "x": -0.95
+    },
+    {
+     "type": "office_chair",
+     "x": -0.05
+    },
+    {
+     "type": "work_desk",
+     "x": 0.95
+    }
+   ],
+   "actors": [
+    {
+     "id": "hero",
+     "x": 0,
+     "pose": "sit",
+     "on": "office_chair",
+     "mood": "tired",
+     "steps": [
+      {
+       "act": "type",
+       "dur": 0.7
+      },
+      {
+       "act": "hold_head",
+       "dur": 1.2
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0.35,
+      "y": 1.25,
+      "zoom": 420
+     },
+     {
+      "t": 0.35,
+      "x": 0.1,
+      "y": 1.72,
+      "zoom": 290,
+      "dur": 1.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "bus",
+   "duration": 1.4,
+   "decor": "night_bus",
+   "transition": "cut",
+   "handheld": 0.6,
+   "props": [],
+   "actors": [
+    {
+     "id": "hero",
+     "x": 0,
+     "pose": "sit",
+     "steps": [
+      {
+       "act": "slump",
+       "dur": 1.4
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": -0.35,
+      "y": 1.55,
+      "zoom": 300,
+      "push": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "id": "ahwa",
+   "duration": 2.1,
+   "decor": "ahwa",
+   "transition": "cut",
+   "props": [
+    {
+     "type": "chair",
+     "x": 1.75,
+     "color": "#a8673a"
+    },
+    {
+     "type": "ahwa_table",
+     "x": 2.5,
+     "tea": false
+    }
+   ],
+   "actors": [
+    {
+     "id": "hero",
+     "x": 1.75,
+     "pose": "sit",
+     "on": "chair",
+     "mood": "sad",
+     "holds": [
+      "cup"
+     ],
+     "steps": [
+      {
+       "act": "look_down",
+       "dur": 2.1
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": -1.45,
+      "y": 1.65,
+      "zoom": 330
+     },
+     {
+      "t": 1.0,
+      "x": 1.7,
+      "y": 1.6,
+      "zoom": 350,
+      "dur": 0.75
+     }
+    ]
+   }
+  },
+  {
+   "id": "club",
+   "duration": 1.5,
+   "decor": "dance_club",
+   "transition": "cut",
+   "props": [
+    {
+     "type": "sofa",
+     "x": -0.1,
+     "w": 2.3,
+     "color": "#5a2a86"
+    }
+   ],
+   "actors": [
+    {
+     "id": "hero",
+     "x": -0.1,
+     "pose": "sit",
+     "on": "sofa",
+     "mood": "sad",
+     "steps": [
+      {
+       "act": "slump",
+       "dur": 1.5
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0.1,
+      "y": 1.75,
+      "zoom": 290
+     },
+     {
+      "t": 0.2,
+      "x": 0.0,
+      "y": 1.55,
+      "zoom": 345,
+      "dur": 1.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "bed",
+   "duration": 4.3,
+   "decor": "night_room",
+   "transition": "dip",
+   "decorParams": {
+    "x": 0.1,
+    "r": 3.0
+   },
+   "props": [
+    {
+     "type": "bed",
+     "x": 0.55,
+     "w": 2.5,
+     "color": "#4b63c4"
+    }
+   ],
+   "actors": [
+    {
+     "id": "hero",
+     "x": 0.0,
+     "pose": "sit",
+     "on": "bed",
+     "mood": "sad",
+     "holds": [
+      "phone"
+     ],
+     "face": -1,
+     "steps": [
+      {
+       "act": "phone",
+       "say": "I always wanted to|open *that business*",
+       "dur": 1.95,
+       "sayDur": 1.93
+      },
+      {
+       "act": "phone",
+       "say": "it's *too late*",
+       "dur": 1.1,
+       "sayDur": 1.08
+      },
+      {
+       "act": "hold_head",
+       "say": "I'm *too old*",
+       "dur": 1.25,
+       "size": 56
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": -0.1,
+      "y": 1.5,
+      "zoom": 320
+     },
+     {
+      "t": 1.9,
+      "x": -0.1,
+      "y": 1.42,
+      "zoom": 420,
+      "dur": 2.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "loop",
+   "duration": 4.4,
+   "decor": "night_room",
+   "transition": "cut",
+   "decorParams": {
+    "x": -0.1,
+    "y": 1.9,
+    "r": 3.4,
+    "sx": 9,
+    "nx": 5,
+    "bare": true,
+    "rug": -0.2
+   },
+   "props": [
+    {
+     "type": "sofa",
+     "x": -0.75,
+     "w": 1.7,
+     "color": "#2f7f78"
+    },
+    {
+     "type": "mind_loop",
+     "x": 0.06,
+     "y": 2.95,
+     "rx": 1.24,
+     "ry": 0.95,
+     "shatter": 3.4
+    }
+   ],
+   "actors": [
+    {
+     "id": "hero",
+     "x": -0.75,
+     "pose": "sit",
+     "on": "sofa",
+     "mood": "tired",
+     "steps": [
+      {
+       "act": "look_up",
+       "dur": 1.7
+      },
+      {
+       "act": "hold_head",
+       "dur": 1.7
+      },
+      {
+       "act": "shock",
+       "dur": 0.5,
+       "mood": "normal"
+      },
+      {
+       "act": "look_up",
+       "dur": 0.5
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0.02,
+      "y": 1.85,
+      "zoom": 300,
+      "push": 0.02
+     }
+    ]
+   },
+   "fx": [
+    {
+     "type": "quake",
+     "t": 2.4,
+     "dur": 1.3,
+     "amp": 0.02
+    }
+   ]
+  },
+  {
+   "id": "tv",
+   "duration": 0.75,
+   "decor": "tv_ring",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.15,
+      "zoom": 430,
+      "push": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "id": "now",
+   "duration": 1.6,
+   "decor": "night_room",
+   "transition": "cut",
+   "decorParams": {
+    "x": -0.2,
+    "r": 2.9,
+    "sx": -0.98,
+    "nx": 9,
+    "bare": true
+   },
+   "props": [
+    {
+     "type": "sofa",
+     "x": -0.45,
+     "w": 2.0,
+     "color": "#2f7f78"
+    }
+   ],
+   "actors": [
+    {
+     "id": "hero",
+     "x": -0.3,
+     "pose": "sit",
+     "on": "sofa",
+     "mood": "normal",
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 0.55
+      },
+      {
+       "act": "stand",
+       "dur": 0.5,
+       "mood": "proud"
+      },
+      {
+       "act": "idle",
+       "dur": 0.55
+      }
+     ]
+    }
+   ],
+   "mg": [
+    {
+     "type": "title",
+     "t": 0.1,
+     "dur": 1.8,
+     "y": 380,
+     "size": 128,
+     "text": "THERE IS|*NO TOMORROW*",
+     "style": "slam"
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": -0.2,
+      "y": 1.5,
+      "zoom": 380
+     },
+     {
+      "t": 0.6,
+      "x": -0.2,
+      "y": 1.42,
+      "zoom": 440,
+      "dur": 1.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "goal",
+   "duration": 2.6,
+   "decor": "night_room",
+   "transition": "cut",
+   "decorParams": {
+    "lamp": true,
+    "x": 0.7,
+    "y": 1.4,
+    "r": 2.9,
+    "sx": 0.8,
+    "nx": 1.25,
+    "bare": true,
+    "rug": -0.2,
+    "wx": 2.35
+   },
+   "props": [
+    {
+     "type": "wall_calendar",
+     "x": 0.0,
+     "y": 1.72,
+     "w": 0.85,
+     "circle": 0.25,
+     "goal": 0.55
+    },
+    {
+     "type": "goal_desk",
+     "x": 1.35
+    },
+    {
+     "type": "piggy_bank",
+     "x": 1.2,
+     "y": 0.86,
+     "s": 0.27,
+     "fill": 0.04,
+     "drop": 1.95
+    }
+   ],
+   "actors": [
+    {
+     "id": "hero",
+     "x": -0.62,
+     "face": 1,
+     "steps": [
+      {
+       "act": "mark",
+       "dur": 1.25
+      },
+      {
+       "act": "walk",
+       "to": 0.62,
+       "dur": 0.6
+      },
+      {
+       "act": "drop_in",
+       "dur": 0.75
+      }
+     ],
+     "holds": [
+      "marker"
+     ]
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": -0.1,
+      "y": 1.55,
+      "zoom": 470
+     },
+     {
+      "t": 1.2,
+      "x": 0.95,
+      "y": 1.35,
+      "zoom": 460,
+      "dur": 0.65
+     }
+    ]
+   },
+   "objects": {
+    "marker": {
+     "item": "marker",
+     "until": 1.3
+    }
+   }
+  },
+  {
+   "id": "life",
+   "duration": 3.6,
+   "decor": "life_building",
+   "transition": "cut",
+   "decorParams": {
+    "days": [
+     [
+      0,
+      0.08
+     ],
+     [
+      1.75,
+      1.08
+     ],
+     [
+      2.6,
+      2.08
+     ],
+     [
+      3.15,
+      3.08
+     ],
+     [
+      3.6,
+      4.05
+     ]
+    ],
+    "fill": [
+     [
+      0,
+      0.03
+     ],
+     [
+      4,
+      0.12
+     ]
+    ],
+    "junk": [
+     [
+      0,
+      1
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "trail": true
+   },
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.45,
+      "zoom": 152
+     },
+     {
+      "t": 0.2,
+      "x": 0,
+      "y": 1.35,
+      "zoom": 162,
+      "dur": 3.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "cal",
+   "duration": 0.6,
+   "decor": "calendar_close",
+   "transition": "cut",
+   "decorParams": {
+    "cross": [
+     [
+      0,
+      2.3
+     ],
+     [
+      0.75,
+      20
+     ]
+    ]
+   },
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0.1,
+      "y": 1.35,
+      "zoom": 310,
+      "push": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "id": "coins",
+   "duration": 0.55,
+   "decor": "piggy_close",
+   "transition": "cut",
+   "decorParams": {
+    "fill": [
+     [
+      0,
+      0.15
+     ],
+     [
+      0.65,
+      0.5
+     ]
+    ],
+    "drops": 0.16
+   },
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0.05,
+      "y": 1.3,
+      "zoom": 390,
+      "push": 0.08
+     }
+    ]
+   }
+  },
+  {
+   "id": "alarm",
+   "duration": 0.5,
+   "decor": "alarm_close",
+   "transition": "cut",
+   "decorParams": {
+    "time": "05:30",
+    "hit": 0.3
+   },
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.0,
+      "zoom": 400,
+      "push": 0.08
+     }
+    ]
+   }
+  },
+  {
+   "id": "months",
+   "duration": 0.65,
+   "decor": "calendar_close",
+   "transition": "cut",
+   "decorParams": {
+    "month": [
+     [
+      0,
+      1.0
+     ],
+     [
+      0.8,
+      6.3
+     ]
+    ]
+   },
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0.1,
+      "y": 1.35,
+      "zoom": 310,
+      "push": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "id": "life2",
+   "duration": 2.0,
+   "decor": "life_building",
+   "transition": "cut",
+   "decorParams": {
+    "days": [
+     [
+      0,
+      0.1
+     ],
+     [
+      2.0,
+      17
+     ]
+    ],
+    "month": [
+     [
+      0,
+      6
+     ],
+     [
+      1.8,
+      11.9
+     ],
+     [
+      2.0,
+      11.95
+     ]
+    ],
+    "fill": [
+     [
+      0,
+      0.5
+     ],
+     [
+      2.1,
+      1
+     ]
+    ],
+    "junk": [
+     [
+      0,
+      4
+     ],
+     [
+      2.2,
+      17
+     ]
+    ]
+   },
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.35,
+      "zoom": 155
+     },
+     {
+      "t": 0.5,
+      "x": -0.6,
+      "y": 1.45,
+      "zoom": 225,
+      "dur": 1.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "smash",
+   "duration": 0.9,
+   "decor": "piggy_close",
+   "transition": "cut",
+   "decorParams": {
+    "fill": 1,
+    "smash": 0.4
+   },
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0.05,
+      "y": 1.35,
+      "zoom": 360
+     }
+    ]
+   },
+   "fx": [
+    {
+     "type": "hit",
+     "t": 0.4,
+     "x": 0.05,
+     "y": 1.25,
+     "scale": 1.4
+    }
+   ]
+  },
+  {
+   "id": "sold",
+   "duration": 1.35,
+   "decor": "shop_front",
+   "transition": "cut",
+   "decorParams": {
+    "sale": true,
+    "sold": 0.75,
+    "snow": true
+   },
+   "actors": [
+    {
+     "id": "seller",
+     "x": -0.95,
+     "face": 1,
+     "holds": [
+      "key"
+     ],
+     "steps": [
+      {
+       "act": "give",
+       "to": "hero",
+       "item": "key",
+       "dur": 0.75
+      },
+      {
+       "act": "nod",
+       "dur": 0.6
+      }
+     ]
+    },
+    {
+     "id": "hero",
+     "x": -0.08,
+     "face": -1,
+     "mood": "happy",
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 0.75
+      },
+      {
+       "act": "show",
+       "dur": 0.6
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0.12,
+      "y": 1.55,
+      "zoom": 365,
+      "push": 0.03
+     }
+    ]
+   }
+  },
+  {
+   "id": "open",
+   "duration": 2.3,
+   "decor": "shop_front",
+   "transition": "cut",
+   "decorParams": {
+    "open": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.02
+     ],
+     [
+      0.75,
+      1
+     ]
+    ],
+    "sign": [
+     [
+      0,
+      0
+     ],
+     [
+      1.0,
+      0
+     ],
+     [
+      1.02,
+      0.5
+     ],
+     [
+      1.35,
+      0.6
+     ],
+     [
+      1.36,
+      1
+     ]
+    ],
+    "snow": true
+   },
+   "actors": [
+    {
+     "id": "hero",
+     "x": 0.35,
+     "face": -1,
+     "steps": [
+      {
+       "act": "lift_door",
+       "dur": 0.9
+      },
+      {
+       "act": "open_arms",
+       "dur": 1.4,
+       "mood": "happy"
+      }
+     ]
+    },
+    {
+     "id": "cust",
+     "x": -4,
+     "steps": [
+      {
+       "act": "walk",
+       "to": -1.05,
+       "at": 0.9,
+       "dur": 1.4
+      }
+     ]
+    }
+   ],
+   "props": [],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0.2,
+      "y": 1.5,
+      "zoom": 370
+     },
+     {
+      "t": 0.85,
+      "x": 0.05,
+      "y": 2.0,
+      "zoom": 265,
+      "dur": 0.7
+     }
+    ]
+   }
+  },
+  {
+   "id": "serve",
+   "duration": 1.2,
+   "decor": "cafe_inside",
+   "transition": "cut",
+   "decorParams": {
+    "cake": false
+   },
+   "actors": [
+    {
+     "id": "b",
+     "char": "barista",
+     "x": -0.55,
+     "face": 1,
+     "mood": "happy",
+     "holds": [
+      "cup"
+     ],
+     "steps": [
+      {
+       "act": "give",
+       "to": "cust",
+       "item": "cup",
+       "dur": 0.8,
+       "gap": 1.3
+      }
+     ]
+    },
+    {
+     "id": "cust",
+     "x": 0.75,
+     "face": -1,
+     "mood": "happy"
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0.1,
+      "y": 1.55,
+      "zoom": 380,
+      "push": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "id": "queue",
+   "duration": 2.1,
+   "decor": "shop_front",
+   "transition": "cut",
+   "decorParams": {
+    "open": 1,
+    "sign": 1,
+    "snow": true,
+    "wide": true
+   },
+   "actors": [
+    {
+     "id": "b",
+     "char": "barista",
+     "x": 0.75,
+     "face": -1,
+     "mood": "happy",
+     "steps": [
+      {
+       "act": "wave",
+       "dur": 2.1
+      }
+     ]
+    },
+    {
+     "id": "q0",
+     "char": "g1",
+     "x": -0.25,
+     "face": 1,
+     "mood": "happy",
+     "steps": [
+      {
+       "act": "talk",
+       "dur": 2.1
+      }
+     ]
+    },
+    {
+     "id": "q1",
+     "char": "g2",
+     "x": -0.95,
+     "face": 1,
+     "mood": "happy",
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 2.1
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "char": "g3",
+     "x": -1.6,
+     "face": 1,
+     "mood": "happy",
+     "steps": [
+      {
+       "act": "phone",
+       "dur": 2.1
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "char": "g4",
+     "x": -2.25,
+     "face": 1,
+     "mood": "happy",
+     "steps": [
+      {
+       "act": "idle",
+       "dur": 2.1
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "thought",
+     "x": 0.1,
+     "y": 2.25,
+     "r": 0.27,
+     "icon": "love",
+     "t0": 0.2
+    },
+    {
+     "type": "thought",
+     "x": -1.25,
+     "y": 2.25,
+     "r": 0.27,
+     "icon": "coffee",
+     "t0": 0.45
+    }
+   ],
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": -0.1,
+      "y": 1.75,
+      "zoom": 300
+     },
+     {
+      "t": 0.1,
+      "x": 0.0,
+      "y": 2.35,
+      "zoom": 215,
+      "dur": 2.2
+     }
+    ]
+   }
+  }
+ ]
+}
