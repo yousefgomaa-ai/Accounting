@@ -49,3 +49,5 @@ stickman_3d/studio/out/e2a/
 stickman_3d/studio/out/reg_*/
 stickman_3d/studio/out/catalog/*_*.png
 stickman_3d/studio/out/no_tomorrow/stills/
+stickman_3d/studio/out/no_tomorrow/seg/
+stickman_3d/studio/out/no_tomorrow/*_package.zip
