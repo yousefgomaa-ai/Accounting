@@ -51,3 +51,6 @@ stickman_3d/studio/out/catalog/*_*.png
 stickman_3d/studio/out/no_tomorrow/stills/
 stickman_3d/studio/out/no_tomorrow/seg/
 stickman_3d/studio/out/no_tomorrow/*_package.zip
+stickman_3d/studio/out/f_to_first/stills/
+stickman_3d/studio/out/f_to_first/seg/
+stickman_3d/studio/out/f_to_first/*_package.zip
