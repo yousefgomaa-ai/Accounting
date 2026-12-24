@@ -10,6 +10,7 @@ import { drawSprites, spriteSrcs } from '../library/sprites.js';
 import { setTheme } from '../library/decors2.js';
 import '../library/life.js';
 import '../library/race.js';
+import '../library/climb.js';
 import { MG, drawMG, theme } from '../library/mg.js';
 import { review } from './check.js';
 import { buildWorld } from './world.js';
@@ -192,7 +193,7 @@ export function createRenderer(story, canvas) {
     C.screen(); const vg = g.createRadialGradient(540, 920, 560, 540, 920, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, sc.v2 && DECORS[sc.decor].mg ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.6)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
     // transitions
     const nx = scenes[scenes.indexOf(sc) + 1], tin = sc.transition || 'dip', first = sc === scenes[0], last = sc === scenes[scenes.length - 1];
-    let black = 0, white = 0; if (!first && tin === 'dip') black = Math.max(black, 1 - lt / 0.3); if (!first && tin === 'flash') white = Math.max(white, 1 - lt / 0.35); if (first) black = Math.max(black, 1 - lt / 0.4);
+    let black = 0, white = 0; if (!first && tin === 'dip') black = Math.max(black, 1 - lt / 0.3); if (!first && tin === 'flash') white = Math.max(white, 1 - lt / 0.35); if (first && story.fadeIn !== false) black = Math.max(black, 1 - lt / 0.4);
     if (nx && (nx.transition || 'dip') === 'dip') black = Math.max(black, rm(sc.dur - 0.25, sc.dur, lt)); if (nx && nx.transition === 'flash') white = Math.max(white, rm(sc.dur - 0.15, sc.dur, lt)); if (last && story.fadeOut !== false) black = Math.max(black, rm(sc.dur - 0.5, sc.dur, lt));
     if (black > 0) { g.fillStyle = `rgba(0,0,0,${clamp(black)})`; g.fillRect(0, 0, W, H); } if (white > 0) { g.fillStyle = `rgba(255,255,255,${clamp(white)})`; g.fillRect(0, 0, W, H); }
     return sc;

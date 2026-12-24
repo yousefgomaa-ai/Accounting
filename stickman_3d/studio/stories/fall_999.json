@@ -1,0 +1,127 @@
+{
+ "title": "fall_999",
+ "engine": 2,
+ "fps": 60,
+ "handle": "@Two_PathsStories",
+ "theme": "gold",
+ "bubbles": "dark",
+ "fadeOut": false,
+ "fadeIn": false,
+ "characters": {
+  "hero": {
+   "look": "climber"
+  }
+ },
+ "scenes": [
+  {
+   "id": "fall",
+   "duration": 6.35,
+   "decor": "ice_fall",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "yard",
+   "duration": 11.95,
+   "decor": "yard_years",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {
+    "end": 11.95
+   }
+  },
+  {
+   "id": "swing",
+   "duration": 2.3,
+   "decor": "ice_swing",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "leap",
+   "duration": 4.6,
+   "decor": "ice_leap",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "top",
+   "duration": 2.0,
+   "decor": "summit_edge",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  },
+  {
+   "id": "stone",
+   "duration": 2.7,
+   "decor": "summit_stone",
+   "transition": "cut",
+   "camera": {
+    "shots": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 1.2,
+      "zoom": 400,
+      "push": 0.0
+     }
+    ]
+   },
+   "decorParams": {}
+  }
+ ]
+}
