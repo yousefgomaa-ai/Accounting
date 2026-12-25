@@ -124,6 +124,76 @@ export const DECOR_WORDS = {
    "I'M NOT GETTING|*ANYWHERE.*"
   ]
  ],
+ "w_boss": [
+  [
+   0.17,
+   "BOSS"
+  ],
+  [
+   1.02,
+   "*GO.*"
+  ]
+ ],
+ "w_flee": [
+  [
+   0.04,
+   "BOSS"
+  ]
+ ],
+ "w_left": [
+  [
+   0.07,
+   "BOSS"
+  ]
+ ],
+ "w_mark": [
+  [
+   0.1,
+   "LEADER"
+  ]
+ ],
+ "w_follow": [
+  [
+   0.06,
+   "LEADER"
+  ],
+  [
+   0.48,
+   "FOLLOW ME!"
+  ]
+ ],
+ "w_blast": [
+  [
+   0.08,
+   "FOLLOW ME!"
+  ]
+ ],
+ "w_rise": [
+  [
+   1.64,
+   "I SAID"
+  ],
+  [
+   2.06,
+   "FOLLOW ME!"
+  ]
+ ],
+ "w_charge": [
+  [
+   0.16,
+   "LEADER"
+  ]
+ ],
+ "w_end": [
+  [
+   0.32,
+   "BOSS"
+  ],
+  [
+   1.93,
+   "LEADER"
+  ]
+ ],
  "link_drag": [
   [
    0,
