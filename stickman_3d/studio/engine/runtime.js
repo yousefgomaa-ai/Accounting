@@ -16,6 +16,7 @@ import '../library/chains.js';
 import '../library/rescue.js';
 import '../library/squad.js';
 import '../library/winter1.js';
+import '../library/winter2.js';
 import { MG, drawMG, theme } from '../library/mg.js';
 import { review } from './check.js';
 import { WORDS, applyPaint, applyFilter } from './custom.js';

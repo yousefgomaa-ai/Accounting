@@ -104,6 +104,174 @@
    "duration": 3.7,
    "decor": "v_vow",
    "transition": "cut"
+  },
+  {
+   "id": "sled",
+   "duration": 3.4,
+   "decor": "v_sled",
+   "transition": "cut"
+  },
+  {
+   "id": "hit",
+   "duration": 3.3,
+   "decor": "v_hit",
+   "transition": "cut"
+  },
+  {
+   "id": "answer",
+   "duration": 3.1,
+   "decor": "v_answer",
+   "transition": "cut"
+  },
+  {
+   "id": "dodge",
+   "duration": 2.2,
+   "decor": "v_dodge",
+   "transition": "cut"
+  },
+  {
+   "id": "ski",
+   "duration": 3.0,
+   "decor": "v_ski",
+   "transition": "cut"
+  },
+  {
+   "id": "jump",
+   "duration": 3.4,
+   "decor": "v_jump",
+   "transition": "cut"
+  },
+  {
+   "id": "raid",
+   "duration": 2.6,
+   "decor": "v_raid",
+   "transition": "cut"
+  },
+  {
+   "id": "log",
+   "duration": 3.0,
+   "decor": "v_log",
+   "transition": "cut"
+  },
+  {
+   "id": "bottle",
+   "duration": 2.6,
+   "decor": "v_bottle",
+   "transition": "cut"
+  },
+  {
+   "id": "throw",
+   "duration": 3.0,
+   "decor": "v_throw",
+   "transition": "cut"
+  },
+  {
+   "id": "cap",
+   "duration": 3.1,
+   "decor": "v_cap",
+   "transition": "cut"
+  },
+  {
+   "id": "dark",
+   "duration": 2.8,
+   "decor": "v_dark",
+   "transition": "cut"
+  },
+  {
+   "id": "camp",
+   "duration": 3.0,
+   "decor": "v_camp",
+   "transition": "cut"
+  },
+  {
+   "id": "nightaim",
+   "duration": 3.3,
+   "decor": "v_nightaim",
+   "transition": "cut"
+  },
+  {
+   "id": "campfall",
+   "duration": 3.0,
+   "decor": "v_campfall",
+   "transition": "cut"
+  },
+  {
+   "id": "ghost",
+   "duration": 2.6,
+   "decor": "v_ghost",
+   "transition": "cut"
+  },
+  {
+   "id": "dawn",
+   "duration": 2.8,
+   "decor": "v_dawn",
+   "transition": "cut"
+  },
+  {
+   "id": "hunter",
+   "duration": 3.7,
+   "decor": "v_hunter",
+   "transition": "cut"
+  },
+  {
+   "id": "decoy",
+   "duration": 5.2,
+   "decor": "v_decoy",
+   "transition": "cut"
+  },
+  {
+   "id": "stalk",
+   "duration": 2.6,
+   "decor": "v_stalk",
+   "transition": "cut"
+  },
+  {
+   "id": "scope",
+   "duration": 4.4,
+   "decor": "v_scope",
+   "transition": "cut"
+  },
+  {
+   "id": "ping",
+   "duration": 2.2,
+   "decor": "v_ping",
+   "transition": "cut"
+  },
+  {
+   "id": "irons",
+   "duration": 3.0,
+   "decor": "v_irons",
+   "transition": "cut"
+  },
+  {
+   "id": "still",
+   "duration": 1.85,
+   "decor": "v_still",
+   "transition": "cut"
+  },
+  {
+   "id": "bullet",
+   "duration": 2.6,
+   "decor": "v_bullet",
+   "transition": "cut"
+  },
+  {
+   "id": "lens",
+   "duration": 1.9,
+   "decor": "v_lens",
+   "transition": "cut"
+  },
+  {
+   "id": "case",
+   "duration": 2.1,
+   "decor": "v_case",
+   "transition": "cut"
+  },
+  {
+   "id": "end",
+   "duration": 7.6,
+   "decor": "v_end",
+   "transition": "cut"
   }
  ]
 }
