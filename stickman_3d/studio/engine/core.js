@@ -1,5 +1,6 @@
 // Core helpers: math, easing, camera, canvas drawing. Pure 2D canvas, world units = metres, y up.
-export const W = 1080, H = 1920;
+export let W = 1080, H = 1920;   // picture size; story.size = [1920, 1080] makes a landscape video
+export const setSize = (w = 1080, h = 1920) => { W = w; H = h; VIEW.cx = w / 2; };
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const rm = (a, b, x) => clamp((x - a) / (b - a));
@@ -22,7 +23,7 @@ export const CAM = { x: 0, y: 1.2, s: 260, hor: 3, roll: 0 };
 export const VIEW = { cx: 540 };   // horizontal screen centre of the current render target (270 inside a split-screen panel)   // s = pixels per metre
 export const screen = () => g.setTransform(1, 0, 0, 1, 0, 0);
 // world transform with one-point-perspective depth factor f (1 = action plane, <1 = far) around horizon height hor
-export function setLayer(f = 1, hor = 3.4) { g.setTransform(CAM.s * f, 0, 0, -CAM.s * f, VIEW.cx - CAM.s * f * CAM.x, 960 - CAM.s * (hor * (1 - f) - CAM.y)); }
+export function setLayer(f = 1, hor = 3.4) { g.setTransform(CAM.s * f, 0, 0, -CAM.s * f, VIEW.cx - CAM.s * f * CAM.x, H / 2 - CAM.s * (hor * (1 - f) - CAM.y)); }
 export const visX = f => [CAM.x - VIEW.cx / (CAM.s * f) - 1, CAM.x + VIEW.cx / (CAM.s * f) + 1];
 export function R(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
 export function circ(x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }

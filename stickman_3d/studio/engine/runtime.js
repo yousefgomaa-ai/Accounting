@@ -15,6 +15,7 @@ import '../library/mom.js';
 import '../library/chains.js';
 import '../library/rescue.js';
 import '../library/squad.js';
+import '../library/winter1.js';
 import { MG, drawMG, theme } from '../library/mg.js';
 import { review } from './check.js';
 import { WORDS, applyPaint, applyFilter } from './custom.js';
@@ -22,7 +23,8 @@ import { buildWorld } from './world.js';
 import { camera2, drawObject, bubbles } from './stage.js';
 export const TRANSITIONS = { dip: 'سواد', cut: 'قطع', flash: 'فلاش أبيض', fade: 'ذوبان', slide: 'زقّة جانبية', push_up: 'زقّة لفوق', wipe: 'مسحة', iris: 'دايرة', zoom: 'زووم', whip: 'لفّة سريعة' };
 const TDUR = { fade: 0.5, slide: 0.5, push_up: 0.5, wipe: 0.55, iris: 0.6, zoom: 0.45, whip: 0.36 };
-const { W, H, CAM, clamp, lerp, rm, eIO, bump, keys } = C;
+let { W, H } = C; const sizeTo = st => { const [w, h] = st.size || [1080, 1920]; C.setSize(w, h); W = w; H = h; };
+const { CAM, clamp, lerp, rm, eIO, bump, keys } = C;
 const DEF_DUR = { idle: 1, kneel: 1, crouch: 1, sit: 1, slip: 0.6, celebrate: 2, wave: 1.5, point: 1, think: 1.5, hold: 1, jump: 0.6, land: 0.6, punch: 0.5, shove: 0.5, kick: 0.5, guard: 0.5, cast: 0.5, lie: 1, brawl: 2, hang: 2, pull: 1.5 };
 
 function expandCrowd(actors) {
@@ -49,7 +51,7 @@ const ACTS = new Set(['scrollwalk', 'idle', 'walk', 'run', 'jump', 'land', 'knee
 
 let FA = null, FB = null;
 function litFig(gm, P, o, light, sc) {
-  if (!FA) { FA = document.createElement('canvas'); FB = document.createElement('canvas'); FA.width = FB.width = W; FB.height = FA.height = H; }
+  if (!FA || FA.width !== W) { FA = document.createElement('canvas'); FB = document.createElement('canvas'); FA.width = FB.width = W; FB.height = FA.height = H; }
   const M = gm.getTransform(), ga = FA.getContext('2d'), gb = FB.getContext('2d'), s = Math.abs(M.a), k = o.k || 1;
   const sx = M.a * o.x + M.e, sy = M.d * o.y + M.f, bw = 1.7 * s * k, bh = 2.5 * s * k, bx = Math.max(0, Math.floor(sx - bw)), by = Math.max(0, Math.floor(sy - bh)), bx2 = Math.min(W, Math.ceil(sx + bw)), by2 = Math.min(H, Math.ceil(sy + 0.5 * s * k)), w = bx2 - bx, h = by2 - by;
   if (w <= 2 || h <= 2) return drawFig(P, o);
@@ -66,6 +68,7 @@ function litFig(gm, P, o, light, sc) {
   gm.restore();
 }
 export function createRenderer(story, canvas) {
+  sizeTo(story); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   const FPS = story.fps || 60, chars = story.characters || {}, ctx = canvas.getContext('2d'), off = document.createElement('canvas'); off.width = W; off.height = H; const g = off.getContext('2d');
   const TT = theme(story.theme || 'gold');
   function prep(sc) {
@@ -162,7 +165,7 @@ export function createRenderer(story, canvas) {
     worldFx(sc.fxl, ct); if (D.fg) D.fg(ct, sc.decorParams || {});
     screenFx(sc.fxl, ct);
     if (sc.mg) drawMG(sc.mg, ct, sc.theme ? theme(sc.theme) : TT, sc.dur ?? sc.duration ?? 99);
-    if (ws) { const cx = C.VIEW.cx; bubbles(sc.world, ws, ct, (x, y) => [cx + (x - CAM.x) * CAM.s, 960 - (y - CAM.y) * CAM.s], { style: story.bubbles || 'dark', accent: TT.accent }); }
+    if (ws) { const cx = C.VIEW.cx; bubbles(sc.world, ws, ct, (x, y) => [cx + (x - CAM.x) * CAM.s, H / 2 - (y - CAM.y) * CAM.s], { style: story.bubbles || 'dark', accent: TT.accent }); }
     // labels (screen space)
     for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) { const a = clamp(d / 0.25) * clamp((L.dur - d) / 0.3); if (L.bubble) { const g = C.g, sz = L.size ?? 44, lines = String(L.text).split('|'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = sz + 'px Anton'; const w = Math.max(...lines.map(s => g.measureText(s).width)) + 56, h = lines.length * sz * 1.18 + 34, x = L.x ?? C.VIEW.cx, y = L.y ?? 330; g.globalAlpha = a; g.fillStyle = 'rgba(8,8,12,.92)'; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 20); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = L.color ?? '#fff'; lines.forEach((s, i) => g.fillText(s, x, y - h / 2 + 17 + sz * 0.62 + i * sz * 1.18)); g.restore(); } else C.stxt(L.text, C.VIEW.cx, L.y ?? 330, L.size ?? (C.VIEW.cx < 540 ? 64 : 96), L.color ?? '#F5F6FA', a); } }
   }
@@ -175,8 +178,8 @@ export function createRenderer(story, canvas) {
     if (k === 'fade') { g.drawImage(A, 0, 0); g.globalAlpha = e; g.drawImage(B, 0, 0); g.globalAlpha = 1; }
     else if (k === 'slide' || k === 'whip') { const x = Math.round(-W * e); if (k === 'whip') g.filter = `blur(${Math.round(26 * Math.sin(Math.PI * u))}px)`; g.drawImage(A, x, 0); g.drawImage(B, x + W, 0); g.filter = 'none'; }
     else if (k === 'push_up') { const y = Math.round(-H * e); g.drawImage(A, 0, y); g.drawImage(B, 0, y + H); }
-    else if (k === 'zoom') { const z = 1 + 1.6 * e; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.save(); g.translate(540, 960); g.scale(0.8 + 0.2 * e, 0.8 + 0.2 * e); g.drawImage(B, -540, -960); g.restore(); g.save(); g.globalAlpha = 1 - e; g.translate(540, 960); g.scale(z, z); g.drawImage(A, -540, -960); g.restore(); }
-    else { g.drawImage(A, 0, 0); g.save(); g.beginPath(); if (k === 'iris') g.arc(540, 960, 1110 * e, 0, 7); else { const x = (W + 420) * e; g.moveTo(0, 0); g.lineTo(x, 0); g.lineTo(x - 420, H); g.lineTo(0, H); } g.clip(); g.drawImage(B, 0, 0); g.restore(); if (k === 'wipe' && u < 1) { const x = (W + 420) * e; g.fillStyle = TT.accent; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 46, 0); g.lineTo(x - 374, H); g.lineTo(x - 420, H); g.fill(); } }
+    else if (k === 'zoom') { const z = 1 + 1.6 * e; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2); g.scale(0.8 + 0.2 * e, 0.8 + 0.2 * e); g.drawImage(B, -W / 2, -H / 2); g.restore(); g.save(); g.globalAlpha = 1 - e; g.translate(W / 2, H / 2); g.scale(z, z); g.drawImage(A, -W / 2, -H / 2); g.restore(); }
+    else { g.drawImage(A, 0, 0); g.save(); g.beginPath(); if (k === 'iris') g.arc(W / 2, H / 2, 1110 * e, 0, 7); else { const x = (W + 420) * e; g.moveTo(0, 0); g.lineTo(x, 0); g.lineTo(x - 420, H); g.lineTo(0, H); } g.clip(); g.drawImage(B, 0, 0); g.restore(); if (k === 'wipe' && u < 1) { const x = (W + 420) * e; g.fillStyle = TT.accent; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 46, 0); g.lineTo(x - 374, H); g.lineTo(x - 420, H); g.fill(); } }
     return sc;
   }
   function drawOne(t) {
@@ -193,9 +196,9 @@ export function createRenderer(story, canvas) {
         const dv = g.createLinearGradient(0, 0, 0, H); dv.addColorStop(0, 'rgba(255,200,90,0)'); dv.addColorStop(0.5, 'rgba(255,200,90,.95)'); dv.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = dv; g.fillRect(537, 0, 6, H);
       }
       for (const L of sc.labels || []) { const d = ct - L.t; if (d >= 0 && d < L.dur) C.stxt(L.text, L.x ?? 540, L.y ?? 330, L.size ?? 80, L.color ?? '#F5F6FA', clamp(d / 0.25) * clamp((L.dur - d) / 0.3)); }
-    } else { C.bindG(TG); TG.setTransform(1, 0, 0, 1, 0, 0); paint(sc, ct); const rl = CAM.roll || 0; C.bindG(g); g.setTransform(1, 0, 0, 1, 0, 0); if (Math.abs(rl) > 0.0005) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.save(); g.translate(540, 960); g.rotate(rl); const kz = 1 + Math.abs(rl) * 2.1; g.scale(kz, kz); g.translate(-540, -960); g.drawImage(TC, 0, 0); g.restore(); } else g.drawImage(TC, 0, 0); }
+    } else { C.bindG(TG); TG.setTransform(1, 0, 0, 1, 0, 0); paint(sc, ct); const rl = CAM.roll || 0; C.bindG(g); g.setTransform(1, 0, 0, 1, 0, 0); if (Math.abs(rl) > 0.0005) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2); g.rotate(rl); const kz = 1 + Math.abs(rl) * 2.1; g.scale(kz, kz); g.translate(-W / 2, -H / 2); g.drawImage(TC, 0, 0); g.restore(); } else g.drawImage(TC, 0, 0); }
     // vignette
-    C.screen(); const vg = g.createRadialGradient(540, 920, 560, 540, 920, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, sc.v2 && DECORS[sc.decor].mg ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.6)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    C.screen(); const vg = W > H ? g.createRadialGradient(W / 2, H / 2, 620, W / 2, H / 2, 1240) : g.createRadialGradient(540, 920, 560, 540, 920, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, sc.v2 && DECORS[sc.decor].mg ? 'rgba(0,0,0,.22)' : DECORS[sc.decor]?.vig ? `rgba(${DECORS[sc.decor].vig})` : 'rgba(0,0,0,.6)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
     // transitions
     const nx = scenes[scenes.indexOf(sc) + 1], tin = sc.transition || 'dip', first = sc === scenes[0], last = sc === scenes[scenes.length - 1];
     let black = 0, white = 0; if (!first && tin === 'dip') black = Math.max(black, 1 - lt / 0.3); if (!first && tin === 'flash') white = Math.max(white, 1 - lt / 0.35); if (first && story.fadeIn !== false) black = Math.max(black, 1 - lt / 0.4);
@@ -204,6 +207,7 @@ export function createRenderer(story, canvas) {
     return sc;
   }
   function frame(n) {
+    sizeTo(story);
     const sc0 = scenes.find(s => n / FPS * SP >= s.start && n / FPS * SP < s.start + s.dur) || scenes[scenes.length - 1], K = sc0.blur ?? story.motionBlur ?? 3, step = K >= 5 ? 0.22 : 0.25; WORDS.map = story.words || null; applyPaint(story.paint); ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (let k = 0; k < K; k++) { drawScene(Math.min(raw - 0.001, Math.max(0, (n + (k - (K - 1) / 2) * step) / FPS * SP))); g.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 / (k + 1); ctx.drawImage(off, 0, 0); } ctx.globalAlpha = 1; applyFilter(ctx, story.filter, n); WORDS.map = null;
   }
@@ -211,7 +215,7 @@ export function createRenderer(story, canvas) {
 }
 
 // channel handle, baked into the picture (browser export); the player page shows the same pill as HTML
-export function drawHandle(c, text) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.font = "700 30px 'Barlow Condensed'"; if ('letterSpacing' in c) c.letterSpacing = '4px'; const w = c.measureText(text).width + 48; c.beginPath(); c.roundRect(540 - w / 2, 22, w, 42, 21); c.fillStyle = 'rgba(14,12,36,.7)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,200,110,.5)'; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr'; c.fillText(text, 542, 44); c.restore(); }
+export function drawHandle(c, text) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.font = "700 30px 'Barlow Condensed'"; if ('letterSpacing' in c) c.letterSpacing = '4px'; const w = c.measureText(text).width + 48; c.beginPath(); c.roundRect(W / 2 - w / 2, 22, w, 42, 21); c.fillStyle = 'rgba(14,12,36,.7)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,200,110,.5)'; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr'; c.fillText(text, W / 2 + 2, 44); c.restore(); }
 export const loadFonts = () => Promise.all([document.fonts.load('40px Anton'), document.fonts.load('40px Lalezar', 'ع'), document.fonts.load("700 30px 'Barlow Condensed'")]);
 export async function boot() {
   const q = new URLSearchParams(location.search), url = q.get('story'); if (!url) throw new Error('missing ?story=');
@@ -219,6 +223,6 @@ export async function boot() {
   await C.loadImages(story.scenes.flatMap(spriteSrcs));
   await loadFonts();
   const wm = document.getElementById('wm'); if (wm) wm.querySelector('span').textContent = story.handle || '@Two_PathsStories';
-  const R = createRenderer(story, document.getElementById('c'));
+  const R = createRenderer(story, document.getElementById('c')); const sg = document.getElementById('stage'); if (sg && story.size) { sg.style.width = W + 'px'; sg.style.height = H + 'px'; if (wm) wm.style.width = W + 'px'; }
   window.review = () => review(window.STUDIO.story, window.STUDIO.R); window.STUDIO = { R, story }; window.loadStory = async st => { await C.loadImages(st.scenes.flatMap(spriteSrcs)); const r = createRenderer(st, document.getElementById('c')); window.STUDIO = { R: r, story: st }; window.setFrame = r.frame; return { n: r.NFRAMES, total: r.total }; }; window.NFRAMES = R.NFRAMES; window.EVENTS = { scenes: R.scenes, total: R.total }; window.setFrame = R.frame; R.frame(0); window.READY = true;
 }

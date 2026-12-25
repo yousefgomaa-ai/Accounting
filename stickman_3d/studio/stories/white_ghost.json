@@ -1,0 +1,109 @@
+{
+ "title": "white_ghost",
+ "engine": 2,
+ "fps": 60,
+ "size": [
+  1920,
+  1080
+ ],
+ "handle": "@Two_PathsStories",
+ "theme": "gold",
+ "bubbles": "dark",
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "convoy",
+   "duration": 4.0,
+   "decor": "v_convoy",
+   "transition": "cut"
+  },
+  {
+   "id": "truck",
+   "duration": 5.0,
+   "decor": "v_truck",
+   "transition": "cut"
+  },
+  {
+   "id": "ridge",
+   "duration": 4.2,
+   "decor": "v_ridge",
+   "transition": "cut"
+  },
+  {
+   "id": "lead",
+   "duration": 3.7,
+   "decor": "v_lead",
+   "transition": "cut"
+  },
+  {
+   "id": "bail",
+   "duration": 3.9,
+   "decor": "v_bail",
+   "transition": "cut"
+  },
+  {
+   "id": "ambush",
+   "duration": 3.3,
+   "decor": "v_ambush",
+   "transition": "cut"
+  },
+  {
+   "id": "turret",
+   "duration": 3.4,
+   "decor": "v_turret",
+   "transition": "cut"
+  },
+  {
+   "id": "gun",
+   "duration": 2.6,
+   "decor": "v_gun",
+   "transition": "cut"
+  },
+  {
+   "id": "retreat",
+   "duration": 3.7,
+   "decor": "v_retreat",
+   "transition": "cut"
+  },
+  {
+   "id": "trench",
+   "duration": 4.4,
+   "decor": "v_trench",
+   "transition": "cut"
+  },
+  {
+   "id": "advance",
+   "duration": 3.3,
+   "decor": "v_advance",
+   "transition": "cut"
+  },
+  {
+   "id": "mortar",
+   "duration": 3.7,
+   "decor": "v_mortar",
+   "transition": "cut"
+  },
+  {
+   "id": "field",
+   "duration": 4.0,
+   "decor": "v_field",
+   "transition": "cut"
+  },
+  {
+   "id": "fall",
+   "duration": 7.6,
+   "decor": "v_fall",
+   "transition": "cut"
+  },
+  {
+   "id": "vow",
+   "duration": 3.7,
+   "decor": "v_vow",
+   "transition": "cut"
+  }
+ ]
+}

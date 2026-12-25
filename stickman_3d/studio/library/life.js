@@ -61,7 +61,7 @@ export function puff(rx, ry, n, r, col, edge, ex = 0.03) { for (const p of [1, 0
 export function thought(x, y, r, icon, t, side = -1, a = 1) { if (a <= 0) return; const b = 0.03 * r * sn(t * 2 + x); g.save(); g.translate(x, y + b); g.scale(a, a); circ(side * r * 0.85, -r * 1.25, r * 0.13 + 0.012, O); circ(side * r * 0.85, -r * 1.25, r * 0.13, '#f3f5fb'); circ(side * r * 1.08, -r * 1.6, r * 0.075 + 0.01, O); circ(side * r * 1.08, -r * 1.6, r * 0.075, '#f3f5fb'); puff(r * 0.72, r * 0.56, 9, r * 0.36, '#f3f5fb', O, 0.016); g.scale(r * 0.86, r * 0.86); (THOUGHTS[icon] || THOUGHTS.laugh)(t); g.restore(); }
 
 // ---------- light ----------
-const S = (x, y) => [VIEW.cx + (x - CAM.x) * CAM.s, 960 - (y - CAM.y) * CAM.s];
+const S = (x, y) => [VIEW.cx + (x - CAM.x) * CAM.s, H / 2 - (y - CAM.y) * CAM.s];
 // darkness everywhere except a soft pool around (x,y)
 export function pool(x, y, r, a = 0.6, col = [5, 6, 22]) { const [sx, sy] = S(x, y), q = r * CAM.s; screen(); const G = g.createRadialGradient(sx, sy, q * 0.25, sx, sy, q); G.addColorStop(0, rgb(col, 0)); G.addColorStop(1, rgb(col, a)); g.fillStyle = G; g.fillRect(0, 0, W, H); setLayer(1, 1); }
 const wash = (col, a) => { screen(); g.fillStyle = rgb(col, a); g.fillRect(0, 0, W, H); setLayer(1, 1); };
