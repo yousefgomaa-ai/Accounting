@@ -15,6 +15,7 @@ import '../library/mom.js';
 import '../library/chains.js';
 import { MG, drawMG, theme } from '../library/mg.js';
 import { review } from './check.js';
+import { WORDS, applyPaint, applyFilter } from './custom.js';
 import { buildWorld } from './world.js';
 import { camera2, drawObject, bubbles } from './stage.js';
 export const TRANSITIONS = { dip: 'سواد', cut: 'قطع', flash: 'فلاش أبيض', fade: 'ذوبان', slide: 'زقّة جانبية', push_up: 'زقّة لفوق', wipe: 'مسحة', iris: 'دايرة', zoom: 'زووم', whip: 'لفّة سريعة' };
@@ -201,8 +202,8 @@ export function createRenderer(story, canvas) {
     return sc;
   }
   function frame(n) {
-    const sc0 = scenes.find(s => n / FPS * SP >= s.start && n / FPS * SP < s.start + s.dur) || scenes[scenes.length - 1], K = sc0.blur ?? story.motionBlur ?? 3, step = K >= 5 ? 0.22 : 0.25; ctx.setTransform(1, 0, 0, 1, 0, 0);
-    for (let k = 0; k < K; k++) { drawScene(Math.min(raw - 0.001, Math.max(0, (n + (k - (K - 1) / 2) * step) / FPS * SP))); g.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 / (k + 1); ctx.drawImage(off, 0, 0); } ctx.globalAlpha = 1;
+    const sc0 = scenes.find(s => n / FPS * SP >= s.start && n / FPS * SP < s.start + s.dur) || scenes[scenes.length - 1], K = sc0.blur ?? story.motionBlur ?? 3, step = K >= 5 ? 0.22 : 0.25; WORDS.map = story.words || null; applyPaint(story.paint); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (let k = 0; k < K; k++) { drawScene(Math.min(raw - 0.001, Math.max(0, (n + (k - (K - 1) / 2) * step) / FPS * SP))); g.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 / (k + 1); ctx.drawImage(off, 0, 0); } ctx.globalAlpha = 1; applyFilter(ctx, story.filter, n); WORDS.map = null;
   }
   return { frame, NFRAMES, FPS, total, compiled: scenes, speed: SP, scenes: scenes.map(s => ({ id: s.id, t0: s.start / SP, t1: (s.start + s.dur) / SP })) };
 }
