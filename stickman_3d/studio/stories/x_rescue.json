@@ -1,0 +1,118 @@
+{
+ "title": "x_rescue",
+ "engine": 2,
+ "fps": 60,
+ "fit": 29.9,
+ "handle": "@Two_PathsStories",
+ "theme": "gold",
+ "bubbles": "dark",
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "draw",
+   "duration": 1.3,
+   "decor": "x_draw",
+   "transition": "cut"
+  },
+  {
+   "id": "grade",
+   "duration": 3.9,
+   "decor": "x_class",
+   "transition": "cut"
+  },
+  {
+   "id": "land",
+   "duration": 1.15,
+   "decor": "x_land",
+   "transition": "cut"
+  },
+  {
+   "id": "lift",
+   "duration": 1.25,
+   "decor": "x_lift",
+   "transition": "cut"
+  },
+  {
+   "id": "build",
+   "duration": 3.0,
+   "decor": "x_garage",
+   "transition": "dip"
+  },
+  {
+   "id": "fair",
+   "duration": 3.5,
+   "decor": "x_fair",
+   "transition": "dip"
+  },
+  {
+   "id": "hangar",
+   "duration": 1.2,
+   "decor": "x_hangar",
+   "transition": "dip"
+  },
+  {
+   "id": "cockpit",
+   "duration": 1.4,
+   "decor": "x_cockpit",
+   "transition": "cut"
+  },
+  {
+   "id": "takeoff",
+   "duration": 1.85,
+   "decor": "x_takeoff",
+   "transition": "cut"
+  },
+  {
+   "id": "belly",
+   "duration": 0.96,
+   "decor": "x_belly",
+   "transition": "cut"
+  },
+  {
+   "id": "bus",
+   "duration": 1.4,
+   "decor": "x_bus",
+   "transition": "cut"
+  },
+  {
+   "id": "arrive",
+   "duration": 1.3,
+   "decor": "x_arrive",
+   "transition": "cut"
+  },
+  {
+   "id": "winch1",
+   "duration": 1.5,
+   "decor": "x_winch1",
+   "transition": "cut"
+  },
+  {
+   "id": "seats",
+   "duration": 0.75,
+   "decor": "x_seats",
+   "transition": "cut"
+  },
+  {
+   "id": "winch2",
+   "duration": 2.5,
+   "decor": "x_winch2",
+   "transition": "cut"
+  },
+  {
+   "id": "gone",
+   "duration": 1.0,
+   "decor": "x_gone",
+   "transition": "cut"
+  },
+  {
+   "id": "cabin",
+   "duration": 4.6,
+   "decor": "x_cabin",
+   "transition": "dip"
+  }
+ ]
+}

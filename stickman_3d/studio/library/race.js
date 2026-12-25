@@ -318,3 +318,4 @@ DECORS.gp_side = { name: 'Night grand prix from the side: finish line and the F 
   const hx = 0.0 + 0.1 * sn(t * 1.7), hy = -0.34, w = kf(t, [cross + 0.3, 0], [cross + 0.6, 1]); { const G2 = g.createLinearGradient(hx - 1.0, 0, hx - 3.4, 0); G2.addColorStop(0, 'rgba(255,50,60,.9)'); G2.addColorStop(1, 'rgba(255,50,60,0)'); lin(hx - 1.05, hy + 1.12, hx - 3.4, hy + 1.12, 0.055, G2); glow(hx - 1.06, hy + 1.15, 0.45, [255, 60, 60], 0.8); }
   ride('gp', RACER, { x: hx, y: hy, s: 1.06, k: 1.05, t, rot: 0.012 * sn(t * 13) + 0.12 * w * (1 - rm(cross + 1.1, cross + 1.6, t)), w, pose: { lean: 0.16, tilt: -0.1, hands: [[-0.22, 2.3 + 0.04 * sn(t * 12)], null] }, bike: { a: off / 0.33 } }); confetti(t - cross - 0.02, 110); void slow; setLayer(1, 1);
 } };
+export { guy, sh, at, bar, beam, ring, thumb, tint, desk, chair, wash };
