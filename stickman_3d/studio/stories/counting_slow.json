@@ -92,7 +92,7 @@
   },
   {
    "id": "bed86",
-   "duration": 2.4,
+   "duration": 2.7,
    "decor": "r_bed86",
    "transition": "cut"
   },
@@ -128,7 +128,7 @@
   },
   {
    "id": "away",
-   "duration": 2.8,
+   "duration": 2.5,
    "decor": "r_away",
    "transition": "cut"
   }
