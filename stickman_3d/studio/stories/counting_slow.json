@@ -1,0 +1,136 @@
+{
+ "title": "counting_slow",
+ "engine": 2,
+ "fps": 60,
+ "fit": 29.95,
+ "handle": "@Two_PathsStories",
+ "theme": "gold",
+ "bubbles": "dark",
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "shadow",
+   "duration": 1.3,
+   "decor": "r_shadow",
+   "transition": "cut"
+  },
+  {
+   "id": "loom",
+   "duration": 1.3,
+   "decor": "r_loom",
+   "transition": "cut"
+  },
+  {
+   "id": "ask",
+   "duration": 2.25,
+   "decor": "r_ask",
+   "transition": "cut"
+  },
+  {
+   "id": "turn",
+   "duration": 1.35,
+   "decor": "r_turn",
+   "transition": "cut"
+  },
+  {
+   "id": "one",
+   "duration": 1.75,
+   "decor": "r_one",
+   "transition": "cut"
+  },
+  {
+   "id": "seven",
+   "duration": 1.4,
+   "decor": "r_seven",
+   "transition": "cut"
+  },
+  {
+   "id": "rain",
+   "duration": 1.6,
+   "decor": "r_rain",
+   "transition": "cut"
+  },
+  {
+   "id": "peek",
+   "duration": 0.8,
+   "decor": "r_peek",
+   "transition": "cut"
+  },
+  {
+   "id": "groom",
+   "duration": 1.2,
+   "decor": "r_groom",
+   "transition": "cut"
+  },
+  {
+   "id": "dad",
+   "duration": 1.2,
+   "decor": "r_dad",
+   "transition": "cut"
+  },
+  {
+   "id": "grave",
+   "duration": 1.8,
+   "decor": "r_grave",
+   "transition": "cut"
+  },
+  {
+   "id": "autumn",
+   "duration": 1.7,
+   "decor": "r_autumn",
+   "transition": "cut"
+  },
+  {
+   "id": "bloomed",
+   "duration": 0.7,
+   "decor": "r_bloomed",
+   "transition": "cut"
+  },
+  {
+   "id": "bed86",
+   "duration": 2.4,
+   "decor": "r_bed86",
+   "transition": "cut"
+  },
+  {
+   "id": "look",
+   "duration": 1.3,
+   "decor": "r_look",
+   "transition": "cut"
+  },
+  {
+   "id": "found",
+   "duration": 1.55,
+   "decor": "r_found",
+   "transition": "cut"
+  },
+  {
+   "id": "hand",
+   "duration": 1.95,
+   "decor": "r_hand",
+   "transition": "cut"
+  },
+  {
+   "id": "tear",
+   "duration": 0.75,
+   "decor": "r_tear",
+   "transition": "cut"
+  },
+  {
+   "id": "rest",
+   "duration": 0.8,
+   "decor": "r_rest",
+   "transition": "cut"
+  },
+  {
+   "id": "away",
+   "duration": 2.8,
+   "decor": "r_away",
+   "transition": "cut"
+  }
+ ]
+}
