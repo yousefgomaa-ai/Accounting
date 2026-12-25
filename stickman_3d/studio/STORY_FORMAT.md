@@ -27,7 +27,7 @@
 
 ```jsonc
 {
-  "title": "…", "handle": "@Two_PathsStories", "fps": 60, "motionBlur": 3, "fadeOut": true,
+  "title": "…", "handle": "@Two_PathsStories", "fps": 60, "size": [1080, 1920], "motionBlur": 3, "fadeOut": true,
   "characters": { "hero": { "look": "hero_caped", "acc": ["cape"], "scale": 1.0 } },   // see `catalog` -> LOOKS
   "scenes": [{
     "id": "ordeal", "duration": 6, "decor": "void_night", "transition": "dip|flash|cut", "blur": 5,

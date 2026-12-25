@@ -75,9 +75,12 @@ if (cmd === 'catalog') {
 } else if (cmd === 'render') {
   const f = path.resolve(args[0]), nm = nameOf(f), dir = path.join(here, 'out', nm), N = Math.max(1, Math.min(os.cpus().length, +(process.env.JOBS || 4))); fs.mkdirSync(path.join(dir, 'seg'), { recursive: true });
   let nf; await withStory(f, async port => { const [b, p] = await openPage(port, 'player.html', storyUrl(f), sizeOf(f)); nf = await p.evaluate(() => window.NFRAMES); await b.close(); });
-  const per = Math.ceil(nf / N), jobs = []; console.log(`${nm}: ${nf} frames (${(nf / 60).toFixed(1)}s) in ${N} jobs`);
-  for (let i = 0; i < N; i++) { const a = i * per, z = Math.min(nf, a + per); if (a >= z) break; const o = path.join(dir, 'seg', `s${i}.mp4`); jobs.push(new Promise(res => { const c = spawn('node', [self, '_seg', f, o, String(a), String(z)], { stdio: 'inherit' }); c.on('close', code => res([code, o])); })); }
-  const done = await Promise.all(jobs); if (done.some(d => d[0])) { console.error('a segment failed'); process.exit(3); }
+  // short chunks, a fresh browser each (memory cannot pile up), spread over the film so a heavy scene never runs in every worker at once; a chunk that dies is retried once
+  const per = Math.min(Math.ceil(nf / N), +(process.env.CHUNK || (nf > 3600 ? 75 : 1e9))), list = []; for (let i = 0; i * per < nf; i++) list.push([i, i * per, Math.min(nf, (i + 1) * per), path.join(dir, 'seg', `s${String(i).padStart(3, '0')}.mp4`)]);
+  const stride = Math.ceil(list.length / N), todo = [...list].sort((p, q) => p[0] % stride - q[0] % stride || p[0] - q[0]), done = list.map(l => [1, l[3]]); console.log(`${nm}: ${nf} frames (${(nf / 60).toFixed(1)}s) in ${list.length} chunks, ${N} workers`); let fin = 0;
+  const seg = l => new Promise(res => { const c = spawn('node', [self, '_seg', f, l[3], String(l[1]), String(l[2])], { stdio: list.length > N ? ['ignore', 'ignore', 'inherit'] : 'inherit' }); c.on('close', code => res(code ?? 1)); });
+  await Promise.all(Array.from({ length: N }, async () => { for (let l; (l = todo.shift());) { if (process.env.RESUME && fs.existsSync(l[3] + '.ok')) { done[l[0]][0] = 0; fin++; continue; } let c = await seg(l); if (c) c = await seg(l); done[l[0]][0] = c; if (!c && list.length > N) fs.writeFileSync(l[3] + '.ok', ''); console.log(`chunk ${l[0]} ${c ? 'FAILED' : 'ok'}  ${++fin}/${list.length}`); } }));
+  if (done.some(d => d[0])) { console.error('a segment failed'); process.exit(3); }
   fs.writeFileSync(path.join(dir, 'seg', 'list.txt'), done.map(d => `file '${d[1]}'`).join('\n')); const dim = sizeOf(f).join('x'), mp4 = path.join(dir, `${nm}_${dim}_60fps.mp4`);
   const cc = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(dir, 'seg', 'list.txt'), '-an', '-c:v', 'copy', mp4]); if (cc.status) { console.error(String(cc.stderr)); process.exit(4); }
   const pr = JSON.parse(String(spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_frames:format=duration', '-of', 'json', mp4]).stdout)); console.log('ffprobe:', JSON.stringify({ ...pr.streams[0], duration: pr.format.duration }));
