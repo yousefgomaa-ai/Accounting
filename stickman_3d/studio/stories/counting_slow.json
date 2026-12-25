@@ -11,6 +11,9 @@
    "look": "hero_white"
   }
  },
+ "fadeIn": false,
+ "fadeOut": false,
+ "cleanCuts": true,
  "scenes": [
   {
    "id": "shadow",

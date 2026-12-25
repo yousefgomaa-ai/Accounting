@@ -18,6 +18,6 @@ death = lambda text, speed=0.84, p=1.0, b=0.55: breath(warm(raw(text, 17, speed,
 old = lambda text, speed=0.84: breath(tremble(raw(text, 26, speed, 0.94), 5.3, 0.012), 0.5)
 kid = lambda text, speed=0.95: breath(raw(text, 3, speed, 1.3), 0.12)
 save('hide', kid('Hide and seek!')); save('count', kid('Count to a hundred.'))
-for n, w, s, p, b in (('n1', 'One.', .72, .97, .5), ('n7', 'Seven.', .8, .98, .5), ('n17', 'Seventeen.', .76, 1, .35), ('n28', 'Twenty-eight.', .88, 1.02, .5), ('n31', 'Thirty-one.', .86, 1.03, .5), ('n54', 'Fifty-four.', .8, .97, .65), ('n70', 'Seventy.', .8, 1.02, .6), ('n86', 'Eighty-six.', .8, .98, .8), ('half', 'Eighty-six, and a half.', .92, 1.0, .95), ('found', 'Found you.', .74, 1.04, 1.0)): x = death(w, s, p, b); save(n, tremble(x, 5, .008) if n in ('half', 'found') else x)
+for n, w, s, p, b in (('n1', 'One.', .72, .97, .5), ('n7', 'Seven.', .8, .98, .5), ('n17', 'Seventeen.', .76, 1, .35), ('n28', 'Twenty-eight.', .88, 1.02, .5), ('n31', 'Thirty-one.', .86, 1.03, .5), ('n54', 'Fifty-four.', .8, .97, .65), ('n70', 'Seventy.', .8, 1.02, .6), ('n86', 'Eighty-six.', .8, .98, .8), ('half', 'Eighty-six, and a half.', .92, 1.0, .95), ('found', 'Found you!', .82, 1.0, .45)): x = death(w, s, p, b); save(n, tremble(x, 5, .008) if n in ('half', 'found') else x)
 save('look', old('You can look now.')); save('thank', old('Thank you, for counting slow.', .86))
 for i, (s, v) in enumerate(((3, 1.42), (7, 1.5), (23, 1.36))): save(f'laugh{i}', raw('Ha ha ha ha!', s, 1.25, v))

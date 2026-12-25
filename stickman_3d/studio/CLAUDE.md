@@ -45,3 +45,5 @@ Long renders (>100 s) must run in the background (`nohup … &`) and be polled w
 ## Quality checklist before saying "done"
 - ffprobe printed by `render` shows 1080×1920, 60/1, yuv420p, expected frame count, no audio.
 - `qa_sheet.png` viewed (Read it). Mention honestly: foot-sliding / hand-contact were **not** checked frame-by-frame unless you did.
+
+- `library/reaper.js` (`r_*` decors) + `sound/counting_slow_voices.py` + `sound/counting_slow_mix.py`: Death / ages-of-a-life pack, voices by Kokoro (sherpa-onnx 1.12.40), own score. The mp4 is muxed with the mix after the render.

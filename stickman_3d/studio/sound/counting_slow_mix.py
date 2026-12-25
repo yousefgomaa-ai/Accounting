@@ -16,9 +16,9 @@ hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 # scene starts
 C = dict(zip('shadow loom ask turn one seven rain peek groom dad grave autumn bloomed bed86 look found hand tear rest away end'.split(), np.cumsum([0, 1.3, 1.3, 2.25, 1.35, 1.75, 1.4, 1.6, .8, 1.2, 1.2, 1.8, 1.7, .7, 2.7, 1.3, 1.55, 1.95, .75, .8, 2.5])))
 # ---- voices ----
-def voice(n, t, v, pan=0, hall=.12, room=.1): f = V + n + '.wav'; x = wavfile.read(f)[1] / 32768.; x = bp(x, 70); r = np.sqrt((x[abs(x) > .05] ** 2).mean()); x = np.tanh(x / r * .16 * 1.6) / 1.6; put('vox', x, t, v, pan, hall, room); return t + len(x) / SR
+def voice(n, t, v, pan=0, hall=.12, room=.1): f = V + n + '.wav'; x = wavfile.read(f)[1] / 32768.; x = bp(x, 70); x = x * np.interp(np.arange(len(x)) / len(x), [0, .4, .6, 1], [1, 1, 2.6, 2.6]) if n == 'found' else x; r = np.sqrt((x[abs(x) > .05] ** 2).mean()); x = np.tanh(x / r * .16 * 1.6) / 1.6; put('vox', x, t, v, pan, hall, room); return t + len(x) / SR
 LINES = [('hide', C['ask'] + .08, .95), ('count', C['ask'] + 1.05, .95), ('n1', C['one'] + .1, 1.1), ('n7', C['seven'] + .12, 1), ('n17', C['rain'] + .12, 1.05), ('n28', C['groom'] + .08, 1), ('n31', C['dad'] + .1, 1), ('n54', C['grave'] + .15, 1.0), ('n70', C['autumn'] + .15, 1), ('n86', C['bed86'] + .1, .95), ('half', C['bed86'] + 1.3, .92), ('look', C['look'] + .28, .95), ('found', C['found'] + .55, 1.0), ('thank', C['hand'] + .3, 1.0)]
-for n, t, v in LINES: d = n[0] == 'n' or n in ('half', 'found'); print(n, round(t, 2), '->', round(voice(n, t, v, -.12 if d else .08, .3 if d else .14, .12), 2))
+for n, t, v in LINES: d = n[0] == 'n' or n in ('half', 'found'); print(n, round(t, 2), '->', round(voice(n, t, v, -.12 if d else .08, .16 if n == 'found' else .3 if d else .14, .12), 2))
 # ---- instruments ----
 def piano(m, d=3.2, v=1.):          # soft felt piano: stretched partials, dull hammer
     t = T(d); f = hz(m); x = sum(np.sin(tau * f * k * np.sqrt(1 + .0004 * k * k) * t * (1 + .0006 * q)) * np.exp(-t * (.75 + .42 * k) * (f / 262) ** .35) * np.exp(-k * (.62 + f / 1500)) for k in range(1, 9) for q in (-1, 1)); return fade(norm(x) + .035 * bp(noise(d), 250, 1400) * np.exp(-t * 70), .004, .5) * v
@@ -81,7 +81,7 @@ for i in range(5): put('fx', step(200, 800), C['away'] + .3 + i * .42, .035 * (1
 # ---- rooms, ducking, master ----
 def ir(d, hi, seed): r = np.random.default_rng(seed); n = int(SR * d); e = np.exp(-6.9 * np.arange(n) / n); x = np.stack([bp(r.standard_normal(n), 180, hi) * e for _ in range(2)]); x[:, :int(.018 * SR)] *= .1; return x / np.sqrt((x ** 2).sum(1, keepdims=True))
 hall, room = ir(2.8, 5200, 1), ir(.5, 6500, 2); rv = lambda b, h, g: np.stack([fftconvolve(bus[b][c], h[c])[:N] for c in (0, 1)]) * g
-env = np.convolve(abs(bus['vox']).max(0), np.hanning(9600) / 4800, 'same'); duck = 1 - .5 * np.clip(env / .09, 0, 1)
+env = np.convolve(abs(bus['vox']).max(0), np.hanning(9600) / 4800, 'same'); duck = 1 - .5 * np.clip(env / .09, 0, 1); q = np.arange(N) / SR - C['found']; duck *= 1 - .45 * np.clip((q - .45) / .15, 0, 1) * np.clip((1.75 - q) / .35, 0, 1)
 parts = {'voice': bus['vox'] * 2.0, 'music': bus['mus'] * duck, 'fx': bus['fx'] * (1 - .3 * (1 - duck)), 'verb': rv('hall', hall, .75) + rv('room', room, .5)}
 mix = parts[ONLY] if ONLY else sum(parts.values()); m = mix[:, :int(SR * DUR)]; m[:, -int(.9 * SR):] *= np.cos(np.linspace(0, np.pi / 2, int(.9 * SR))) ** 1.2; m = m / abs(m).max(); m = np.tanh(m * 1.05) / np.tanh(1.05) * .9
 wavfile.write(OUT, SR, (m.T * 32767).astype(np.int16))

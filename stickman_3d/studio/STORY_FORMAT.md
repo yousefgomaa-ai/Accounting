@@ -48,3 +48,6 @@
 * Actor `steps` run in order; each starts where the previous ended. `at` (optional) idles until that time. Acts: see `catalog` (walk, run, jump(flip,h), land, kneel, crouch, sit, slip, celebrate, wave, point, think, hold, idle).
 * Time inside a scene is *content time* (affected by `slowmo`). A prop with `"fall": t` drops away from time t.
 * Length: ≤ 30 s (`check` warns otherwise).
+
+## `cleanCuts`, `fadeIn`, `fadeOut`
+Story options: `"cleanCuts": true` keeps motion blur from mixing two shots at a cut; `"fadeIn": false` / `"fadeOut": false` start and end without black (better for Shorts).

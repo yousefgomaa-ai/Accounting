@@ -211,7 +211,8 @@ export function createRenderer(story, canvas) {
   function frame(n) {
     sizeTo(story);
     const sc0 = scenes.find(s => n / FPS * SP >= s.start && n / FPS * SP < s.start + s.dur) || scenes[scenes.length - 1], K = sc0.blur ?? story.motionBlur ?? 3, step = K >= 5 ? 0.22 : 0.25; WORDS.map = story.words || null; applyPaint(story.paint); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    for (let k = 0; k < K; k++) { drawScene(Math.min(raw - 0.001, Math.max(0, (n + (k - (K - 1) / 2) * step) / FPS * SP))); g.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 / (k + 1); ctx.drawImage(off, 0, 0); } ctx.globalAlpha = 1; applyFilter(ctx, story.filter, n); WORDS.map = null;
+    const tc = n / FPS * SP + 1e-4, cc = story.cleanCuts && (scenes.find(s => tc >= s.start && tc < s.start + s.dur) || scenes[scenes.length - 1]);   // cleanCuts: motion blur never mixes two shots
+    for (let k = 0; k < K; k++) { let q = (n + (k - (K - 1) / 2) * step) / FPS * SP; if (cc) q = Math.min(cc.start + cc.dur - 1e-4, Math.max(cc.start + 1e-6, q)); drawScene(Math.min(raw - 0.001, Math.max(0, q))); g.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 / (k + 1); ctx.drawImage(off, 0, 0); } ctx.globalAlpha = 1; applyFilter(ctx, story.filter, n); WORDS.map = null;
   }
   return { frame, NFRAMES, FPS, total, compiled: scenes, speed: SP, scenes: scenes.map(s => ({ id: s.id, t0: s.start / SP, t1: (s.start + s.dur) / SP })) };
 }
