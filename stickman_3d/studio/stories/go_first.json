@@ -1,0 +1,94 @@
+{
+ "title": "go_first",
+ "engine": 2,
+ "fps": 60,
+ "fit": 29.9,
+ "handle": "@Two_PathsStories",
+ "theme": "gold",
+ "bubbles": "dark",
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "boss",
+   "duration": 2.9,
+   "decor": "w_boss",
+   "transition": "cut"
+  },
+  {
+   "id": "carrier",
+   "duration": 2.3,
+   "decor": "w_carrier",
+   "transition": "cut"
+  },
+  {
+   "id": "ambush",
+   "duration": 3.15,
+   "decor": "w_ambush",
+   "transition": "cut"
+  },
+  {
+   "id": "flee",
+   "duration": 1.75,
+   "decor": "w_flee",
+   "transition": "cut"
+  },
+  {
+   "id": "left",
+   "duration": 2.0,
+   "decor": "w_left",
+   "transition": "cut"
+  },
+  {
+   "id": "mark",
+   "duration": 2.5,
+   "decor": "w_mark",
+   "transition": "cut"
+  },
+  {
+   "id": "follow",
+   "duration": 2.0,
+   "decor": "w_follow",
+   "transition": "cut"
+  },
+  {
+   "id": "arrow",
+   "duration": 1.2,
+   "decor": "w_arrow",
+   "transition": "cut"
+  },
+  {
+   "id": "blast",
+   "duration": 2.0,
+   "decor": "w_blast",
+   "transition": "cut"
+  },
+  {
+   "id": "rise",
+   "duration": 3.0,
+   "decor": "w_rise",
+   "transition": "cut"
+  },
+  {
+   "id": "charge",
+   "duration": 2.0,
+   "decor": "w_charge",
+   "transition": "cut"
+  },
+  {
+   "id": "breach",
+   "duration": 1.4,
+   "decor": "w_breach",
+   "transition": "cut"
+  },
+  {
+   "id": "end",
+   "duration": 4.2,
+   "decor": "w_end",
+   "transition": "cut"
+  }
+ ]
+}

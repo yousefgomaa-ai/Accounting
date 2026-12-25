@@ -326,3 +326,4 @@ DECORS.x_cabin = { name: 'Inside the helicopter: she sees her X on the wall', pa
   if (tap > 0.9) thumb(PR, PILOT(), 1); if (shk > 0.8) { circ(M[0] - 0.035, M[1] + 0.02, 0.066, O); circ(M[0] - 0.035, M[1] + 0.02, 0.053, '#d9bd98'); glow(M[0], M[1], 0.55, [255, 226, 170], 0.14 * rm(T.shake + 0.35, T.shake + 0.7, t)); }
   say('*X* MARKS|THE *RESCUE.*', rx - 0.28, 2.42, t, T.say, 1.75, { dx: -110 }); pool(0, 1.4, 3.0, 0.5, [30, 8, 30]);
 } };
+export { rotor, put, streaks };
