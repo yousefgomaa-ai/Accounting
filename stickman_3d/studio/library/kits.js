@@ -1,6 +1,7 @@
 // Finished stories the app can open and restyle. Their worlds are hand-drawn decors, so the app needs to know
 // which looks play in them (CAST: [look ids], name) and where the impacts are (HITS, seconds inside the scene).
 export const KITS = [
+  { id: 'x_rescue', ar: 'من X للإنقاذ', desc: 'المدرّسة شطبت حلمه، وبعد سنين هو اللي أنقذها', at: 16.7, music: 'hope' },
   { id: 'weak_link', ar: 'الحلقة الضعيفة', desc: 'كل ليلة بيضرب السلسلة لحد ما تتكسر', at: 13.75, music: 'epic' },
   { id: 'no_call', ar: 'ماما اتصلت', desc: 'مبيردش على أمه لحد ما فات الأوان', at: 9.6, music: 'sad' },
   { id: 'fall_999', ar: 'الوقعة رقم 999', desc: 'متسلق جليد وقع كتير وكمّل للقمة', at: 21.5, music: 'epic' },
@@ -8,6 +9,7 @@ export const KITS = [
   { id: 'no_tomorrow', ar: 'مفيش بكرة: حلم الكافيه', desc: 'بطّل يأجّل وفتح الكافيه بتاعه', at: 27, music: 'hope' },
 ];
 export const CAST = {
+  x_: [[['x_pilot'], 'البطل وهو طيار'], [['x_teacher'], 'المدرّسة']],
   link_: [[['weak_link'], 'البطل'], [['link_double'], 'نسخته الشريرة'], [['link_awake'], 'اللي صحي في الآخر']],
   mom_: [[['son'], 'الابن'], [['mom_rose'], 'الأم'], [['mom_gown'], 'الأم في المستشفى']],
   ice_: [[['climber'], 'المتسلق']], yard_: [[['jumper'], 'الولد وهو صغير']], summit_: [[['climber'], 'المتسلق']],
@@ -15,6 +17,10 @@ export const CAST = {
 };
 const M = (a, v) => a.map(t => [t, 'metal', v]);
 export const HITS = {
+  x_land: [[0.1, 'hit', 0.6]],
+  x_fair: [[1.45, 'metal', 0.8], [1.9, 'boom', 0.8]],
+  x_takeoff: [[0.3, 'whoosh', 0.6]],
+  x_winch2: [[1.0, 'boom', 0.9]],
   link_drag: [[0.02, 'whoosh', 0.6], [1.1, 'hit', 1], [2.2, 'whoosh', 0.5]],
   link_nights: [...M([0.62, 1.02, 1.43, 1.95, 2.24, 2.52], 0.75), [2.75, 'hit', 0.6], ...M([4.14, 4.4], 0.9), ...M([4.6, 4.72, 4.83, 4.95, 5.06, 5.18, 5.29, 5.41], 0.7), [5.54, 'boom', 0.6]],
   link_break: [[0.8, 'riser', 0.9], [1.86, 'boom', 1], [1.9, 'metal', 1]],

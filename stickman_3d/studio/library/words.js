@@ -96,6 +96,18 @@ export const DECOR_WORDS = {
    "WORK"
   ]
  ],
+ "x_class": [
+  [
+   2.24,
+   "YOU'LL *NEVER* FLY."
+  ]
+ ],
+ "x_cabin": [
+  [
+   1.62,
+   "*X* MARKS|THE *RESCUE.*"
+  ]
+ ],
  "ice_fall": [
   [
    0,
