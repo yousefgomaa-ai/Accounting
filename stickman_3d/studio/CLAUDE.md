@@ -46,4 +46,5 @@ Long renders (>100 s) must run in the background (`nohup … &`) and be polled w
 - ffprobe printed by `render` shows 1080×1920, 60/1, yuv420p, expected frame count, no audio.
 - `qa_sheet.png` viewed (Read it). Mention honestly: foot-sliding / hand-contact were **not** checked frame-by-frame unless you did.
 
+- `library/rocket.js` (`k_*` decors, story `just_a_box`): childhood dream to the moon; cardboard and real rocket (`ship`), school yard crowd (`mob`), hip pocket close-up (`tuck`), astronaut (`astro`), crayon drawing that becomes real (`drawing`, `moonReal`). Sound: `sound/just_a_box_voices.py` + `sound/just_a_box_mix.py`.
 - `library/reaper.js` (`r_*` decors) + `sound/counting_slow_voices.py` + `sound/counting_slow_mix.py`: Death / ages-of-a-life pack, voices by Kokoro (sherpa-onnx 1.12.40), own score. The mp4 is muxed with the mix after the render.
