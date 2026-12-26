@@ -53,3 +53,39 @@ D('t_shadow', 'صورة: الظل', t => {
   screen(); g.lineCap = 'round'; for (let i = 0; i < 120; i++) { const x = rnd(i * 3) * 1150, y = rnd(i * 5) * H; g.strokeStyle = `rgba(190,200,255,${0.32 * (1 - x / 1200)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 14, y + 62); g.stroke(); } for (let i = 0; i < 40; i++) circ(1000 + 920 * rnd(i * 7), H * rnd(i * 9), 2 + 4 * rnd(i), 'rgba(255,220,140,.85)'); setLayer(1, 1);
   title('TURN BACK', 1180, 165, 235, -0.03, ['#ffffff', '#ff8a86', '#ff1f38']);
 });
+
+// channel banner 2560x1440. Phones show only the middle 1546x423 px (x +-2.57, y +-0.70 here), computers the full-width strip, TVs everything
+const SHADOW = () => ({ ...LOOKS.hero_white, pal: { ...LOOKS.hero_white.pal, ...tint([26, 20, 36]).pal, gloss: true, o: '#ff2a46', head: [[46, 34, 58], [8, 6, 16]] } });
+D('t_banner', 'بانر القناة', t => {
+  cam(0, 0, 300); screen(); g.fillStyle = LG(0, 0, W, 0, [0, '#080614'], [0.3, '#1d1642'], [0.5, '#4a2560'], [0.72, '#c4506a'], [1, '#ffa34e']); g.fillRect(0, 0, W, H); g.fillStyle = RG(2330, 660, 1150, [0, 'rgba(255,244,190,1)'], [0.12, 'rgba(255,222,120,.95)'], [0.5, 'rgba(255,140,80,.4)'], [1, 'rgba(255,100,80,0)']); g.fillRect(0, 0, W, H); setLayer(1, 1);
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 30; i++) { const w = 0.28 + 0.24 * rnd(i * 3 + j), x = -4.4 + i * 0.3, h = (0.9 + 1.0 * rnd(i * 7 + j * 9)) * (j ? 0.72 : 1.05), u = clamp((x + 4.3) / 8.6, 0, 1); R(x, -1.45, w, h, rgb(j ? [lerp(14, 74, u), lerp(10, 26, u), lerp(32, 62, u)] : [lerp(28, 140, u), lerp(20, 52, u), lerp(58, 88, u)])); for (let q = 0; q < 9; q++) if (0.14 * q < h - 0.3 && rnd(i * 31 + q + j) > 0.68) R(x + 0.05 + 0.09 * (q % 2), -1.3 + 0.14 * q, 0.04, 0.06, 'rgba(255,208,110,.6)'); }
+  poly([[-4.4, -1.38], [4.4, -1.38], [4.4, -2.5], [-4.4, -2.5]], LG(-4.2, 0, 4.2, 0, [0, '#0b0918'], [0.5, '#2c1a3e'], [1, '#a8553f'])); R(-4.4, -1.4, 8.8, 0.04, O);
+  // one road, two ways
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-0.42, -2.5); g.lineTo(0.42, -2.5); g.quadraticCurveTo(s * 0.4 + 0.2 * s, -1.75, s * 4.4, -1.62); g.lineTo(s * 4.4, -1.86); g.quadraticCurveTo(s * 1.6, -1.95, s * 0.42, -2.5); g.closePath(); g.fillStyle = s < 0 ? '#2b2746' : '#e08a52'; g.fill(); }
+  // stairs to the light
+  for (let i = 0; i < 6; i++) { const x = 2.2 + i * 0.37, y = -1.38 + 0.17 * (i + 1); R(x - 0.02, -1.4, 2.2, y + 1.42, O); R(x + 0.02, -1.4, 2.2, y + 1.38, '#7a3150'); R(x + 0.02, y - 0.06, 2.2, 0.045, '#ffc27a'); }
+  lin(4.08, -0.4, 4.08, 0.62, 0.05, O); shape([[4.08, 0.62], [3.66, 0.48], [4.08, 0.32]], RED[0], 0.05);
+  // the easy way: his shadow waits
+  glow(-3.7, 0.1, 1.9, [230, 24, 50], 0.6); const k = 2.9, Z = body(SHADOW(), 0, { x: -4.05, y: -1.93, k, face: 1, lean: 0.12, tilt: 0.16, hands: [[-2.86, -0.52], [-3.95, -1.6]], feet: [[-3.6, -4], [-4.6, -4]] }), h = Z.head;
+  at(h[0], h[1], -0.2, k, () => { for (const [x, w] of [[-0.002, 0.036], [0.092, 0.03]]) { glow(x, 0.025, 0.13, [255, 30, 50], 0.95); poly([[x - w, 0.052], [x + w, 0.028], [x + w * 0.6, -0.006], [x - w * 0.8, 0]].map(([a, b]) => [x === 0.092 ? 2 * x - a : a, b]), '#ff3348'); circ(x + 0.004, 0.018, 0.011, '#fff2d8'); } g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i <= 10; i++) { const x = -0.045 + i * 0.0175, y = -0.055 - 0.028 * sn(PI * i / 10) + (i % 2 ? 0.013 : -0.013); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.lineWidth = 0.013; g.strokeStyle = '#ff3348'; g.stroke(); });
+  for (let i = 0; i < 4; i++) { const a = 1.25 - i * 0.42, p = [[-2.86, -0.5], [-2.86 + 0.2 * cs(a), -0.5 + 0.22 * sn(a)], [-2.86 + 0.36 * cs(a - 0.25), -0.5 + 0.36 * sn(a - 0.1)]]; spline(p, 0.13, '#ff2a46'); spline(p, 0.1, '#120c1c'); }
+  // him, lost in the phone
+  const q = 1.46; let B = body(LOOKS.hero_white, 0, { x: -1.86, y: -0.64, k: q, face: -1, lean: 0.16, tilt: 0.3, hands: [[-2.32, -0.3], [-2.29, -0.33]], feet: [[-2.08, -1.34], [-1.62, -1.34]], mid: () => { glow(-2.29, -0.1, 0.7, [90, 180, 255], 0.75); at(-2.33, -0.2, -0.25, 1, () => { rrect(-0.1, -0.17, 0.2, 0.36, 0.035, O); rrect(-0.075, -0.145, 0.15, 0.31, 0.02, '#8fd4ff'); }); } }), n = wrapS(B, q, -1); tail([[n[0] + 0.14, n[1]], [n[0] + 0.3, n[1] - 0.12], [n[0] + 0.33, n[1] - 0.42]], q * 0.9);
+  at(B.head[0], B.head[1], 0.3, q * 1.3, () => { g.scale(-1, 1); for (const [x, w] of [[0.005, 0.03], [0.095, 0.027]]) { g.fillStyle = O; g.beginPath(); g.ellipse(x, 0.02, w + 0.009, 0.05, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, 0.02, w, 0.041, 0, 0, 7); g.fill(); circ(x + 0.008, 0.0, 0.017, O); g.save(); g.beginPath(); g.ellipse(x, 0.02, w + 0.009, 0.05, 0, 0, 7); g.clip(); R(x - 0.06, 0.026, 0.12, 0.06, O); g.restore(); } lin(0.02, -0.075, 0.09, -0.08, 0.016, O); });
+  // him, who started
+  B = body(LOOKS.hero_white, 0, { x: 1.72, y: -0.62, k: q, face: 1, lean: 0.3, tilt: -0.04, hands: [[2.28, 0.02], [1.38, -0.42]], feet: [[2.36, -1.13], [1.2, -1.3]] }); n[0] = wrapS(B, q, 1); { const m = n[0]; tail([[m[0] - 0.13, m[1]], [m[0] - 0.36, m[1] + 0.1], [m[0] - 0.55, m[1] - 0.04], [m[0] - 0.8, m[1] + 0.06]], q * 0.9); } face([B.head[0] - 0.03, B.head[1] + 0.02], q * 1.3, -0.1, 1);
+  screen(); g.lineCap = 'round'; for (let i = 0; i < 150; i++) { const x = rnd(i * 3) * 1150, y = rnd(i * 5) * H; g.strokeStyle = `rgba(190,200,255,${0.34 * (1 - x / 1200)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 13, y + 56); g.stroke(); } for (let i = 0; i < 60; i++) circ(1450 + 1100 * rnd(i * 7), H * rnd(i * 9), 2 + 4 * rnd(i), 'rgba(255,230,150,.8)'); setLayer(1, 1);
+  title('TWO PATHS', 1268, 678, 190, 0, ['#ffffff', '#fff2a8', '#ffc62b']); title('SAME START. DIFFERENT CHOICES.', 1268, 848, 60, 0, ['#ffffff', '#ffffff']);
+});
+// profile picture 1080x1080, shown as a small circle: one face, two choices
+D('t_avatar', 'صورة البروفايل', t => {
+  cam(0, 0, 405); const S = 0.055; const half = (s, f) => { g.save(); g.beginPath(); g.moveTo(S * 2.6, 1.4); g.lineTo(-S * 2.6, -1.4); g.lineTo(s * 1.4, -1.4); g.lineTo(s * 1.4, 1.4); g.closePath(); g.clip(); f(); g.restore(); };
+  half(-1, () => { R(-1.4, -1.4, 2.8, 2.8, '#160c2c'); glow(-0.4, 0.2, 1.5, [230, 24, 60], 0.75); }); half(1, () => { R(-1.4, -1.4, 2.8, 2.8, '#ff9a3c'); glow(0.5, 0.3, 1.5, [255, 240, 150], 0.95); });
+  const sc = c => { g.beginPath(); g.ellipse(0, -0.78, 0.76, 0.3, 0, 0, 7); g.lineWidth = 0.14; g.strokeStyle = O; g.stroke(); g.fillStyle = c; g.fill(); };
+  const bd = c => { rrect(-0.62, -2.2, 1.24, 1.42, 0.5, O); rrect(-0.55, -2.2, 1.1, 1.35, 0.44, c); };
+  const tl = c => shape([[0.2, -0.9], [0.56, -0.86], [0.7, -1.5], [0.24, -1.5]], c, 0.14); half(-1, () => { bd('#1b1326'); tl('#5c0f1f'); sc('#8c1a2e'); }); half(1, () => { bd('#dfe4f0'); tl(RED[1]); sc(RED[0]); });
+  half(-1, () => { circ(0, 0.2, 0.86, '#ff2a46'); circ(0, 0.2, 0.8, RG(-0.3, 0.45, 1.2, [0, '#33233f'], [1, '#07050d'])); glow(-0.36, 0.2, 0.42, [255, 30, 50], 0.9); poly([[-0.62, 0.42], [-0.12, 0.2], [-0.2, 0.02], [-0.56, 0.08]], '#ff3348'); circ(-0.34, 0.17, 0.07, '#fff2d8'); });
+  half(1, () => { circ(0, 0.2, 0.87, O); circ(0, 0.2, 0.79, RG(0.3, 0.5, 1.2, [0, '#ffffff'], [0.5, '#e8ecf6'], [1, '#98a2ba'])); g.fillStyle = O; g.beginPath(); g.ellipse(0.36, 0.2, 0.2, 0.26, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0.36, 0.2, 0.155, 0.215, 0, 0, 7); g.fill(); circ(0.38, 0.18, 0.1, O); circ(0.42, 0.23, 0.036, '#fff'); lin(0.14, 0.42, 0.6, 0.62, 0.09, O); });
+  half(-1, () => { g.beginPath(); for (let i = 0; i <= 5; i++) { const x = -0.44 + i * 0.1, y = -0.27 + (i % 2 ? 0.06 : -0.05); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.lineWidth = 0.055; g.lineJoin = 'round'; g.strokeStyle = '#ff3348'; g.stroke(); }); half(1, () => { g.beginPath(); g.moveTo(-0.1, -0.28); g.quadraticCurveTo(0.25, -0.34, 0.42, -0.12); g.lineWidth = 0.07; g.lineCap = 'round'; g.strokeStyle = O; g.stroke(); });
+  lin(S * 2.6, 1.4, -S * 2.6, -1.4, 0.035, '#fff');
+});

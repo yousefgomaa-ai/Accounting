@@ -1,0 +1,26 @@
+{
+ "title": "channel_banner",
+ "engine": 2,
+ "fps": 60,
+ "size": [
+  2560,
+  1440
+ ],
+ "thumbnail": true,
+ "fadeIn": false,
+ "fadeOut": false,
+ "motionBlur": 1,
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "art",
+   "duration": 2,
+   "decor": "t_banner",
+   "transition": "cut"
+  }
+ ]
+}

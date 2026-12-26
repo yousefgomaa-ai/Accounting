@@ -1,0 +1,26 @@
+{
+ "title": "channel_avatar",
+ "engine": 2,
+ "fps": 60,
+ "size": [
+  1080,
+  1080
+ ],
+ "thumbnail": true,
+ "fadeIn": false,
+ "fadeOut": false,
+ "motionBlur": 1,
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "art",
+   "duration": 2,
+   "decor": "t_avatar",
+   "transition": "cut"
+  }
+ ]
+}
