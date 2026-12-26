@@ -9,7 +9,6 @@
  "fadeIn": false,
  "fadeOut": false,
  "motionBlur": 1,
- "handle": "",
  "characters": {
   "hero": {
    "look": "hero_white"
@@ -22,5 +21,6 @@
    "decor": "v_thumb",
    "transition": "cut"
   }
- ]
+ ],
+ "thumbnail": true
 }

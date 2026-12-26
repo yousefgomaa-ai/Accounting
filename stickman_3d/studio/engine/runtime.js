@@ -225,7 +225,7 @@ export async function boot() {
   const story = await (await fetch(url)).json();
   await C.loadImages(story.scenes.flatMap(spriteSrcs));
   await loadFonts();
-  const wm = document.getElementById('wm'); if (wm) wm.querySelector('span').textContent = story.handle || '@Two_PathsStories';
+  const wm = document.getElementById('wm'); if (wm) wm.querySelector('span').textContent = story.handle || '@Two_PathsStories'; if (wm && story.thumbnail) wm.style.display = 'none';   // thumbnails only: YouTube shows the channel name beside them
   const R = createRenderer(story, document.getElementById('c')); const sg = document.getElementById('stage'); if (sg && story.size) { sg.style.width = W + 'px'; sg.style.height = H + 'px'; if (wm) wm.style.width = W + 'px'; }
   window.review = () => review(window.STUDIO.story, window.STUDIO.R); window.STUDIO = { R, story }; window.loadStory = async st => { await C.loadImages(st.scenes.flatMap(spriteSrcs)); const r = createRenderer(st, document.getElementById('c')); window.STUDIO = { R: r, story: st }; window.setFrame = r.frame; return { n: r.NFRAMES, total: r.total }; }; window.NFRAMES = R.NFRAMES; window.EVENTS = { scenes: R.scenes, total: R.total }; window.setFrame = R.frame; R.frame(0); window.READY = true;
 }
