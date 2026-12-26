@@ -1,0 +1,26 @@
+{
+ "title": "white_ghost_thumb",
+ "engine": 2,
+ "fps": 60,
+ "size": [
+  1920,
+  1080
+ ],
+ "fadeIn": false,
+ "fadeOut": false,
+ "motionBlur": 1,
+ "handle": "",
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "thumb",
+   "duration": 2,
+   "decor": "v_thumb",
+   "transition": "cut"
+  }
+ ]
+}

@@ -176,3 +176,13 @@ D('v_end', 'الوشاح على بندقية صاحبه', t => {
   snow(t, 0.8 + 0.5 * rm(4, 6.5, t), -60 - 120 * 0); gust(t, 0.3 * rm(4.2, 6.2, t));
 });
 void eIn; void ab;
+// thumbnail (one still): the sniper huge in front, his friend as a pale ghost behind him, the column burning far away
+D('v_thumb', 'الصورة المصغرة', t => {
+  cam(0, 0, 300); land('night', 0, { hor: -0.75, d: [1, 1, 0.55], seed: 142, sun: 0 }); screen(); { const G = g.createRadialGradient(W * 0.2, H * 0.72, 40, W * 0.2, H * 0.72, 1100); G.addColorStop(0, 'rgba(255,170,70,.95)'); G.addColorStop(0.35, 'rgba(255,96,50,.55)'); G.addColorStop(1, 'rgba(255,60,60,0)'); g.fillStyle = G; g.fillRect(0, 0, W, H); } setLayer(1, 1);
+  at(-1.75, -1.5, 0, 0.42, () => tank(0, 0, {})); for (const [x, s] of [[-2.15, 0.55], [-1.75, 0.85], [-1.3, 0.6]]) { column(x, -0.75, x, 2.2, 0.5, 0.5, [40, 32, 44], 1); flame(x, -0.98, x * 3, s, 0.8); }
+  { const G = g.createLinearGradient(0, -1.2, 0, -1.9); G.addColorStop(0, '#ffc79a'); G.addColorStop(0.3, '#8f8fc4'); G.addColorStop(1, '#2c437e'); g.fillStyle = G; g.beginPath(); g.moveTo(-4, -2); g.lineTo(-4, -1.42); g.quadraticCurveTo(-1.5, -1.25, 0.4, -1.5); g.quadraticCurveTo(2, -1.62, 4, -1.3); g.lineTo(4, -2); g.fill(); } edge([4, 8, 30], 0.55, 760, 1250);
+  for (const [x, y, r, q] of [[2.4, 0.6, 2.0, 0.9], [2.4, -0.9, 1.7, 0.5]]) glow(x, y, r, [110, 190, 255], q); faded(0.8, () => { man(t, { who: 'mate', x: 2.42, y: -4.35, k: 3.05, f: -1, act: 'stand', gun: 'none', r: 'none', tilt: 0.12, wind: 0.5, shadow: 0, cold: 0, hands: [[1.62, -0.5], [2.5, -1.9]] }); }); glow(2.45, 0.35, 1.5, [120, 200, 255], 0.32);
+  man(t, { who: 'hero', x: 1.1, y: -5.0, k: 3.5, f: -1, act: 'stand', r: 'aim', lean: 0.12, tilt: 0.06, scarf: 1, wind: 0.75, shadow: 0, cold: 0, rf: [[0.12, -0.16], 0.03] });
+  snow(1.3, 1, 60, 170, 4); screen(); for (let i = 0; i < 46; i++) { const x = rnd(i) * W * 0.6, y = H * (0.15 + 0.7 * rnd(i * 3)); circ(x, y, 1.5 + 3.5 * rnd(i * 5), ['#ffd27a', '#ff9a45', '#ffb84f'][i % 3]); }
+  g.save(); g.translate(545, 215); g.rotate(-0.045); g.font = '285px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; for (const [w, c, d] of [[62, '#05060e', 12], [40, '#05060e', 0]]) { g.strokeStyle = c; g.lineWidth = w; g.strokeText('FOR HIM', 0, d); } const G = g.createLinearGradient(0, -150, 0, 150); G.addColorStop(0, '#fff6c8'); G.addColorStop(0.5, '#ffd23f'); G.addColorStop(1, '#ff9a1f'); g.fillStyle = G; g.fillText('FOR HIM', 0, 0); g.restore(); setLayer(1, 1);
+}, '4,8,30,.25');
