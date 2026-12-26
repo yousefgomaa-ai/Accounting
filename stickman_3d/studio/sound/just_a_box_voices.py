@@ -14,4 +14,4 @@ for w in ('Three', 'Two', 'One'):
     for i, (s, p) in enumerate(KIDS): save(f'{w.lower()}{i}', raw(w + '!', s, 1.0, p))
     save('radio_' + w.lower(), raw(w + '.', 17, .95, 1.0))
 for i, (s, p) in enumerate(KIDS): save(f'laugh{i}', raw('Ha ha ha ha ha!', s, 1.2, p)); save(f'ooh{i}', raw('Whoa!', s, .9, p))
-save('box', raw("It's just a box!", 11, 1.0, 1.42)); save('still', raw('Still playing with boxes?', 11, 1.08, 1.04)); save('heh', raw('Ha ha ha!', 11, 1.1, 1.04)); save('look', raw('Look, Dad!', 3, 1.0, 1.4)); save('go', raw('Lift off!', 17, 1.0, 1.0))
+save('box', raw("It's just a box!", 11, 1.0, 1.42)); save('still', raw('Still playing with boxes?', 11, 1.08, 1.04)); save('heh', raw('Ha ha ha!', 11, 1.1, 1.04)); save('look', raw('Daddy, look!', 3, .85, 1.28)); save('go', raw('Lift off!', 17, 1.0, 1.0))

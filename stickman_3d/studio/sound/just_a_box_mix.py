@@ -23,7 +23,7 @@ for j, t in enumerate((2.82, 3.3, 4.1, 4.75)):
     for i in range(6): vo(f'laugh{i}', t + .07 * ((i * 5 + j) % 6), (.42, .46, .20, .34)[j], -.85 + .34 * i, .14, .25, 200)
 vo('box', C['laugh'] + .5, 1.15, .2, .06, .12); vo('still', C['car'] + .46, 1.15, .1, .1, .1); vo('heh', C['car'] + 1.42, .5, .3, .15, .1)
 for w, t in (('three', .1), ('two', .84), ('one', 1.64)): vo('radio_' + w, C['pad'] + t, .85, 0, .35, .1, 380, 3200)
-vo('look', C['street'] + .22, .95, -.1, .12, .1)
+vo('look', C['street'] + .18, 1.5, -.1, .05, .08, 160)
 # ---- instruments ----
 def piano(m, d=3.0): t = T(d); f = hz(m); x = sum(np.sin(tau * f * k * np.sqrt(1 + .0004 * k * k) * t * (1 + .0006 * q)) * np.exp(-t * (.75 + .42 * k) * (f / 262) ** .35) * np.exp(-k * (.55 + f / 1700)) for k in range(1, 9) for q in (-1, 1)); return fade(norm(x) + .03 * bp(noise(d), 250, 1400) * np.exp(-t * 70), .003, .4)
 def bow(notes, vib=1, bright=1, air=.04):
@@ -130,7 +130,7 @@ def ir(d, hi, seed): r = np.random.default_rng(seed); n = int(SR * d); e = np.ex
 rv = lambda b, h, g: np.stack([fftconvolve(bus[b][c], h[c])[:N] for c in (0, 1)]) * g
 e = np.convolve(abs(bus['vox']).max(0), np.hanning(9600) / 4800, 'same'); duck = 1 - .5 * np.clip(e / .09, 0, 1); q = np.arange(N) / SR; gap = 1 - np.clip((q - 15.62) / .5, 0, 1) * np.clip((16.9 - q) / .3, 0, 1) * .3
 parts = {'voice': bus['vox'] * 1.75, 'music': bus['mus'] * duck * 1.05, 'fx': bus['fx'] * (1 - .55 * (1 - duck)) * gap, 'verb': rv('hall', ir(2.6, 5200, 1), .7) + rv('room', ir(.5, 6500, 2), .5)}
-ride = np.interp(q, [0, 5.4, 5.6, 7.7, 7.8, 11.2, 11.3, 14.6, 16.55, 16.9, 18.7, 19.6, 21.9, 22.0, 24.0, 25.6, 25.8, 27.6, 28.0, 30], [.8, .8, .5, .5, .62, .72, .55, .7, .9, .42, .4, .36, .42, 1.15, .95, .7, .42, .5, .85, .85])
+ride = np.interp(q, [0, 5.4, 5.6, 7.7, 7.8, 11.2, 11.3, 14.6, 16.55, 16.9, 18.7, 19.6, 21.9, 22.0, 24.0, 24.05, 25.4, 25.6, 25.8, 27.6, 28.0, 30], [.8, .8, .5, .5, .62, .72, .55, .7, .9, .42, .4, .36, .42, 1.15, .95, .55, .55, .7, .42, .5, .85, .85])
 for n in ('music', 'fx', 'verb'): parts[n] = parts[n] * ride
 parts['voice'] = parts['voice'] * np.clip(ride, .6, .85)
 mix = (parts[ONLY] if ONLY else sum(parts.values()))[:, :int(SR * DUR)]; k = int(.35 * SR); mix[:, -k:] *= np.cos(np.linspace(0, np.pi / 2, k)); mix = np.stack([bp(c, 28) for c in mix])
