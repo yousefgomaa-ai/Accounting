@@ -1,0 +1,101 @@
+{
+ "title": "just_a_box",
+ "engine": 2,
+ "fps": 60,
+ "handle": "@Two_PathsStories",
+ "fadeIn": false,
+ "fadeOut": false,
+ "cleanCuts": true,
+ "motionBlur": 2,
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "count",
+   "duration": 2.0,
+   "decor": "k_count",
+   "transition": "cut"
+  },
+  {
+   "id": "flop",
+   "duration": 1.45,
+   "decor": "k_flop",
+   "transition": "cut"
+  },
+  {
+   "id": "laugh",
+   "duration": 2.1,
+   "decor": "k_laugh",
+   "transition": "cut"
+  },
+  {
+   "id": "pocket",
+   "duration": 2.2,
+   "decor": "k_pocket",
+   "transition": "cut"
+  },
+  {
+   "id": "tries",
+   "duration": 3.5,
+   "decor": "k_tries",
+   "transition": "cut"
+  },
+  {
+   "id": "mop",
+   "duration": 1.6,
+   "decor": "k_mop",
+   "transition": "cut"
+  },
+  {
+   "id": "car",
+   "duration": 1.75,
+   "decor": "k_car",
+   "transition": "cut"
+  },
+  {
+   "id": "boom",
+   "duration": 2.0,
+   "decor": "k_boom",
+   "transition": "cut"
+  },
+  {
+   "id": "quit",
+   "duration": 2.1,
+   "decor": "k_quit",
+   "transition": "cut"
+  },
+  {
+   "id": "suit",
+   "duration": 0.9,
+   "decor": "k_suit",
+   "transition": "cut"
+  },
+  {
+   "id": "pad",
+   "duration": 2.4,
+   "decor": "k_pad",
+   "transition": "cut"
+  },
+  {
+   "id": "lift",
+   "duration": 2.0,
+   "decor": "k_lift",
+   "transition": "cut"
+  },
+  {
+   "id": "street",
+   "duration": 1.6,
+   "decor": "k_street",
+   "transition": "cut"
+  },
+  {
+   "id": "moon",
+   "duration": 4.2,
+   "decor": "k_moon",
+   "transition": "cut"
+  }
+ ]
+}
