@@ -1,0 +1,26 @@
+{
+ "title": "thumb_300_days",
+ "engine": 2,
+ "fps": 60,
+ "size": [
+  1920,
+  1080
+ ],
+ "thumbnail": true,
+ "fadeIn": false,
+ "fadeOut": false,
+ "motionBlur": 1,
+ "characters": {
+  "hero": {
+   "look": "hero_white"
+  }
+ },
+ "scenes": [
+  {
+   "id": "thumb",
+   "duration": 2,
+   "decor": "t_shadow",
+   "transition": "cut"
+  }
+ ]
+}
